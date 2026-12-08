@@ -1,7 +1,7 @@
 {
-  "name": "格物 · 初中物理动画馆",
-  "short_name": "格物物理",
-  "description": "苏科版初中物理课堂交互演示动画馆（共 38 个演示，支持安装与离线运行）",
+  "name": "初中物理动画",
+  "short_name": "初中物理动画",
+  "description": "苏科版初中物理课堂交互演示（共 38 个演示，支持安装与离线运行）",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>格物 · 初中物理动画馆（整合版）</title>
+<title>初中物理动画</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1D5FA6">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -783,7 +783,7 @@ kbd{
 <div id="tocBackdrop" aria-hidden="true"></div>
 <aside id="toc" aria-label="演示目录">
  <div class="toc-head">
-  <button type="button" class="toc-brand" id="tocHomeBtn" title="返回总目录（H）"><b>格物</b><span id="tocCount" class="num"></span></button>
+  <button type="button" class="toc-brand" id="tocHomeBtn" title="返回总目录（H）"><b>初中物理动画</b><span id="tocCount" class="num"></span></button>
   <button type="button" class="toc-collapse" id="tocCollapseBtn" title="收起目录（T）" aria-label="收起目录">«</button>
  </div>
  <div class="toc-filter-wrap">
@@ -807,7 +807,7 @@ kbd{
   <button type="button" id="homeBtn" title="回总目录（H）">⌂ <span class="btn-lbl">总目录</span><span class="top-short">首页</span></button>
   <span class="top-sep" aria-hidden="true"></span>
   <span class="badge hide" id="topBadge"></span>
-  <h2 id="curTitle">格物 · 初中物理动画馆</h2>
+  <h2 id="curTitle">初中物理动画</h2>
   <span class="top-topic hide" id="topTopic"></span>
   <span class="tag-custom hide" id="topCustom">◇ 自研</span>
   <span class="top-spacer"></span>
@@ -836,7 +836,7 @@ kbd{
   <section class="page" id="home">
    <div class="home-head">
     <div class="home-bar">
-     <div class="home-brand"><b>格物</b><span>初中物理动画馆</span></div>
+     <div class="home-brand"><b>初中物理动画</b></div>
      <span class="home-stats num" id="homeStats"></span>
      <button type="button" id="pwaBadge" class="pwa-badge hide" title="点击检查是否有新版"><span class="dot" aria-hidden="true"></span><span id="pwaBadgeTxt"></span></button>
      <div class="home-search-wrap">
@@ -1374,7 +1374,7 @@ kbd{
 <section class="page" id="about">
  <div class="about">
   <h2>关于</h2>
-  <p class="about-sub">格物 · 初中物理动画馆 · <span id="aboutCount">37</span> 个交互演示 · 单文件离线版</p>
+  <p class="about-sub">初中物理动画 · <span id="aboutCount">38</span> 个交互演示 · 单文件离线版</p>
   <h3>创作者与业务</h3>
   <table class="kv">
    <tr><td>创作者</td><td>B站up <b>自然非机械</b></td></tr>
@@ -1803,7 +1803,7 @@ function show(key){
     topCustom.classList.add('hide');
     mwActions.classList.add('hide');
     focusBtn.classList.add('hide');
-    document.getElementById('curTitle').textContent = isAbout ? '关于 · 格物初中物理动画馆' : '格物 · 初中物理动画馆';
+    document.getElementById('curTitle').textContent = isAbout ? '关于 · 初中物理动画' : '初中物理动画';
     syncTopAndFocusNav(null);
   } else {
     badge.textContent = pad2(m.n);
@@ -5820,7 +5820,7 @@ window.__circ = {
 
 <div id="pwaUpdateBar" role="status" aria-live="polite">
  <div class="pwa-msg">
-  <b id="pwaUpdateTitle">发现新版物理动画馆</b>
+  <b id="pwaUpdateTitle">发现新版初中物理动画</b>
   <span id="pwaUpdateSub">已悄悄缓存到后台，随时可切换，不打断当前演示</span>
  </div>
  <div class="pwa-acts">
@@ -5832,7 +5832,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261208-721a998a3b";
+  const BUILD_VER = "20261208-aff219066f";
   const DEMO_CNT = 38;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
