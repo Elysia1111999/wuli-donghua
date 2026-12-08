@@ -2,1757 +2,1644 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>凸透镜成像规律 · 3D 光路演示（F 光源）</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凸透镜成像 · 3D 光路演示</title>
+<!-- 版式母版：M2 左侧3D光具座主舞台 + 右侧测量/记录栏 + 底部操作台 | 物理模型：薄透镜 1/u+1/v=1/f（请教师复核） -->
 <style>
 :root{
-  --bg:#E9EEF5; --card:#FFFFFF; --ink:#0F172A; --muted:#64748B;
-  --line:#E2E8F0; --deep:#1E40AF;
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
 }
-*{box-sizing:border-box;}
-html,body{height:100%;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
 body{
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:"Microsoft YaHei","SimSun",sans-serif;
-  font-size:15px; -webkit-font-smoothing:antialiased;
-  overflow:hidden; user-select:none;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;
+  color:var(--ink-1);background:var(--bg-0);
+  overflow:hidden;user-select:none;
 }
-.wrap{height:100vh; display:flex; flex-direction:column; padding:10px 14px 12px;}
-header{display:flex; align-items:baseline; gap:13px; flex-wrap:wrap; margin-bottom:7px; flex:0 0 auto;}
-h1{font-size:18px; margin:0; letter-spacing:.5px;}
-header .sub{color:var(--muted); font-size:12px;}
-.layout{flex:1 1 auto; display:flex; gap:11px; min-height:0;}
-.stage{
-  flex:1 1 auto; background:var(--card); border:1px solid var(--line);
-  border-radius:12px; box-shadow:0 1px 3px rgba(15,23,42,.07);
-  position:relative; overflow:hidden; min-width:0;
-}
-canvas{display:block; width:100%; height:100%; cursor:grab; touch-action:none;}
-canvas.drag{cursor:grabbing;}
-.hintbar{
-  position:absolute; left:11px; bottom:9px; font-size:11px; color:#94A3B8;
-  background:rgba(255,255,255,.92); padding:3px 8px; border-radius:5px;
-  pointer-events:none; border:1px solid #E8EEF6;
-  max-width:calc(100% - 22px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
-}
-aside{
-  flex:0 0 332px; background:var(--card); border:1px solid var(--line);
-  border-radius:12px; padding:12px 14px 13px; box-shadow:0 1px 3px rgba(15,23,42,.07);
-  overflow-y:auto;
-}
-aside h2{font-size:12px; margin:0 0 8px; color:var(--muted); font-weight:700; letter-spacing:1px;}
-.row{display:flex; justify-content:space-between; align-items:baseline; padding:5px 0; border-bottom:1px dashed #EEF2F7;}
-.row:last-of-type{border-bottom:0;}
-.row .k{color:var(--muted); font-size:12.5px;}
-.row .v{font-variant-numeric:tabular-nums; font-weight:700; font-size:15.5px;}
-.row .v small{font-size:11px; color:var(--muted); font-weight:400; margin-left:2px;}
-.big .v{font-size:19.5px; color:var(--deep);}
-.sec{margin-top:11px; padding-top:10px; border-top:1px solid var(--line);}
-.badge{
-  display:inline-block; padding:6px 10px; border-radius:8px; font-weight:700;
-  font-size:13.5px; background:#EFF6FF; color:#1D4ED8; margin-top:4px;
-}
-.badge.warn{background:#FEF3C7; color:#B45309;}
-.badge.ok{background:#ECFDF5; color:#047857;}
-.relation{font-size:12px; color:var(--muted); margin-top:6px; line-height:1.65;}
-.relation b{color:var(--ink);}
-.controls{
-  flex:0 0 auto; margin-top:9px; background:var(--card); border:1px solid var(--line);
-  border-radius:11px; padding:9px 13px; display:flex; align-items:center; gap:13px; flex-wrap:wrap;
-  box-shadow:0 1px 3px rgba(15,23,42,.07);
-}
-.slider-box{flex:1 1 300px; display:flex; align-items:center; gap:10px; min-width:240px;}
-.slider-box label{font-size:12px; color:var(--muted); white-space:nowrap;}
-input[type=range]{
-  -webkit-appearance:none; appearance:none; flex:1; height:6px; border-radius:3px;
-  background:linear-gradient(90deg,#BFDBFE,#93C5FD); outline:none; cursor:pointer;
-}
-input[type=range]:disabled{opacity:.4; cursor:not-allowed;}
-input[type=range]:disabled::-webkit-slider-thumb{background:#94A3B8; cursor:not-allowed;}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:18px; height:18px; border-radius:50%;
-  background:var(--deep); border:3px solid #fff; box-shadow:0 1px 4px rgba(30,64,175,.45); cursor:grab;
-}
-button{
-  font-family:inherit; font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:8px;
-  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:all .15s;
-}
-button:hover{border-color:#93C5FD; background:#F8FAFF;}
-button.primary{background:var(--deep); color:#fff; border-color:var(--deep);}
-button.primary:hover{background:#1D4ED8;}
-button:disabled{opacity:.42; cursor:not-allowed;}
-button:disabled:hover{border-color:var(--line); background:#fff;}
-select{
-  font-family:inherit; font-size:12px; padding:6px 7px; border-radius:7px;
-  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;
-}
-.jump{display:flex; gap:5px; flex-wrap:wrap;}
-.jump button{padding:5px 8px; font-size:11.5px; font-weight:600; color:var(--muted);}
-.tip{
-  margin-top:8px; padding:8px 10px; border-radius:8px; font-size:12px; line-height:1.55;
-  background:#FFFBEB; border:1px solid #FDE68A; color:#92400E; display:none;
-}
-.tip.show{display:block;}
-.tip.ok{background:#ECFDF5; border-color:#6EE7B7; color:#047857;}
-/* 画布上的观察位置提示 */
-.obs{
-  position:absolute; left:11px; top:11px; display:flex; gap:9px; align-items:center;
-  max-width:calc(100% - 22px); padding:7px 12px 8px; border-radius:10px;
-  background:rgba(255,255,255,.95); border:1px solid #E2E8F0;
-  box-shadow:0 3px 12px rgba(15,23,42,.10); font-size:12.5px; line-height:1.45;
-  pointer-events:none; transition:border-color .15s, background .15s;
-}
-.obs .ico{font-size:19px; line-height:1;}
-.obs b{display:block; font-size:14.5px; letter-spacing:.3px;}
-.obs span{color:var(--muted); font-size:11.5px;}
-.obs.ok{border-color:#6EE7B7; background:rgba(236,253,245,.96);}
-.obs.ok b{color:#047857;}
-.obs.bad{border-color:#FCA5A5; background:rgba(254,242,242,.96);}
-.obs.bad b{color:#B91C1C;}
-.badge.bad{background:#FEF2F2; color:#B91C1C;}
-button.fix{border-color:#059669; background:#ECFDF5; color:#047857;}
-button.reveal{background:#FEF3C7; border-color:#F59E0B; color:#92400E;}
-button.reveal.on{background:#fff; border-color:var(--line); color:var(--muted); font-weight:600;}
-.qm{color:#94A3B8; font-weight:700; letter-spacing:1px;}
+button,input,select{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-family:Consolas,"Microsoft YaHei","微软雅黑",monospace;font-variant-numeric:tabular-nums}
 
-/* ---------- 画面右上：大字号读数 ---------- */
+.gw-shell{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px}
+html.is-embedded .gw-shell{padding:0;gap:0;background:var(--bg-stage)}
+
+/* ---------- 独立态顶栏 ---------- */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-title{margin:0;font-size:18px;font-weight:700;color:var(--ink-1);white-space:nowrap}
+.gw-sp{flex:1}
+
+/* ---------- 控件 ---------- */
+.btn{
+  min-height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:14px;font-weight:500;color:var(--ink-1);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn.ok-fix{background:#E8F3EC;border-color:var(--ok);color:var(--ok);font-weight:700}
+.btn.reveal{background:var(--amber-bg);border-color:var(--amber-ink);color:var(--amber-ink);font-weight:700}
+.btn.reveal.on{background:#fff;border-color:var(--line-2);color:var(--ink-2);font-weight:500}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+@media (hover:hover){
+  .btn:not(:disabled):not(.pri):not(.on):hover{border-color:var(--accent);color:var(--accent);background:var(--bg-sunken)}
+}
+select{
+  min-height:36px;padding:0 8px;border:1px solid var(--line-2);border-radius:var(--r-1);
+  background:#fff;font-size:14px;color:var(--ink-1);cursor:pointer;
+}
+
+input[type=range]{
+  -webkit-appearance:none;appearance:none;height:32px;background:transparent;cursor:pointer;margin:0;
+}
+input[type=range]:disabled{opacity:.4;cursor:not-allowed}
+input[type=range]::-webkit-slider-runnable-track{
+  height:6px;border-radius:3px;background:var(--bg-sunken);border:1px solid var(--line-1);
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:20px;height:20px;border-radius:50%;
+  background:#fff;border:2px solid var(--accent);margin-top:-8px;
+}
+input[type=range]::-moz-range-track{
+  height:6px;border-radius:3px;background:var(--bg-sunken);border:1px solid var(--line-1);
+}
+input[type=range]::-moz-range-thumb{
+  width:20px;height:20px;border-radius:50%;background:#fff;border:2px solid var(--accent);
+}
+
+/* ---------- 主工作区 ---------- */
+.gw-body{flex:1 1 auto;min-height:0;display:flex;gap:8px}
+html.is-embedded .gw-body{gap:0}
+
+.gw-stage{
+  flex:1 1 auto;min-width:0;min-height:0;position:relative;
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  overflow:hidden;
+}
+html.is-embedded .gw-stage{border:0;border-radius:0}
+#scene{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#scene.drag{cursor:grabbing}
+
+/* 观察位置提示卡（左上） */
+.obs{
+  position:absolute;left:12px;top:12px;max-width:340px;pointer-events:none;
+  padding:8px 12px;border-radius:var(--r-2);
+  background:var(--bg-1);border:1px solid var(--line-1);border-left:4px solid var(--accent);
+  font-size:13px;line-height:1.4;color:var(--ink-2);
+}
+.obs b{display:block;font-size:15px;color:var(--ink-1);margin-bottom:2px}
+.obs.ok{background:#E8F3EC;border-color:var(--ok);border-left-color:var(--ok)}
+.obs.ok b{color:var(--ok)}
+.obs.bad{background:#FBEAEA;border-color:var(--danger);border-left-color:var(--danger)}
+.obs.bad b{color:var(--danger)}
+
+/* 右上角大字号读数卡 */
 .readouts{
-  position:absolute; right:11px; top:11px; display:flex; gap:8px; pointer-events:none;
+  position:absolute;right:12px;top:12px;display:flex;gap:8px;pointer-events:none;
 }
 .ro{
-  min-width:104px; padding:6px 12px 8px; border-radius:11px; text-align:center;
-  background:rgba(255,255,255,.96); border:1px solid #DBE4EF;
-  box-shadow:0 4px 14px rgba(15,23,42,.12);
+  min-width:104px;padding:6px 12px;border-radius:var(--r-2);text-align:center;
+  background:var(--bg-1);border:1px solid var(--line-1);
 }
-.ro span{display:block; font-size:11.5px; color:var(--muted); letter-spacing:.6px; margin-bottom:1px;}
-.ro b{
-  display:block; font-size:31px; line-height:1.16; font-variant-numeric:tabular-nums;
-  letter-spacing:-.5px;
-}
-.ro b i{font-size:12px; font-style:normal; font-weight:600; color:#94A3B8; margin-left:3px; letter-spacing:0;}
-.ro.u{border-color:#FECACA;} .ro.u b{color:#B91C1C;}
-.ro.v{border-color:#BFDBFE;} .ro.v b{color:#1D4ED8;}
-.ro.f{border-color:#A7F3D0;} .ro.f b{color:#047857;}
-.ro.q b{color:#94A3B8;}
+.ro span{display:block;font-size:13px;color:var(--ink-2)}
+.ro b{display:block;font-size:26px;font-weight:700;line-height:1.15;color:var(--ink-1)}
+.ro b i{font-size:13px;font-style:normal;font-weight:500;color:var(--ink-3);margin-left:3px}
+.ro.u{border-color:#C92A2A} .ro.u b{color:#C92A2A}
+.ro.v{border-color:var(--accent)} .ro.v b{color:var(--accent)}
+.ro.f{border-color:var(--ok)} .ro.f b{color:var(--ok)}
+.ro.q b{color:var(--ink-3)}
+.qm{color:var(--ink-3);font-weight:700}
 
-/* ---------- 开关条 ---------- */
-.chips{display:flex; gap:6px; flex-wrap:wrap; align-items:center;}
-.chip{
-  font-size:11.5px; font-weight:700; padding:6px 11px; border-radius:8px;
-  border:1px solid var(--line); background:#fff; color:#475569; cursor:pointer;
-  display:inline-flex; align-items:center; gap:6px; transition:all .14s;
+.hintbar{
+  position:absolute;left:12px;bottom:10px;padding:4px 10px;border-radius:var(--r-1);
+  background:var(--bg-1);border:1px solid var(--line-1);
+  font-size:13px;color:var(--ink-2);pointer-events:none;
+  max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.chip:hover{border-color:#93C5FD; background:#F8FAFF;}
-.chip::before{content:""; width:6px; height:6px; border-radius:50%; background:#CBD5E1;}
-.chip.on{background:#EFF6FF; border-color:#93C5FD; color:#1D4ED8;}
-.chip.on::before{background:#1D4ED8;}
 
-/* ---------- 记录表 / 任务 ---------- */
-.sec h3{font-size:12px; margin:0 0 7px; color:var(--muted); font-weight:700; letter-spacing:.8px;
-  display:flex; justify-content:space-between; align-items:baseline;}
-.sec h3 em{font-style:normal; font-weight:600; color:#94A3B8; letter-spacing:0;}
-.tblwrap{max-height:126px; overflow-y:auto; border:1px solid #EFF3F8; border-radius:7px;}
-table.rec{width:100%; border-collapse:collapse; font-size:11.5px; font-variant-numeric:tabular-nums;}
+/* ---------- 右侧测量与记录栏 ---------- */
+aside.side{
+  flex:0 0 332px;min-height:0;overflow-y:auto;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 12px;display:flex;flex-direction:column;gap:10px;
+}
+html.is-embedded aside.side{border-top:0;border-right:0;border-bottom:0;border-radius:0}
+.sec{padding-top:8px;border-top:1px solid var(--line-1)}
+.sec:first-child{padding-top:0;border-top:0}
+.sec h2,.sec h3{
+  margin:0 0 6px;font-size:14px;font-weight:700;color:var(--ink-2);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.sec h3 em{font-style:normal;font-size:13px;color:var(--ink-3);font-weight:500}
+
+.kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.kv-box{
+  background:#fff;border:1px solid var(--line-1);border-radius:var(--r-1);
+  padding:5px 7px;text-align:center;
+}
+.kv-box .k{display:block;font-size:13px;color:var(--ink-3)}
+.kv-box .v{display:block;font-size:16px;font-weight:700;color:var(--ink-1)}
+.kv-sub{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:13px;color:var(--ink-2)}
+
+.badge{
+  display:inline-block;padding:4px 10px;border-radius:var(--r-1);
+  font-size:14px;font-weight:700;background:var(--accent-weak);color:var(--accent);
+}
+.badge.ok{background:#E8F3EC;color:var(--ok)}
+.badge.warn{background:var(--amber-bg);color:var(--amber-ink)}
+.badge.bad{background:#FBEAEA;color:var(--danger)}
+.relation{font-size:13px;color:var(--ink-2);margin-top:4px;line-height:1.5}
+.relation b{color:var(--ink-1)}
+
+.row-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.row-btns .btn{min-height:32px;padding:0 10px;font-size:13px}
+
+.tip{
+  padding:7px 10px;border-radius:var(--r-2);font-size:13px;line-height:1.5;
+  background:var(--amber-bg);border:1px solid var(--amber-ink);color:var(--ink-1);display:none;
+}
+.tip.show{display:block}
+.tip.ok{background:#E8F3EC;border-color:var(--ok)}
+
+.tblwrap{max-height:132px;overflow-y:auto;background:#fff;border:1px solid var(--line-1);border-radius:var(--r-2)}
+table.rec{width:100%;border-collapse:collapse;font-size:13px}
 table.rec th{
-  position:sticky; top:0; z-index:1; background:#F6F9FC; color:var(--muted); font-weight:600;
-  padding:4px 4px; text-align:center; font-size:10.5px;
+  position:sticky;top:0;z-index:1;background:var(--bg-sunken);color:var(--ink-2);
+  font-weight:700;padding:4px;text-align:center;border-bottom:1px solid var(--line-1);
 }
-table.rec td{padding:3px 4px; text-align:center; border-top:1px solid #F1F5F9;}
-table.rec tr.ok td{background:#F0FDF7;}
-table.rec tr.bad td{background:#FFF7ED;}
-.tasks{list-style:none; margin:0; padding:0;}
-.tasks li{display:flex; gap:7px; align-items:flex-start; padding:2.5px 0; font-size:11.5px; color:#334155; line-height:1.5;}
-.tasks li i{
-  flex:0 0 14px; height:14px; border-radius:50%; border:1.4px solid #CBD5E1; font-style:normal;
-  font-size:9px; line-height:12px; text-align:center; color:#fff; margin-top:1px;
-}
-.tasks li.done{color:#94A3B8;}
-.tasks li.done i{background:#059669; border-color:#059669;}
+table.rec td{padding:3px 4px;text-align:center;border-top:1px dashed var(--line-1)}
+table.rec tr.ok td{background:#E8F3EC}
+table.rec tr.bad td{background:var(--amber-bg)}
 
-@media (max-width:1060px){
-  .layout{flex-direction:column;}
-  aside{flex:0 0 auto; max-height:30vh;}
+.tasks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.tasks li{display:flex;gap:6px;align-items:flex-start;font-size:13px;color:var(--ink-2);line-height:1.4}
+.tasks li i{
+  flex:0 0 16px;height:16px;border-radius:50%;border:1px solid var(--line-2);
+  font-style:normal;font-size:13px;line-height:14px;text-align:center;color:#fff;margin-top:1px;
+}
+.tasks li.done{color:var(--ink-3)}
+.tasks li.done i{background:var(--ok);border-color:var(--ok)}
+
+/* ---------- 底部操作台 ---------- */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{border:0;border-top:1px solid var(--line-1);border-radius:0}
+.slbox{display:inline-flex;align-items:center;gap:8px}
+.slbox label{font-size:14px;color:var(--ink-2);white-space:nowrap}
+.slbox input[type=range]{width:140px}
+.slval{min-width:58px;text-align:right;font-weight:700;font-size:15px;color:var(--ink-1)}
+.ctl-sep{width:2px;height:24px;background:var(--line-1)}
+.chips{display:inline-flex;gap:6px;flex-wrap:wrap}
+.chip{
+  min-height:36px;padding:0 10px;border-radius:var(--r-2);border:1px solid var(--line-2);
+  background:#fff;color:var(--ink-2);font-size:13px;font-weight:500;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.chip.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+.chip.on::before{background:var(--accent)}
+.jump{display:inline-flex;gap:4px;flex-wrap:wrap}
+.jump button{min-height:34px;padding:0 8px;font-size:13px}
+.ctl-embed-only{display:none}
+html.is-embedded .ctl-embed-only{display:inline-flex}
+
+@media (max-width:1380px){
+  aside.side{flex:0 0 296px}
+  .slbox input[type=range]{width:110px}
+  .gw-ctl{gap:6px;padding:5px 10px}
+}
+@media (max-height:460px){
+  .hintbar,.obs span{display:none}
+  .ro b{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <h1>凸透镜成像规律 · 3D 虚拟实验室</h1>
-    <span class="sub">F 光源 ｜ 0–100 cm 光具座 ｜ 拖光源/光屏 ｜ 平行光测焦距 ｜ 记录表与任务</span>
+<div class="gw-shell">
+  <header class="gw-top">
+    <h1 class="gw-title">凸透镜成像 · 3D 光路演示</h1>
+    <span class="gw-sp"></span>
+    <button type="button" class="btn" id="btnResetTop">↺ 复位视角</button>
+    <button type="button" class="btn" id="btnFull" title="全屏（F）">⤢ 全屏</button>
   </header>
 
-  <div class="layout">
-    <div class="stage" id="stage">
+  <div class="gw-body">
+    <main class="gw-stage" id="stage">
       <canvas id="scene"></canvas>
       <div class="readouts">
-        <div class="ro u" id="roU"><span>物距 u</span><b id="bu">30.0<i>cm</i></b></div>
-        <div class="ro v" id="roV"><span>像距 v</span><b id="bv">15.0<i>cm</i></b></div>
-        <div class="ro f" id="roF"><span>焦距 f</span><b id="bf">10<i>cm</i></b></div>
+        <div class="ro u" id="roU"><span>物距 u</span><b class="num" id="bu">30.0<i>cm</i></b></div>
+        <div class="ro v" id="roV"><span>像距 v</span><b class="num" id="bv">15.0<i>cm</i></b></div>
+        <div class="ro f" id="roF"><span>焦距 f</span><b class="num" id="bf">10<i>cm</i></b></div>
       </div>
       <div id="obsChip" class="obs ok">
-        <div class="ico">👁</div>
-        <div><b>看得到像</b><span>光屏前方 · 看光屏</span></div>
+        <b>看得到像</b>
+        <span>光屏前方 · 看光屏</span>
       </div>
-      <div class="hintbar">拖动空白处转视角 · 直接拖光源/光屏沿导轨移动（Shift 精调）· 滚轮缩放 · ←→ 调物距</div>
-    </div>
+      <div class="hintbar">拖动空白处转视角 · 直接沿导轨拖动 F 光源或光屏（Shift 精调）· 滚轮缩放（请教师复核）</div>
+    </main>
 
-    <aside>
-      <h2>测 量 数 据</h2>
-      <div class="row big"><span class="k">物距 u</span><span class="v" id="vu">30.0<small>cm</small></span></div>
-      <div class="row big"><span class="k">像距 v</span><span class="v" id="vv">15.0<small>cm</small></span></div>
-      <div class="row big"><span class="k">焦距 f</span><span class="v" id="vf" style="color:#047857;">10.0<small>cm</small></span></div>
-      <div class="row"><span class="k">物高 h</span><span class="v" id="vh">4.0<small>cm</small></span></div>
-      <div class="row"><span class="k">像高 h′</span><span class="v" id="vhp">2.0<small>cm</small></span></div>
-      <div class="row"><span class="k">放大率 m</span><span class="v" id="vm">0.50</span></div>
-
-      <div class="sec" style="padding-top:8px;margin-top:8px;">
-        <div style="display:flex;gap:16px;font-size:12px;color:var(--muted);">
-          <span>u/f <b id="vuf" style="color:var(--ink);font-size:13.5px;">3.00</b></span>
-          <span>v/f <b id="vvf" style="color:var(--ink);font-size:13.5px;">1.50</b></span>
-          <span>u/v <b id="vuv" style="color:var(--ink);font-size:13.5px;">2.00</b></span>
+    <aside class="side">
+      <div class="sec">
+        <h2>测量数据</h2>
+        <div class="kv-grid">
+          <div class="kv-box"><span class="k">物距 u</span><span class="v num" id="vu">30.0 cm</span></div>
+          <div class="kv-box"><span class="k">像距 v</span><span class="v num" id="vv">15.0 cm</span></div>
+          <div class="kv-box"><span class="k">焦距 f</span><span class="v num" id="vf" style="color:var(--ok)">10.0 cm</span></div>
+          <div class="kv-box"><span class="k">物高 h</span><span class="v num" id="vh">4.0 cm</span></div>
+          <div class="kv-box"><span class="k">像高 h′</span><span class="v num" id="vhp">2.0 cm</span></div>
+          <div class="kv-box"><span class="k">放大率 m</span><span class="v num" id="vm">0.50</span></div>
+        </div>
+        <div class="kv-sub num">
+          <span>u/f = <b id="vuf">3.00</b></span>
+          <span>v/f = <b id="vvf">1.50</b></span>
+          <span>u/v = <b id="vuv">2.00</b></span>
         </div>
       </div>
 
       <div class="sec">
-        <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:5px;">成像性质</div>
+        <h3>成像性质</h3>
         <div id="nature" class="badge">倒立 · 缩小 · 实像</div>
         <div id="zone" class="relation">物距区间：<b>u &gt; 2f</b></div>
       </div>
 
       <div class="sec">
-        <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:5px;">观察位置（眼睛在哪看）</div>
+        <h3>观察位置（眼睛在哪看）</h3>
         <div id="eyeZone" class="badge ok">光屏前方 · 看得到</div>
         <div id="eyeHow" class="relation">眼睛在光屏靠透镜的一侧，正对光屏看。</div>
-        <div style="display:flex;gap:5px;margin-top:8px;flex-wrap:wrap;">
-          <button id="btnEyeFront" style="font-size:11.5px;padding:5px 9px;">屏前</button>
-          <button id="btnEyeBack" style="font-size:11.5px;padding:5px 9px;">屏后</button>
-          <button id="btnEyeThru" style="font-size:11.5px;padding:5px 9px;">透过透镜</button>
+        <div class="row-btns">
+          <button type="button" class="btn" id="btnEyeFront">屏前</button>
+          <button type="button" class="btn" id="btnEyeBack">屏后</button>
+          <button type="button" class="btn" id="btnEyeThru">透过透镜</button>
         </div>
       </div>
 
       <div class="sec">
-        <div class="k" style="font-size:12px;color:var(--muted);margin-bottom:6px;">光源高度（相对光轴）</div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <h3>光源高度（共轴调节）<em class="num" id="offv">0.0 cm</em></h3>
+        <div style="display:flex;align-items:center;gap:8px">
           <input id="offSlider" type="range" min="-3" max="3" step="0.25" value="0" style="flex:1">
-          <label id="offv" style="min-width:40px;text-align:right;font-weight:700;font-size:12.5px;">0.0</label>
-        </div>
-        <div style="display:flex;gap:5px;margin-top:7px;">
-          <button id="btnOff" style="flex:1;font-size:11.5px;padding:5px 7px;">↑ 抬高光源</button>
-          <button id="btnOffReset" style="font-size:11.5px;padding:5px 9px;">归零</button>
+          <button type="button" class="btn" id="btnOff">↑ 抬高</button>
+          <button type="button" class="btn" id="btnOffReset">归零</button>
         </div>
       </div>
 
       <div id="tip" class="tip"></div>
 
       <div class="sec">
-        <h3>记 录 表 <em id="cnt">0 / 6</em></h3>
+        <h3>实验记录表 <em class="num" id="cnt">0 / 6</em></h3>
         <div class="tblwrap">
           <table class="rec">
             <thead><tr><th>#</th><th>u / cm</th><th>v / cm</th><th>像的性质</th><th>判</th></tr></thead>
             <tbody id="tbody"></tbody>
           </table>
         </div>
-        <div style="display:flex;gap:6px;margin-top:7px;">
-          <button id="btnRec" class="primary" style="flex:1;font-size:12px;">记录这一组</button>
-          <button id="btnClr" style="font-size:12px;">清空</button>
+        <div class="row-btns">
+          <button type="button" id="btnRec" class="btn pri" style="flex:1">记录这一组</button>
+          <button type="button" id="btnClr" class="btn">清空</button>
         </div>
-        <button id="btnSend" style="width:100%;margin-top:6px;font-size:12px;">→ 送去「多组物像光路图」</button>
+        <button type="button" id="btnSend" class="btn" style="width:100%;margin-top:6px">→ 送去「多组物像光路图」</button>
       </div>
 
       <div class="sec">
-        <h3>任 务 进 度</h3>
+        <h3>任务进度</h3>
         <ul class="tasks" id="tasks"></ul>
       </div>
     </aside>
   </div>
 
-  <div class="controls">
-    <div class="slider-box">
-      <label>物距 u</label>
+  <footer class="gw-ctl">
+    <div class="slbox">
+      <label for="slider">物距 u</label>
       <input id="slider" type="range" min="4" max="40" step="0.5" value="30">
-      <label id="uv" style="min-width:58px;text-align:right;font-weight:700;color:var(--ink);">30.0 cm</label>
+      <span class="slval num" id="uv">30.0 cm</span>
     </div>
-
-    <div class="slider-box" style="flex:1 1 250px;">
-      <label>光屏</label>
+    <div class="slbox">
+      <label for="slider2">光屏</label>
       <input id="slider2" type="range" min="56" max="100" step="0.5" value="65">
-      <label id="sv" style="min-width:62px;text-align:right;font-weight:700;color:var(--ink);">65.0 cm</label>
-      <button id="btnSnap" style="padding:4px 8px;font-size:11.5px;white-space:nowrap;" title="把光屏移到像的位置">对清晰</button>
+      <span class="slval num" id="sv">65.0 cm</span>
+      <button type="button" class="btn" id="btnSnap" title="将光屏移到最清晰像处">对清晰</button>
     </div>
-
-    <div>
-      <label style="font-size:12px;color:var(--muted);margin-right:4px;">焦距</label>
+    <div class="slbox">
+      <label for="fsel">焦距 f</label>
       <select id="fsel">
         <option value="5">5 cm</option>
         <option value="10" selected>10 cm</option>
         <option value="15">15 cm</option>
       </select>
     </div>
-
-    <button id="btnPlay" class="primary">▶ 从远处移向 2f</button>
-    <button id="btnReveal" class="reveal">显示读数</button>
-    <button id="btnReset">↺ 复位视角</button>
-
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button type="button" class="btn pri" id="btnPlay">▶ 从远处移向 2f</button>
+    <button type="button" class="btn reveal" id="btnReveal">隐藏读数</button>
+    <button type="button" class="btn ctl-embed-only" id="btnResetCtl">↺ 复位视角</button>
     <div class="chips">
-      <div class="chip" id="cPar">平行光 · 测焦距</div>
-      <div class="chip" id="cOff">撤去光屏</div>
-      <div class="chip on" id="cRay">显示光路</div>
-      <div class="chip on" id="cFollow">光屏跟随像</div>
+      <button type="button" class="chip" id="cPar">平行光测焦距</button>
+      <button type="button" class="chip" id="cOff">撤去光屏</button>
+      <button type="button" class="chip on" id="cRay">显示光路</button>
+      <button type="button" class="chip on" id="cFollow">光屏跟随像</button>
     </div>
-
     <div class="jump">
-      <button data-k="3">u&gt;2f</button>
-      <button data-k="2">u=2f</button>
-      <button data-k="1.5">f&lt;u&lt;2f</button>
-      <button data-k="0.6">u&lt;f</button>
+      <button type="button" class="btn" data-k="3">u&gt;2f</button>
+      <button type="button" class="btn" data-k="2">u=2f</button>
+      <button type="button" class="btn" data-k="1.5">f&lt;u&lt;2f</button>
+      <button type="button" class="btn" data-k="0.6">u&lt;f</button>
     </div>
-  </div>
-
+  </footer>
 </div>
 
 <script>
-(function(){
-"use strict";
+(() => {
+  'use strict';
 
-/* ========================================================
-   一、参数
-   ======================================================== */
-const CM = 0.1;
-const OBJ_H_CM = 4;
-const RAIL_X0 = -5.0, RAIL_X1 = 5.0;      // 导轨 100cm，刻度 0~100
-const RAIL_W = 0.30;
-const RAIL_TOP = -0.62;
-const RAIL_BOT = -1.04;      // 侧面要同时放下刻度线和数字
-
-let fCm = 10, uCm = 30, objOffCm = 0;
-let screenCm = 65;          // 光屏在导轨上的读数（0~100 cm）
-let hideReadings = false;   // 读数遮挡：默认显示，需要时点按钮藏起来让学生自己读刻度
-let anim = null, stage = 0;
-
-/* 合并自“虚拟实验”的状态 */
-let parallel = false;       // 平行光·测焦距模式
-let screenOn = true;        // 光屏在不在
-let showRays = true;        // 显示光路
-let followScreen = true;    // 改物距时光屏自动跟到像的位置
-let records = [];           // {u,v,nature,ok}
-let fFound = false;         // 平行光模式下是否已找到焦点
-let dragPart = null;        // 正在拖的元件：src / scr
-let hoverPart = null;
-let hitBox = { src:null, scr:null };
-
-const CAM0 = { yaw:-0.88, pitch:0.40, dist:10.4 };
-const cam = { yaw:CAM0.yaw, pitch:CAM0.pitch, dist:CAM0.dist, tYaw:CAM0.yaw, tPitch:CAM0.pitch, tDist:CAM0.dist };
-let eye=[0,0,0], right=[1,0,0], upv=[0,1,0], fwd=[0,0,-1];
-let focal = 1000, cw = 900, ch = 620, dpr = 1;
-
-const canvas = document.getElementById("scene");
-const ctx = canvas.getContext("2d");
-const el = id => document.getElementById(id);
-
-/* ========================================================
-   二、3D 基础
-   ======================================================== */
-function norm(v){ const L=Math.hypot(v[0],v[1],v[2])||1; return [v[0]/L,v[1]/L,v[2]/L]; }
-function cross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
-
-function updateCamera(){
-  const cp=Math.cos(cam.pitch), sp=Math.sin(cam.pitch);
-  eye = [ cam.dist*cp*Math.sin(cam.yaw), cam.dist*sp, cam.dist*cp*Math.cos(cam.yaw) ];
-  const target = [-0.80, -0.10, 0];   // 取景中心略偏左，整条导轨在画面里更居中
-  fwd = norm([target[0]-eye[0], target[1]-eye[1], target[2]-eye[2]]);
-  right = norm(cross(fwd,[0,1,0]));
-  upv = cross(right,fwd);
-}
-
-function P(x,y,z){
-  const dx=x-eye[0], dy=y-eye[1], dz=z-eye[2];
-  const vx = dx*right[0]+dy*right[1]+dz*right[2];
-  const vy = dx*upv[0]  +dy*upv[1]  +dz*upv[2];
-  const vz = dx*fwd[0]  +dy*fwd[1]  +dz*fwd[2];
-  const k = focal/Math.max(vz, 0.30);
-  return { x: cw/2 + vx*k, y: ch/2 - vy*k - 26, k:k, z:vz };
-}
-
-function lg(a, b, stops){
-  const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-  stops.forEach(s => g.addColorStop(s[0], s[1]));
-  return g;
-}
-
-function poly(pts, fill, stroke, lw, dash){
-  if (!pts || !pts.length) return;
-  for (let i=0;i<pts.length;i++){
-    if (!isFinite(pts[i].x) || !isFinite(pts[i].y)) return;
+  /* ---------- 环境检测 ---------- */
+  const q = new URLSearchParams(location.search);
+  let embedded = false;
+  if (q.get('embed') === '1') embedded = true;
+  else if (q.get('standalone') === '1') embedded = false;
+  else {
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
   }
-  ctx.beginPath();
-  ctx.moveTo(pts[0].x, pts[0].y);
-  for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i].x, pts[i].y);
-  ctx.closePath();
-  if (fill){ ctx.fillStyle = fill; ctx.fill(); }
-  if (stroke){
-    ctx.strokeStyle = stroke; ctx.lineWidth = lw||1.2;
-    ctx.setLineDash(dash||[]); ctx.stroke(); ctx.setLineDash([]);
+  document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
+
+  /* ---------- 物理常量与参数（薄透镜模型，请教师复核） ---------- */
+  const CM = 0.1;
+  const OBJ_H_CM = 4;
+  const RAIL_X0 = -5.0, RAIL_X1 = 5.0;
+  const RAIL_W = 0.30;
+  const RAIL_TOP = -0.62;
+  const RAIL_BOT = -1.04;
+
+  let fCm = 10, uCm = 30, objOffCm = 0;
+  let screenCm = 65;
+  let hideReadings = false;
+  let anim = null, stage = 0;
+
+  let parallel = false;
+  let screenOn = true;
+  let showRays = true;
+  let followScreen = true;
+  let records = [];
+  let fFound = false;
+  let dragPart = null;
+  let hitBox = { src: null, scr: null };
+
+  const CAM0 = { yaw: -0.88, pitch: 0.40, dist: 10.4 };
+  const cam = { yaw: CAM0.yaw, pitch: CAM0.pitch, dist: CAM0.dist, tYaw: CAM0.yaw, tPitch: CAM0.pitch, tDist: CAM0.dist };
+  let eye = [0, 0, 0], right = [1, 0, 0], upv = [0, 1, 0], fwd = [0, 0, -1];
+  let focal = 1000, cw = 900, ch = 620, dpr = 1;
+  let visible = !document.hidden;
+  let mainRaf = 0;
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const el = (id) => document.getElementById(id);
+
+  /* ---------- 3D 投影基础 ---------- */
+  function norm(v) { const L = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / L, v[1] / L, v[2] / L]; }
+  function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+
+  function updateCamera() {
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    eye = [cam.dist * cp * Math.sin(cam.yaw), cam.dist * sp, cam.dist * cp * Math.cos(cam.yaw)];
+    const target = [-0.80, -0.10, 0];
+    fwd = norm([target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]]);
+    right = norm(cross(fwd, [0, 1, 0]));
+    upv = cross(right, fwd);
   }
-}
 
-function seg(a, b, color, w, dash){
-  const p=P(a[0],a[1],a[2]), q=P(b[0],b[1],b[2]);
-  if (!isFinite(p.x)||!isFinite(p.y)||!isFinite(q.x)||!isFinite(q.y)) return;
-  ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
-  ctx.strokeStyle=color; ctx.lineWidth=w||1.4; ctx.lineCap="round";
-  ctx.setLineDash(dash||[]); ctx.stroke(); ctx.setLineDash([]);
-}
-
-function label(pt, str, color, size, align, weight){
-  if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) return;
-  ctx.fillStyle = color;
-  ctx.font = (weight||"700")+" "+(size||12)+'px "Microsoft YaHei","SimSun",sans-serif';
-  ctx.textAlign = align||"center";
-  ctx.textBaseline = "middle";
-  ctx.fillText(str, pt.x, pt.y);
-}
-
-/* 带白描边的标签：压在箭头/器材上仍可读，用于放大的读数 */
-function labelHalo(pt, str, color, size, align, weight){
-  if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) return;
-  ctx.font = (weight||"700")+" "+(size||12)+'px "Microsoft YaHei","SimSun",sans-serif';
-  ctx.textAlign = align||"center";
-  ctx.textBaseline = "middle";
-  ctx.lineJoin = "round";
-  ctx.strokeStyle = "rgba(255,255,255,.97)";
-  ctx.lineWidth = Math.max(3.5, (size||12)*0.45);
-  ctx.strokeText(str, pt.x, pt.y);
-  ctx.fillStyle = color;
-  ctx.fillText(str, pt.x, pt.y);
-}
-
-/* 屏幕点 → 世界坐标中 z=0 平面上的 x（拖动元件用） */
-function worldXAt(px, py){
-  const a = (px - cw/2)/focal, b = (ch/2 - 26 - py)/focal;
-  const dz = fwd[2] + a*right[2] + b*upv[2];
-  if (Math.abs(dz) < 1e-4) return null;
-  const dx = fwd[0] + a*right[0] + b*upv[0];
-  const t = (0 - eye[2])/dz;
-  if (!(t > 0)) return null;
-  return eye[0] + t*dx;
-}
-
-/* 2F、F 分界标识：加粗深色短刻线 + 白描边标签 */
-function drawFocusMarks(){
-  const f = fCm*CM;
-  [[-2*f,"2F"],[-f,"F"],[f,"F′"],[2*f,"2F′"]].forEach(([xx,lab])=>{
-    if (Math.abs(xx) > RAIL_X1-0.10) return;
-    seg([xx,-0.145,0],[xx,0.145,0], "rgba(30,41,59,.92)", 2.4);
-    labelHalo(P(xx,-0.285,0), lab, "#1E293B", 15, "center", "700");
-  });
-}
-
-function box3(cx, cy, cz, w, h, d, opt){
-  const x0=cx-w/2, x1=cx+w/2;
-  const y0=cy-h/2, y1=cy+h/2;
-  const z0=cz-d/2, z1=cz+d/2;
-
-  // 端面：相机在哪一侧就画哪一侧，盒子才不会看成空壳
-  const useRight = eye[0] >= cx;
-  const xe = useRight ? x1 : x0;
-  poly([P(xe,y0,z0),P(xe,y0,z1),P(xe,y1,z1),P(xe,y1,z0)],
-       opt.right || "#7C8A9C", opt.edge || "rgba(30,41,59,.25)", 0.9);
-
-  // 前面
-  {
-    const p=[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
-    const a=P(x0,y1,z1), b=P(x0,y0,z1);
-    poly(p, opt.front ? opt.front(a,b) : "#8B98AA", opt.edge || "rgba(30,41,59,.28)", 0.9);
+  function P(x, y, z) {
+    const dx = x - eye[0], dy = y - eye[1], dz = z - eye[2];
+    const vx = dx * right[0] + dy * right[1] + dz * right[2];
+    const vy = dx * upv[0] + dy * upv[1] + dz * upv[2];
+    const vz = dx * fwd[0] + dy * fwd[1] + dz * fwd[2];
+    const k = focal / Math.max(vz, 0.30);
+    return { x: cw / 2 + vx * k, y: ch / 2 - vy * k - 24, k, z: vz };
   }
-  // 顶面
-  {
-    const p=[P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)];
-    const a=P(x0,y1,z0), b=P(x0,y1,z1);
-    poly(p, opt.top ? opt.top(a,b) : "#C9D4E0", opt.edge || "rgba(30,41,59,.22)", 0.9);
-  }
-}
 
-function post(x, z, yBottom, yTop, r, color, hi){
-  const a=P(x,yBottom,z-r), b=P(x,yBottom,z+r);
-  const c=P(x,yTop,z-r), d=P(x,yTop,z+r);
-  const g = lg(P(x,yTop,z), P(x,yBottom,z), [[0,hi||"#E3E9F0"],[0.45,color||"#9AA8B8"],[1,"#6E7C8C"]]);
-  poly([a,b,d,c], g, "rgba(30,41,59,.25)", 0.9);
-  const N=14, top=[];
-  for (let i=0;i<N;i++){
-    const ang=i/N*Math.PI*2;
-    top.push(P(x, yTop, z + Math.cos(ang)*r));
-  }
-  poly(top, "#DCE4EE", "rgba(30,41,59,.2)", 0.7);
-}
-
-/* ========================================================
-   三、物理
-   ======================================================== */
-function physics(){
-  if (Math.abs(uCm-fCm) < 0.3) return { none:true, vCm:NaN, m:NaN, hp:NaN };
-  const v = uCm*fCm/(uCm-fCm);
-  const m = Math.abs(v/uCm);
-  return { none:false, vCm:v, m:m, hp:OBJ_H_CM*m };
-}
-function zoneOf(){
-  if (Math.abs(uCm-fCm)<0.3) return {name:"u = f", desc:"不成像"};
-  if (uCm > 2*fCm+0.3) return {name:"u > 2f", desc:"倒立、缩小的实像"};
-  if (Math.abs(uCm-2*fCm)<=0.3) return {name:"u = 2f", desc:"倒立、等大的实像"};
-  if (uCm > fCm) return {name:"f < u < 2f", desc:"倒立、放大的实像"};
-  return {name:"u < f", desc:"正立、放大的虚像"};
-}
-
-/* ========================================================
-   四、器材
-   ======================================================== */
-function drawRail(){
-  const W=RAIL_W;
-
-  seg([RAIL_X0+0.1, 0, 0], [RAIL_X1-0.1, 0, 0], "rgba(100,116,139,.45)", 1.2, [7,7]);
-
-  box3(0, (RAIL_TOP+RAIL_BOT)/2, 0, RAIL_X1-RAIL_X0, RAIL_TOP-RAIL_BOT, W*2, {
-    top: (a,b)=>lg(a,b,[[0,"#EAF0F6"],[0.45,"#C4D0DD"],[1,"#AEBCCB"]]),
-    front: (a,b)=>lg(a,b,[[0,"#C9D3DF"],[0.55,"#AFBCCA"],[1,"#98A5B4"]]),
-    right: "#5F6E80",
-    edge: "rgba(30,41,59,.3)"
-  });
-
-  // 中央导槽
-  seg([RAIL_X0, RAIL_TOP+0.006, -0.055], [RAIL_X1, RAIL_TOP+0.006, -0.055], "rgba(90,105,122,.5)", 1.1);
-  seg([RAIL_X0, RAIL_TOP+0.006,  0.055], [RAIL_X1, RAIL_TOP+0.006,  0.055], "rgba(90,105,122,.5)", 1.1);
-
-  // 刻度尺：刻在导轨侧面（正面竖面），0~100 cm，0 在最左端，透镜正对 50
-  const zF = W + 0.003;
-  for (let c = 0; c <= 100; c++){
-    const x = RAIL_X0 + c*0.1;
-    if (x > RAIL_X1-0.035) continue;
-    const major = (c % 10 === 0), mid = (c % 5 === 0);
-    const len = major ? 0.150 : mid ? 0.100 : 0.058;
-    seg([x, RAIL_TOP-0.004, zF], [x, RAIL_TOP-len, zF],
-        major ? "rgba(12,20,34,.90)" : mid ? "rgba(25,35,50,.62)" : "rgba(40,52,68,.34)",
-        major ? 1.35 : mid ? 0.95 : 0.62);
-    if (major){
-      label(P(x, RAIL_TOP-0.300, zF), String(c), "rgba(10,18,30,.95)", 9.5, "center", "700");
+  function poly(pts, fill, stroke, lw, dash) {
+    if (!pts || !pts.length) return;
+    for (let i = 0; i < pts.length; i++) {
+      if (!isFinite(pts[i].x) || !isFinite(pts[i].y)) return;
     }
-  }
-  // 单位
-  label(P(RAIL_X1-0.10, RAIL_TOP-0.300, zF), "cm", "rgba(15,25,40,.75)", 8.5, "right", "700");
-
-  // 端封头
-  [RAIL_X0, RAIL_X1].forEach(x=>{
-    poly([P(x,RAIL_TOP,-W),P(x,RAIL_TOP,W),P(x,RAIL_BOT,W),P(x,RAIL_BOT,-W)],
-         "#54626F", "rgba(20,30,45,.35)", 1);
-  });
-}
-
-function drawSlider(x, isLens){
-  const yC = RAIL_TOP + 0.045;
-  const w = isLens ? 0.30 : 0.26;
-  const d = RAIL_W*2 + 0.10;
-  box3(x, yC, 0, w, 0.11, d, {
-    top: (a,b)=>lg(a,b,[[0,"#5C6675"],[0.5,"#3F4959"],[1,"#525C6B"]]),
-    front: (a,b)=>lg(a,b,[[0,"#3A4352"],[1,"#2B3340"]]),
-    right: "#2B3340",
-    edge: "rgba(15,23,42,.45)"
-  });
-
-  // 旋钮
-  const knobY = yC + 0.055 + 0.03;
-  const N=14, top=[];
-  for (let i=0;i<N;i++){
-    const ang=i/N*Math.PI*2;
-    top.push(P(x, knobY, Math.cos(ang)*0.072));
-  }
-  poly([P(x-0.07,knobY-0.045,0),P(x+0.07,knobY-0.045,0),P(x+0.07,knobY,0),P(x-0.07,knobY,0)],
-       "#66717F", "rgba(15,23,42,.35)", 0.7);
-  poly(top, "#8E9AAA", "rgba(15,23,42,.4)", 0.8);
-
-  // 指针：压在侧面刻度上的红色游标
-  const zP = RAIL_W + 0.009;
-  poly([P(x-0.026,RAIL_TOP-0.003,zP), P(x+0.026,RAIL_TOP-0.003,zP), P(x,RAIL_TOP-0.055,zP)],
-       "#DC2626", null, 0);
-  seg([x, RAIL_TOP-0.050, zP], [x, RAIL_TOP-0.150, zP], "#DC2626", 1.5);
-
-  return yC + 0.055;
-}
-
-function fPoly(h){
-  const w=h*0.66, t=h*0.19;
-  const L=-w/2, R=w/2, yT=h/2, yB=-h/2;
-  const yM1=-h*0.04, yM2=yM1+t, zM=L+w*0.74;
-  return [
-    [yT,L],[yT,R],[yT-t,R],[yT-t,L+t],
-    [yM2,L+t],[yM2,zM],[yM1,zM],[yM1,L+t],
-    [yB,L+t],[yB,L]
-  ];
-}
-
-function drawFSource(x, cy, h, topY){
-  post(x, 0, topY, cy - h*0.60, 0.021, "#96A4B4", "#E6ECF3");
-
-  const bw = h*0.92, bh = h*1.26;
-  box3(x, cy, 0, 0.055, bh, bw, {
-    top: (a,b)=>lg(a,b,[[0,"#F5F7FA"],[1,"#DDE3EB"]]),
-    front: (a,b)=>lg(a,b,[[0,"#FBFCFE"],[1,"#E8EDF3"]]),
-    right: "#C7D0DB",
-    edge: "rgba(148,163,184,.75)"
-  });
-
-  const fx = x + (eye[0] >= x ? 0.030 : -0.030);
-  const pts = fPoly(h).map(([yy,zz])=>P(fx, cy+yy, zz));
-  ctx.save();
-  ctx.shadowColor = "rgba(245,158,11,.85)";
-  ctx.shadowBlur = 15;
-  poly(pts, "#FBBF24", "rgba(180,83,9,.5)", 1.1);
-  ctx.restore();
-  poly(pts, "rgba(253,230,138,.5)", null, 0);
-}
-
-function drawLens(topY, hideF){
-  const R=0.55, T=0.05, N=44;
-
-  post(0, 0, topY, -R*0.99, 0.023, "#96A4B4", "#E6ECF3");
-
-  const back=[], front=[];
-  for (let i=0;i<N;i++){
-    const a=i/N*Math.PI*2;
-    const y=Math.cos(a)*R, z=Math.sin(a)*R;
-    back.push(P(-T,y,z));
-    front.push(P(T,y,z));
-  }
-  poly(back, "rgba(191,219,254,.18)", "rgba(30,64,175,.16)", 0.8);
-
-  // 镜框：外圈
-  const outer=[];
-  for (let i=0;i<N;i++){
-    const a=i/N*Math.PI*2;
-    outer.push(P(T+0.010, Math.cos(a)*(R+0.072), Math.sin(a)*(R+0.072)));
-  }
-  poly(outer, "#3B4757", "rgba(15,23,42,.55)", 1);
-  poly(front, "rgba(203,225,255,.30)", "rgba(30,64,175,.20)", 0.8);
-
-  // 玻璃高光
-  const g = lg(P(T,R*0.4,-R*0.3), P(T,-R*0.5,R*0.35),
-    [[0,"rgba(255,255,255,.9)"],[0.35,"rgba(219,234,254,.32)"],[1,"rgba(191,219,254,.04)"]]);
-  poly(front, g, null, 0);
-
-  const o=P(T+0.014,0,0);
-  ctx.beginPath(); ctx.arc(o.x,o.y,3,0,Math.PI*2);
-  ctx.fillStyle="#1E40AF"; ctx.fill();
-  label({x:o.x+9,y:o.y-8}, "O", "#1E40AF", 11, "left", "700");
-
-  if (hideF){
-    label(P(T+0.02, R+0.11, 0), "焦距待测", "#94A3B8", 11.5, "center", "700");
-  } else {
-    label(P(T+0.02, R+0.11, 0), "f = "+fCm+" cm", "#1E40AF", 11, "center", "700");
-  }
-}
-
-function drawScreen(x, sh, topY){
-  const sw = sh*0.84;
-  if (topY - (-sh/2) > 0.02) post(x, 0, topY, -sh/2, 0.021, "#96A4B4", "#E6ECF3");
-
-  ctx.save();
-  ctx.shadowColor="rgba(15,23,42,.14)"; ctx.shadowBlur=11; ctx.shadowOffsetY=4;
-  poly([P(x,-sh/2,-sw/2),P(x,-sh/2,sw/2),P(x,sh/2,sw/2),P(x,sh/2,-sw/2)],
-       "#FDFEFE", "rgba(100,116,139,.85)", 1.5);
-  ctx.restore();
-
-  poly([P(x,-sh*0.46,-sw*0.45),P(x,-sh*0.46,sw*0.45),P(x,sh*0.46,sw*0.45),P(x,sh*0.46,-sw*0.45)],
-       null, "rgba(203,213,225,.9)", 0.9);
-
-  seg([x,-sh*0.07,0],[x,sh*0.07,0], "rgba(100,116,139,.7)", 1.2);
-  seg([x,0,-sw*0.07],[x,0,sw*0.07], "rgba(100,116,139,.7)", 1.2);
-}
-
-/* 投在光屏上的像：离像面越远越模糊、越暗 */
-function drawPattern(x, cy, h, blurPx, alpha, cardH){
-  const pts = fPoly(Math.max(h, 0.03)).map(([yy,zz])=>P(x, cy - yy, -zz));
-  ctx.save();
-  ctx.globalAlpha = Math.max(0.06, Math.min(1, alpha));
-  if (blurPx > 0.5){
-    try{ ctx.filter = "blur("+blurPx.toFixed(1)+"px)"; }catch(err){}
-  }
-  // 裁到光屏板面内：多出来的光落到屏外，本来就不该看见
-  if (cardH){
-    const sw = cardH*0.84;
-    const q = [P(x,-cardH/2,-sw/2), P(x,-cardH/2,sw/2), P(x,cardH/2,sw/2), P(x,cardH/2,-sw/2)];
-    if (q.every(p=>isFinite(p.x)&&isFinite(p.y))){
-      ctx.beginPath();
-      ctx.moveTo(q[0].x,q[0].y);
-      for (let i=1;i<4;i++) ctx.lineTo(q[i].x,q[i].y);
-      ctx.closePath(); ctx.clip();
-    }
-  }
-  poly(pts, "rgba(37,99,235,.78)", "rgba(29,78,216,.90)", 1.2);
-  ctx.restore();
-}
-
-function drawImage(x, cy, h, flip, style){
-  const pts = fPoly(h).map(([yy,zz])=>P(x, cy + (flip?-yy:yy), flip?-zz:zz));
-  if (style === "real"){
-    poly(pts, "rgba(37,99,235,.70)", "rgba(29,78,216,.95)", 1.2);
-    poly(pts, "rgba(96,165,250,.26)", null, 0);
-  } else {
-    poly(pts, "rgba(37,99,235,.16)", "rgba(29,78,216,.9)", 1.2, [7,6]);
-  }
-}
-
-/* ========================================================
-   四点五、观察者：眼睛在哪一侧，决定看不看得见
-   ======================================================== */
-function observerState(p, screenX, imgCY, imgH){
-  if (p.none){
-    return { code:"none", ok:false, visible:false, showEye:false,
-      zone:"u = f", title:"此刻不成像", look:"—",
-      how:"u = f，折射光线平行射出，光屏上无论怎么移都得不到像——眼睛站哪儿都看不到。" };
-  }
-  if (p.vCm > 0){
-    const behind = eye[0] > screenX;
-    if (!behind){
-      return { code:"real-ok", ok:true, visible:true, showEye:true, mode:"screen",
-        zone:"光屏前方（靠透镜一侧）", title:"看得到像", look:"看光屏",
-        how:"眼睛在光屏<b>靠透镜的那一侧</b>，正对光屏看。像呈在光屏上，<b>不用透过透镜</b>。",
-        eyePos:[Math.max(0.30, screenX-1.00), 1.05, 0.30], anchor:[screenX, imgCY, 0],
-        half: Math.max(0.10, Math.min((imgH||0.1)*0.55, 0.42)) };
-    }
-    return { code:"real-bad", ok:false, visible:false, showEye:true, mode:"screen",
-      zone:"光屏背面", title:"看不到像", look:"看光屏（得绕到另一面）",
-      how:"眼睛跑到光屏<b>背面</b>了。光屏是不透光的白板，像只呈在朝透镜的那一面，背面只有一片白。",
-      eyePos:[Math.min(screenX + 1.38, 4.85), 1.05, 0.30], anchor:[screenX, imgCY, 0],
-      half: Math.max(0.10, Math.min((imgH||0.1)*0.55, 0.42)) };
-  }
-  const ax = p.vCm*CM;
-  if (eye[0] > 0){
-    return { code:"virt-ok", ok:true, visible:true, showEye:true, mode:"lens",
-      zone:"透镜另一侧（透过透镜）", title:"看得到虚像", look:"透过透镜看",
-      how:"u &lt; f 没有光屏可看，必须站到<b>透镜另一侧</b>，隔着透镜往物体方向看——这就是用放大镜的姿势。",
-      eyePos:[1.30, 0.98, 0.30], anchor:[ax, imgCY, 0],
-      half: Math.max(0.10, Math.min((imgH||0.1)*0.55, 0.42)) };
-  }
-  return { code:"virt-bad", ok:false, visible:false, showEye:true, mode:"lens",
-    zone:"物体同侧", title:"看不到虚像", look:"透过透镜（要到另一侧）",
-    how:"眼睛在<b>物体这一侧</b>，看到的是物体本身。虚像只有站到透镜另一侧、隔着透镜才看得到。",
-    eyePos:[Math.max(-4.3, Math.min(ax-0.95, -1.1)), 0.98, 0.30], anchor:[ax, imgCY, 0],
-    half: Math.max(0.10, Math.min((imgH||0.1)*0.55, 0.42)) };
-}
-
-function drawHiddenMark(x, cy){
-  const pt = P(x, cy, 0);
-  if (!isFinite(pt.x) || !isFinite(pt.y)) return;
-  ctx.save();
-  ctx.beginPath(); ctx.arc(pt.x, pt.y, 13, 0, Math.PI*2);
-  ctx.fillStyle = "rgba(255,255,255,.72)"; ctx.fill();
-  ctx.strokeStyle = "rgba(220,38,38,.55)"; ctx.lineWidth = 1.4;
-  ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 2.6; ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(pt.x-8, pt.y-8); ctx.lineTo(pt.x+8, pt.y+8);
-  ctx.moveTo(pt.x+8, pt.y-8); ctx.lineTo(pt.x-8, pt.y+8);
-  ctx.stroke();
-  ctx.restore();
-  label({x:pt.x, y:pt.y+25}, "看不到", "#B91C1C", 11, "center", "700");
-}
-
-function drawSightLines(obs, screenX){
-  const e = obs.eyePos;
-  if (!e) return;
-  const col = obs.ok ? "rgba(5,150,105,.72)" : "rgba(220,38,38,.60)";
-  if (obs.mode === "screen"){
-    const ay = obs.anchor[1];
-    const half = obs.half || 0.2;
-    seg([screenX, ay+half, 0], e, col, 1.3, [6,6]);
-    seg([screenX, ay-half, 0], e, col, 1.3, [6,6]);
-    seg([screenX, ay, 0], e, col, 1.0, [3,7]);
-  } else {
-    seg(obs.anchor, e, col, 1.5, [7,6]);
-    const t = (0-obs.anchor[0])/(e[0]-obs.anchor[0]);
-    if (t > 0.02 && t < 0.98){
-      const yy = obs.anchor[1]+t*(e[1]-obs.anchor[1]);
-      const zz = obs.anchor[2]+t*(e[2]-obs.anchor[2]);
-      const pt = P(0,yy,zz);
-      if (isFinite(pt.x) && isFinite(pt.y)){
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, 4.6, 0, Math.PI*2);
-        ctx.fillStyle = obs.ok ? "#059669" : "#DC2626"; ctx.fill();
-        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-    }
-  }
-}
-
-function drawEyeGlyph(pos, ok){
-  if (!pos) return;
-  const pt = P(pos[0], pos[1], pos[2]);
-  if (!isFinite(pt.x) || !isFinite(pt.y)) return;
-  const w = 15, h = 9;
-  ctx.save();
-  ctx.translate(pt.x, pt.y);
-  ctx.beginPath(); ctx.ellipse(0,0,w*1.25,h*2.05,0,0,Math.PI*2);
-  ctx.fillStyle = ok ? "rgba(236,253,245,.9)" : "rgba(254,242,242,.9)";
-  ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-w,0);
-  ctx.bezierCurveTo(-w*0.55,-h*1.5, w*0.55,-h*1.5, w,0);
-  ctx.bezierCurveTo( w*0.55, h*1.5,-w*0.55, h*1.5,-w,0);
-  ctx.closePath();
-  ctx.fillStyle = "#FFFFFF"; ctx.fill();
-  ctx.strokeStyle = ok ? "#0F172A" : "#B91C1C"; ctx.lineWidth = 1.8; ctx.stroke();
-  ctx.beginPath(); ctx.arc(0,0,h*0.60,0,Math.PI*2);
-  ctx.fillStyle = ok ? "#2563EB" : "#DC2626"; ctx.fill();
-  ctx.beginPath(); ctx.arc(0,0,h*0.26,0,Math.PI*2);
-  ctx.fillStyle = "#0B1220"; ctx.fill();
-  ctx.beginPath(); ctx.arc(-h*0.18,-h*0.20,h*0.11,0,Math.PI*2);
-  ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fill();
-  ctx.restore();
-  label({x:pt.x, y:pt.y-h*2.15-5}, "眼睛", ok ? "#0F172A" : "#B91C1C", 11, "center", "700");
-}
-
-/* ========================================================
-   五、主绘制
-   ======================================================== */
-function draw(){
-  if (cw < 60 || ch < 60) return;
-
-  if (parallel){ drawParallelScene(); return; }
-
-  const p = physics();
-  const z = zoneOf();
-
-  const u = uCm*CM, f = fCm*CM;
-  const objH = OBJ_H_CM*CM;
-  const objX = -u;
-  const imgX = p.none ? 0 : p.vCm*CM;
-  const imgH = p.none ? 0 : p.hp*CM;
-
-  const offW = objOffCm*CM;
-  const objCY = offW;
-  const objTopY = offW + objH/2;
-  const imgCY = p.none ? 0 : (p.vCm>0 ? -1 : 1) * p.m * offW;
-
-  const railEnd = RAIL_X1 - 0.14;
-  const realImg = (!p.none && p.vCm > 0);      // 有没有实像（与光屏在不在无关）
-  const hasScreen = realImg && screenOn;       // 光屏在，且能接到像
-
-  // 光屏：滑块给的是它在导轨上的读数（0~100cm）
-  const vScreenCm = Math.max(56, Math.min(100, screenCm));
-  const screenX = (vScreenCm - 50) * CM;
-  const imgRailCm = p.none ? 0 : 50 + p.vCm;
-  const overRail = hasScreen && imgRailCm > 100.2;
-  const dvCm = hasScreen ? (vScreenCm - imgRailCm) : 0;      // 光屏离像面差多少
-  const mS = hasScreen ? (screenX / u) : 0;                  // 屏上图形放大率 = v屏/u
-  const patH = hasScreen ? OBJ_H_CM*CM*mS : 0;
-  const patCY = hasScreen ? -mS*offW : 0;
-  const dvEff = hasScreen ? Math.max(0, Math.abs(dvCm) - 0.55) : 0;   // 0.5 一格内算清晰
-  const sharp = hasScreen && dvEff <= 0;
-  const blurPx = sharp ? 0 : Math.min(14, dvEff*2.0);
-  const patAlpha = sharp ? 1 : Math.max(0.12, 1/(1 + 0.11*dvEff*dvEff));
-  const SCR_H = 0.86;
-  const postTop = RAIL_TOP + 0.10;
-
-  let obs = observerState(p, screenX, patCY, patH);
-  if (realImg && !screenOn){
-    obs = { code:"no-screen", ok:false, showEye:false, visible:false, mode:"none",
-      zone:"光屏已撤去", title:"看不到像", look:"—",
-      how:"实像落在导轨 <b>"+(50+p.vCm).toFixed(0)+" cm</b> 附近，可<b>没有光屏承接</b>，眼睛看不到它——实像必须由光屏接住才看得见。" };
-  }
-
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,cw,ch);
-
-  const bg = ctx.createLinearGradient(0,0,0,ch);
-  bg.addColorStop(0,"#FBFDFF");
-  bg.addColorStop(0.55,"#F2F6FB");
-  bg.addColorStop(1,"#E4EBF4");
-  ctx.fillStyle = bg; ctx.fillRect(0,0,cw,ch);
-
-  // 桌面阴影
-  const s0=P(0,RAIL_BOT-0.02,0), s1=P(3.6,RAIL_BOT-0.02,0);
-  if (isFinite(s0.x) && isFinite(s1.x) && Math.abs(s1.x-s0.x) > 1){
-    ctx.save();
     ctx.beginPath();
-    ctx.ellipse(s0.x, s0.y+13, Math.abs(s1.x-s0.x), 19, 0, 0, Math.PI*2);
-    ctx.fillStyle="rgba(100,116,139,.13)"; ctx.fill();
-    ctx.restore();
-  }
-
-  drawRail();
-
-  drawFocusMarks();
-
-  /* ---------- 场景零件：按离相机远近排序，远的先画 ---------- */
-  const parts = [];
-  const add = (x, fn)=>parts.push({x:x, fn:fn});
-
-  add(0, ()=>{ drawSlider(0,true); drawLens(postTop); });
-  add(objX, ()=>{ drawSlider(objX,false); drawFSource(objX, objCY, objH, postTop); });
-
-  if (hasScreen){
-    add(screenX, ()=>{
-      drawSlider(screenX,false);
-      drawScreen(screenX, SCR_H, postTop);
-      if (obs.visible){
-        drawPattern(screenX, patCY, patH, blurPx, patAlpha, SCR_H);
-        if (sharp){
-          labelHalo(P(screenX, SCR_H/2 + 0.13, 0), "✓ 最清晰", "#047857", 14, "center", "700");
-        } else {
-          labelHalo(P(screenX, SCR_H/2 + 0.13, 0), "像模糊", "#B45309", 14, "center", "700");
-        }
-        if (patH > SCR_H*0.96) labelHalo(P(screenX, -SCR_H/2-0.14, 0), "像比光屏还大", "#B45309", 12, "center", "700");
-      } else {
-        drawHiddenMark(screenX, patCY);
-      }
-      if (overRail) labelHalo(P(Math.min(screenX, railEnd), 0.92, 0), "像距 "+p.vCm.toFixed(0)+" cm，超出导轨", "#B45309", 12, "center", "700");
-    });
-  } else if (realImg && !screenOn){
-    /* 撤去光屏：实像还在原处，用虚框标出位置，提醒“接不到就看不到” */
-    add(imgX, ()=>{
-      drawImage(imgX, imgCY, imgH, true, "virtual");
-      labelHalo(P(imgX, 0.34, 0), "像在这里 —— 没有光屏接不到", "#B45309", 13, "center", "700");
-    });
-  } else if (!p.none && p.vCm<0){
-    add(imgX, ()=>{
-      if (obs.visible){
-        drawImage(imgX, imgCY, imgH, false, "virtual");
-        label(P(imgX, imgCY+imgH/2+0.10, 0), "虚像", "#1D4ED8", 11, "center", "700");
-      } else {
-        drawHiddenMark(imgX, imgCY);
-      }
-    });
-  }
-
-  /* ---------- 光线：拆段按中点深度插入，才能被器材正确遮挡 ---------- */
-  /* 光路画完整：折射后一直走到画面右端（过像点/交点后继续），
-     光屏若在光路上会自然遮住它所在的那一小段 */
-  const rayEnd = RAIL_X1 - 0.2;
-  const A=[objX,objTopY,0], L=[0,objTopY,0], O=[0,0,0], Fp=[f,0,0];
-  const rayAlpha = (!p.none && !obs.visible) ? 0.26 : 1;
-
-  const withRay = fn=>{
-    ctx.save();
-    ctx.globalAlpha = rayAlpha;
-    ctx.shadowColor="rgba(234,88,12,.22)"; ctx.shadowBlur=5;
-    try{ fn(); }catch(err){}
-    ctx.restore();
-  };
-
-  if (showRays){
-  add((objX+0)/2, ()=>withRay(()=>{
-    seg(A,L,"#EA580C",2);
-    seg(A,O,"#F59E0B",2);
-  }));
-
-  add(rayEnd/2, ()=>withRay(()=>{
-    if (p.none){
-      const slope=objTopY/f;
-      if (isFinite(slope)){
-        seg(L,[rayEnd,objTopY-slope*rayEnd,0], "#EA580C", 2);
-        seg(O,[rayEnd,-slope*rayEnd,0], "#F59E0B", 2);
-      }
-    } else {
-      const dx=Fp[0]-L[0], dy=Fp[1]-L[1], t=(rayEnd-L[0])/dx;
-      seg(L,[L[0]+dx*t,L[1]+dy*t,0], "#EA580C", 2);
-      const k2=(O[1]-A[1])/(O[0]-A[0]);
-      seg(O,[rayEnd,O[1]+k2*(rayEnd-O[0]),0], "#F59E0B", 2);
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lw || 1.2;
+      ctx.setLineDash(dash || []);
+      ctx.stroke();
+      ctx.setLineDash([]);
     }
-  }));
-
-  if (!p.none && p.vCm<0){
-    add(imgX/2, ()=>withRay(()=>{
-      seg(L,[imgX,imgCY+imgH/2,0], "#EA580C", 1.1, [6,5]);
-      seg(A,[imgX,imgCY+imgH/2,0], "#F59E0B", 1.1, [6,5]);
-    }));
-  }
   }
 
-  parts.sort((a,b)=> Math.abs(eye[0]-b.x) - Math.abs(eye[0]-a.x));
-  parts.forEach(o=>{ try{ o.fn(); }catch(err){} });
-
-  /* ---------- 光源高度偏移标注 ---------- */
-  if (Math.abs(offW) > 0.004){
-    const dz = 0.30;
-    seg([objX,0,dz],[objX,objCY,dz], "#B45309", 1.2, [4,4]);
-    seg([objX-0.085,0,dz],[objX+0.085,0,dz], "rgba(180,83,9,.7)", 1.2);
-    seg([objX-0.085,objCY,dz],[objX+0.085,objCY,dz], "#B45309", 1.2);
-    label(P(objX-0.12, objCY/2, dz), (objOffCm>0?"+":"")+objOffCm.toFixed(1)+"cm",
-          "#B45309", 10, "right", "700");
-  }
-
-  /* ---------- 观察者：视线 + 眼睛 ---------- */
-  if (obs.showEye){
-    drawSightLines(obs, screenX);
-    drawEyeGlyph(obs.eyePos, obs.ok);
-  }
-
-  // 距离标注：放大加粗，课堂投影也能一眼读到
-  const dimY = RAIL_BOT - 0.16;
-  const dimArrow=(x1,x2,txt,col,dyOff)=>{
-    const a=P(x1,dimY,0), b=P(x2,dimY,0);
-    if (!isFinite(a.x)||!isFinite(b.x)) return;
-    ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
-    ctx.strokeStyle=col; ctx.lineWidth=2; ctx.setLineDash([]); ctx.stroke();
-    [a,b].forEach(q=>{
-      ctx.beginPath(); ctx.moveTo(q.x,q.y-7); ctx.lineTo(q.x,q.y+7);
-      ctx.strokeStyle=col; ctx.lineWidth=2; ctx.stroke();
-    });
-    labelHalo({x:(a.x+b.x)/2,y:(a.y+b.y)/2+(dyOff||21)}, txt, col, 19, "center", "700");
-  };
-  dimArrow(objX, 0, hideReadings ? "u = ?" : "u = "+uCm.toFixed(1)+" cm", "#B91C1C");
-  if (!p.none){
-    const vTip = Math.min(Math.abs(imgX), RAIL_X1-0.06);
-    dimArrow(0, p.vCm>0 ? vTip : -vTip,
-      (hideReadings ? "v = ?" : "v = "+Math.abs(p.vCm).toFixed(1)+" cm")+(p.vCm<0?"（同侧）":"")+(overRail?"（超导轨）":""),
-      "#1D4ED8", p.vCm<0 ? 47 : 21);
-  }
-
-  // m=1
-  if (!p.none && Math.abs(p.m-1)<0.02){
-    const box=P(-2.4,1.26,0), bw=310, bh=46;
-    ctx.save();
-    ctx.fillStyle="rgba(236,253,245,.97)";
-    ctx.strokeStyle="#6EE7B7"; ctx.lineWidth=1.7;
+  function seg(a, b, color, w, dash) {
+    const p = P(a[0], a[1], a[2]), qPt = P(b[0], b[1], b[2]);
+    if (!isFinite(p.x) || !isFinite(p.y) || !isFinite(qPt.x) || !isFinite(qPt.y)) return;
     ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(box.x-bw/2, box.y-bh/2, bw, bh, 9);
-    else ctx.rect(box.x-bw/2, box.y-bh/2, bw, bh);
-    ctx.fill(); ctx.stroke();
-    ctx.restore();
-    label({x:box.x,y:box.y-7}, "放大率 m = 1　像与物等大", "#047857", 13, "center", "700");
-    label({x:box.x,y:box.y+11}, hideReadings ? "此时 u = v = 2f" : "此时 u = v = 2f = "+(2*fCm)+" cm", "#059669", 11, "center", "600");
-  }
-
-  /* ---------- 供拖动命中的屏幕位置 ---------- */
-  {
-    const sp = P(objX, objCY, 0), rp = P(screenX, 0, 0);
-    hitBox.src = (isFinite(sp.x) && isFinite(sp.y)) ? {x:sp.x, y:sp.y, r:126} : null;
-    hitBox.scr = (hasScreen && isFinite(rp.x) && isFinite(rp.y)) ? {x:rp.x, y:rp.y, r:136} : null;
-  }
-
-  finishPanel(p,z,obs);
-
-}
-
-/* ========================================================
-   五点五、平行光 · 测焦距（合并自“虚拟实验”）
-   ======================================================== */
-function drawSun(x, y){
-  const pt = P(x, y, 0);
-  if (!isFinite(pt.x) || !isFinite(pt.y)) return;
-  ctx.save();
-  ctx.beginPath(); ctx.arc(pt.x, pt.y, 8, 0, Math.PI*2);
-  ctx.fillStyle = "#FBBF24"; ctx.fill();
-  ctx.strokeStyle = "rgba(245,158,11,.72)"; ctx.lineWidth = 1.6;
-  for (let i=0;i<8;i++){
-    const a = i/8*Math.PI*2;
-    ctx.beginPath();
-    ctx.moveTo(pt.x+Math.cos(a)*11.5, pt.y+Math.sin(a)*11.5);
-    ctx.lineTo(pt.x+Math.cos(a)*16.5, pt.y+Math.sin(a)*16.5);
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(qPt.x, qPt.y);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w || 1.5;
+    ctx.lineCap = 'round';
+    ctx.setLineDash(dash || []);
     ctx.stroke();
-  }
-  ctx.restore();
-  labelHalo({x:pt.x, y:pt.y-27}, "平行光", "#B45309", 14, "center", "700");
-}
-
-function drawParallelScene(){
-  const f = fCm*CM;
-  const SCR_H = 0.86, postTop = RAIL_TOP + 0.10;
-  const vScreenCm = Math.max(56, Math.min(100, screenCm));
-  const screenX = (vScreenCm - 50)*CM;
-  const dCm = (screenX - f)*10;      // 屏离焦点多少厘米
-
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.clearRect(0,0,cw,ch);
-  const bg = ctx.createLinearGradient(0,0,0,ch);
-  bg.addColorStop(0,"#FBFDFF"); bg.addColorStop(0.55,"#F2F6FB"); bg.addColorStop(1,"#E4EBF4");
-  ctx.fillStyle = bg; ctx.fillRect(0,0,cw,ch);
-
-  const s0=P(0,RAIL_BOT-0.02,0), s1=P(3.6,RAIL_BOT-0.02,0);
-  if (isFinite(s0.x) && isFinite(s1.x) && Math.abs(s1.x-s0.x) > 1){
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(s0.x, s0.y+13, Math.abs(s1.x-s0.x), 19, 0, 0, Math.PI*2);
-    ctx.fillStyle="rgba(100,116,139,.13)"; ctx.fill();
-    ctx.restore();
+    ctx.setLineDash([]);
   }
 
-  drawRail();
-  drawFocusMarks();
+  function label(pt, str, color, size, align, weight) {
+    if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) return;
+    ctx.fillStyle = color;
+    ctx.font = (weight || '700') + ' ' + Math.max(13, size || 13) + 'px "Microsoft YaHei","微软雅黑",sans-serif';
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(str, pt.x, pt.y);
+  }
 
-  /* 平行光：入射平行，折射后全部过 F′（先画光线，器材压在上面） */
-  const lx0 = RAIL_X0 + 0.10, R = 0.46;
-  if (showRays){
-    const rayStop = screenOn ? Math.min(screenX, RAIL_X1-0.06) : Math.min(RAIL_X1-0.06, f*1.9);
-    ctx.save();
-    ctx.shadowColor="rgba(234,88,12,.20)"; ctx.shadowBlur=5;
-    for (let i=-2;i<=2;i++){
-      const y = i*R/2;
-      seg([lx0,y,0],[0,y,0], "rgba(234,88,12,.90)", 2.2);
-      if (Math.abs(y) > 1e-6){
-        seg([0,y,0],[rayStop, y*(1-rayStop/f), 0], "rgba(234,88,12,.55)", 1.7);
-      } else {
-        seg([0,0,0],[rayStop,0,0], "rgba(234,88,12,.55)", 1.7);
+  function labelHalo(pt, str, color, size, align, weight) {
+    if (!pt || !isFinite(pt.x) || !isFinite(pt.y)) return;
+    const sz = Math.max(13, size || 14);
+    ctx.font = (weight || '700') + ' ' + sz + 'px "Microsoft YaHei","微软雅黑",sans-serif';
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = Math.max(3.5, sz * 0.35);
+    ctx.strokeText(str, pt.x, pt.y);
+    ctx.fillStyle = color;
+    ctx.fillText(str, pt.x, pt.y);
+  }
+
+  function worldXAt(px, py) {
+    const a = (px - cw / 2) / focal, b = (ch / 2 - 24 - py) / focal;
+    const dz = fwd[2] + a * right[2] + b * upv[2];
+    if (Math.abs(dz) < 1e-4) return null;
+    const dx = fwd[0] + a * right[0] + b * upv[0];
+    const t = (0 - eye[2]) / dz;
+    if (!(t > 0)) return null;
+    return eye[0] + t * dx;
+  }
+
+  function drawFocusMarks() {
+    const f = fCm * CM;
+    [[-2 * f, '2F'], [-f, 'F'], [f, 'F′'], [2 * f, '2F′']].forEach(([xx, lab]) => {
+      if (Math.abs(xx) > RAIL_X1 - 0.10) return;
+      seg([xx, -0.145, 0], [xx, 0.145, 0], '#1C1F24', 2.2);
+      labelHalo(P(xx, -0.29, 0), lab, '#1C1F24', 15, 'center', '700');
+    });
+  }
+
+  function box3(cx, cy, cz, w, h, d, opt) {
+    const x0 = cx - w / 2, x1 = cx + w / 2;
+    const y0 = cy - h / 2, y1 = cy + h / 2;
+    const z0 = cz - d / 2, z1 = cz + d / 2;
+    const xe = eye[0] >= cx ? x1 : x0;
+    poly([P(xe, y0, z0), P(xe, y0, z1), P(xe, y1, z1), P(xe, y1, z0)], opt.right || '#B4B1A6', opt.edge || '#6B6F76', 1);
+    poly([P(x0, y0, z1), P(x1, y0, z1), P(x1, y1, z1), P(x0, y1, z1)], opt.front || '#D6D4CC', opt.edge || '#6B6F76', 1);
+    poly([P(x0, y1, z0), P(x1, y1, z0), P(x1, y1, z1), P(x0, y1, z1)], opt.top || '#E7E6E0', opt.edge || '#6B6F76', 1);
+  }
+
+  function post(x, z, yBottom, yTop, r, color) {
+    const a = P(x, yBottom, z - r), b = P(x, yBottom, z + r);
+    const c = P(x, yTop, z - r), d = P(x, yTop, z + r);
+    poly([a, b, d, c], color || '#B4B1A6', '#6B6F76', 1);
+    const N = 12, top = [];
+    for (let i = 0; i < N; i++) {
+      const ang = i / N * Math.PI * 2;
+      top.push(P(x, yTop, z + Math.cos(ang) * r));
+    }
+    poly(top, '#E7E6E0', '#6B6F76', 0.8);
+  }
+
+  /* ---------- 物理公式 ---------- */
+  function physics() {
+    if (Math.abs(uCm - fCm) < 0.3) return { none: true, vCm: NaN, m: NaN, hp: NaN };
+    const v = uCm * fCm / (uCm - fCm);
+    const m = Math.abs(v / uCm);
+    return { none: false, vCm: v, m, hp: OBJ_H_CM * m };
+  }
+
+  function zoneOf() {
+    if (Math.abs(uCm - fCm) < 0.3) return { name: 'u = f', desc: '不成像' };
+    if (uCm > 2 * fCm + 0.3) return { name: 'u > 2f', desc: '倒立、缩小的实像' };
+    if (Math.abs(uCm - 2 * fCm) <= 0.3) return { name: 'u = 2f', desc: '倒立、等大的实像' };
+    if (uCm > fCm) return { name: 'f < u < 2f', desc: '倒立、放大的实像' };
+    return { name: 'u < f', desc: '正立、放大的虚像' };
+  }
+
+  /* ---------- 器材绘制（纯色分层，无渐变/发光） ---------- */
+  function drawRail() {
+    const W = RAIL_W;
+    seg([RAIL_X0 + 0.1, 0, 0], [RAIL_X1 - 0.1, 0, 0], '#4A4F57', 1.5, [8, 6]);
+    box3(0, (RAIL_TOP + RAIL_BOT) / 2, 0, RAIL_X1 - RAIL_X0, RAIL_TOP - RAIL_BOT, W * 2, {
+      top: '#EEEDE8',
+      front: '#D6D4CC',
+      right: '#B4B1A6',
+      edge: '#6B6F76'
+    });
+    seg([RAIL_X0, RAIL_TOP + 0.006, -0.055], [RAIL_X1, RAIL_TOP + 0.006, -0.055], '#B4B1A6', 1.1);
+    seg([RAIL_X0, RAIL_TOP + 0.006, 0.055], [RAIL_X1, RAIL_TOP + 0.006, 0.055], '#B4B1A6', 1.1);
+
+    const zF = W + 0.004;
+    for (let c = 0; c <= 100; c++) {
+      const x = RAIL_X0 + c * 0.1;
+      if (x > RAIL_X1 - 0.035) continue;
+      const major = c % 10 === 0, mid = c % 5 === 0;
+      const len = major ? 0.150 : mid ? 0.100 : 0.058;
+      seg([x, RAIL_TOP - 0.004, zF], [x, RAIL_TOP - len, zF], major ? '#1C1F24' : mid ? '#4A4F57' : '#B4B1A6', major ? 1.5 : 1);
+      if (major) {
+        label(P(x, RAIL_TOP - 0.30, zF), String(c), '#1C1F24', 13, 'center', '700');
       }
     }
-    ctx.restore();
+    label(P(RAIL_X1 - 0.10, RAIL_TOP - 0.30, zF), 'cm', '#4A4F57', 13, 'right', '700');
+
+    [RAIL_X0, RAIL_X1].forEach((x) => {
+      poly([P(x, RAIL_TOP, -W), P(x, RAIL_TOP, W), P(x, RAIL_BOT, W), P(x, RAIL_BOT, -W)], '#6B6F76', '#4A4F57', 1);
+    });
   }
 
-  const parts = [];
-  parts.push({x:0, fn:()=>{ drawSlider(0,true); drawLens(postTop, true); }});
-  if (screenOn) parts.push({x:screenX, fn:()=>{ drawSlider(screenX,false); drawScreen(screenX, SCR_H, postTop); }});
-  parts.sort((a,b)=> Math.abs(eye[0]-b.x) - Math.abs(eye[0]-a.x));
-  parts.forEach(o=>{ try{ o.fn(); }catch(err){} });
-
-  drawSun(lx0-0.28, 0.78);
-
-  /* 焦点：光屏正好停在焦点上时不画点（交给光斑），否则标出来 */
-  const atFocus = screenOn && Math.abs(dCm) <= 0.6;
-  const fp = P(f,0,0);
-  if (!atFocus && isFinite(fp.x) && isFinite(fp.y)){
-    ctx.beginPath(); ctx.arc(fp.x, fp.y, 5.5, 0, Math.PI*2);
-    ctx.fillStyle="#047857"; ctx.fill();
-    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
-    labelHalo({x:fp.x, y:fp.y-26}, "焦点", "#047857", 14, "center", "700");
-  }
-
-  /* 光屏上的光斑：离焦点越远越大越暗 */
-  if (screenOn){
-    const rad = Math.max(0.026, R*Math.abs(screenX - f)/f);
-    const a = Math.max(0.10, 1/(1 + 0.05*dCm*dCm));
-    const N=28, pts=[];
-    for (let i=0;i<N;i++){
-      const ang = i/N*Math.PI*2;
-      pts.push(P(screenX, Math.cos(ang)*rad, Math.sin(ang)*rad));
+  function drawSlider(x) {
+    const yC = RAIL_TOP + 0.045;
+    const d = RAIL_W * 2 + 0.10;
+    box3(x, yC, 0, 0.28, 0.11, d, {
+      top: '#6B6F76',
+      front: '#4A4F57',
+      right: '#1C1F24',
+      edge: '#1C1F24'
+    });
+    const knobY = yC + 0.085;
+    const N = 12, top = [];
+    for (let i = 0; i < N; i++) {
+      const ang = i / N * Math.PI * 2;
+      top.push(P(x, knobY, Math.cos(ang) * 0.072));
     }
+    poly([P(x - 0.07, knobY - 0.045, 0), P(x + 0.07, knobY - 0.045, 0), P(x + 0.07, knobY, 0), P(x - 0.07, knobY, 0)], '#6B6F76', '#4A4F57', 0.8);
+    poly(top, '#B4B1A6', '#4A4F57', 0.8);
+
+    const zP = RAIL_W + 0.009;
+    poly([P(x - 0.026, RAIL_TOP - 0.003, zP), P(x + 0.026, RAIL_TOP - 0.003, zP), P(x, RAIL_TOP - 0.055, zP)], '#C92A2A', null, 0);
+    seg([x, RAIL_TOP - 0.050, zP], [x, RAIL_TOP - 0.150, zP], '#C92A2A', 1.6);
+    return yC + 0.055;
+  }
+
+  function fPoly(h) {
+    const w = h * 0.66, t = h * 0.19;
+    const L = -w / 2, R = w / 2, yT = h / 2, yB = -h / 2;
+    const yM1 = -h * 0.04, yM2 = yM1 + t, zM = L + w * 0.74;
+    return [
+      [yT, L], [yT, R], [yT - t, R], [yT - t, L + t],
+      [yM2, L + t], [yM2, zM], [yM1, zM], [yM1, L + t],
+      [yB, L + t], [yB, L]
+    ];
+  }
+
+  function drawFSource(x, cy, h, topY) {
+    post(x, 0, topY, cy - h * 0.60, 0.021, '#B4B1A6');
+    const bw = h * 0.92, bh = h * 1.26;
+    box3(x, cy, 0, 0.055, bh, bw, {
+      top: '#F8F7F3',
+      front: '#FFFFFF',
+      right: '#D6D4CC',
+      edge: '#6B6F76'
+    });
+    const fx = x + (eye[0] >= x ? 0.030 : -0.030);
+    const pts = fPoly(h).map(([yy, zz]) => P(fx, cy + yy, zz));
+    poly(pts, '#F59E0B', '#B45309', 1.5);
+  }
+
+  function drawLens(topY, hideF) {
+    const R = 0.55, T = 0.05, N = 40;
+    post(0, 0, topY, -R * 0.99, 0.023, '#B4B1A6');
+    const back = [], front = [], outer = [];
+    for (let i = 0; i < N; i++) {
+      const a = i / N * Math.PI * 2;
+      const y = Math.cos(a) * R, z = Math.sin(a) * R;
+      back.push(P(-T, y, z));
+      front.push(P(T, y, z));
+      outer.push(P(T + 0.010, Math.cos(a) * (R + 0.072), Math.sin(a) * (R + 0.072)));
+    }
+    poly(outer, '#4A4F57', '#1C1F24', 1);
+    poly(back, '#E6EEF3', '#3D6A8E', 1);
+    poly(front, '#E6EEF3', '#3D6A8E', 1.5);
+
+    const o = P(T + 0.014, 0, 0);
+    ctx.beginPath();
+    ctx.arc(o.x, o.y, 3.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#1D5FA6';
+    ctx.fill();
+    labelHalo({ x: o.x + 12, y: o.y - 10 }, 'O', '#1D5FA6', 14, 'left', '700');
+
+    if (hideF) labelHalo(P(T + 0.02, R + 0.12, 0), '焦距待测', '#6B6F76', 14, 'center', '700');
+    else labelHalo(P(T + 0.02, R + 0.12, 0), 'f = ' + fCm + ' cm', '#1D5FA6', 14, 'center', '700');
+  }
+
+  function drawScreen(x, sh, topY) {
+    const sw = sh * 0.84;
+    if (topY - (-sh / 2) > 0.02) post(x, 0, topY, -sh / 2, 0.021, '#B4B1A6');
+    poly([P(x, -sh / 2, -sw / 2), P(x, -sh / 2, sw / 2), P(x, sh / 2, sw / 2), P(x, sh / 2, -sw / 2)], '#FFFFFF', '#4A4F57', 2);
+    poly([P(x, -sh * 0.46, -sw * 0.45), P(x, -sh * 0.46, sw * 0.45), P(x, sh * 0.46, sw * 0.45), P(x, sh * 0.46, -sw * 0.45)], null, '#D6D4CC', 1);
+    seg([x, -sh * 0.07, 0], [x, sh * 0.07, 0], '#6B6F76', 1.2);
+    seg([x, 0, -sw * 0.07], [x, 0, sw * 0.07], '#6B6F76', 1.2);
+  }
+
+  function drawPattern(x, cy, h, blurPx, alpha, cardH) {
+    const pts = fPoly(Math.max(h, 0.03)).map(([yy, zz]) => P(x, cy - yy, -zz));
     ctx.save();
-    ctx.shadowColor = "rgba(251,191,36,"+(0.9*a).toFixed(2)+")"; ctx.shadowBlur = 18;
-    poly(pts, "rgba(253,224,71,"+a.toFixed(3)+")", "rgba(245,158,11,"+Math.min(1,a+0.3).toFixed(2)+")", 1.2);
+    ctx.globalAlpha = Math.max(0.12, Math.min(1, alpha));
+    if (blurPx > 0.5) {
+      try { ctx.filter = 'blur(' + blurPx.toFixed(1) + 'px)'; } catch (err) {}
+    }
+    if (cardH) {
+      const sw = cardH * 0.84;
+      const qPt = [P(x, -cardH / 2, -sw / 2), P(x, -cardH / 2, sw / 2), P(x, cardH / 2, sw / 2), P(x, cardH / 2, -sw / 2)];
+      if (qPt.every((p) => isFinite(p.x) && isFinite(p.y))) {
+        ctx.beginPath();
+        ctx.moveTo(qPt[0].x, qPt[0].y);
+        for (let i = 1; i < 4; i++) ctx.lineTo(qPt[i].x, qPt[i].y);
+        ctx.closePath();
+        ctx.clip();
+      }
+    }
+    poly(pts, '#1D5FA6', '#174E8A', 1.4);
     ctx.restore();
   }
 
-  /* 屏读数标注 */
-  const dimY = RAIL_BOT - 0.16;
-  const da = P(0,dimY,0), db = P(screenX,dimY,0);
-  if (isFinite(da.x) && isFinite(db.x)){
-    ctx.beginPath(); ctx.moveTo(da.x,da.y); ctx.lineTo(db.x,db.y);
-    ctx.strokeStyle="#047857"; ctx.lineWidth=2; ctx.stroke();
-    [da,db].forEach(q=>{
-      ctx.beginPath(); ctx.moveTo(q.x,q.y-7); ctx.lineTo(q.x,q.y+7);
-      ctx.strokeStyle="#047857"; ctx.lineWidth=2; ctx.stroke();
-    });
-    labelHalo({x:(da.x+db.x)/2, y:(da.y+db.y)/2+21},
-      "屏读数 " + vScreenCm.toFixed(1) + " cm", "#047857", 19, "center", "700");
+  function drawImage(x, cy, h, flip, style) {
+    const pts = fPoly(h).map(([yy, zz]) => P(x, cy + (flip ? -yy : yy), flip ? -zz : zz));
+    if (style === 'real') poly(pts, '#1D5FA6', '#174E8A', 1.5);
+    else poly(pts, null, '#1C1F24', 2, [6, 5]);
   }
 
-  const okF = atFocus;
-  if (okF) fFound = true;
-
-  const hint = P(-0.05, 1.06, 0);
-  if (isFinite(hint.x) && isFinite(hint.y)){
-    if (!screenOn) labelHalo(hint, "装上光屏才能接光斑", "#B45309", 16, "center", "700");
-    else if (okF) labelHalo(hint, "✓ 最小最亮 —— 屏就在焦点上", "#047857", 17, "center", "700");
-    else if (Math.abs(dCm) <= 3) labelHalo(hint, "快到了，再微移光屏", "#B45309", 16, "center", "700");
-    else labelHalo(hint, "光斑太大 —— 把光屏移到焦点附近", "#B45309", 16, "center", "700");
-  }
-
-  const rp = P(screenX, 0, 0);
-  hitBox.src = null;
-  hitBox.scr = (screenOn && isFinite(rp.x) && isFinite(rp.y)) ? {x:rp.x, y:rp.y, r:136} : null;
-
-  finishParallel(dCm, vScreenCm, okF);
-}
-
-/* ========================================================
-   五点六、记录表 / 任务（合并自“虚拟实验”）
-   ======================================================== */
-const TASKS = [
-  {id:"f",  label:"测出焦距 f（平行光，最小最亮光斑）"},
-  {id:"30", label:"u = 30 cm（u > 2f，倒立缩小）"},
-  {id:"25", label:"u = 25 cm（u > 2f）"},
-  {id:"20", label:"u = 20 cm（u = 2f，像与物等大）"},
-  {id:"15", label:"u = 15 cm（f < u < 2f，倒立放大）"},
-  {id:"12", label:"u = 12 cm（像距超出导轨，记“超出量程”）"},
-  {id:"5",  label:"u = 5 cm（u < f，撤屏透过透镜看虚像）"}
-];
-function taskDone(id){
-  if (id === "f") return fFound;
-  const u = parseFloat(id);
-  return records.some(r => Math.abs(r.u-u) <= 0.6 && r.ok);
-}
-function renderTasks(){
-  const box = el("tasks");
-  if (!box) return;
-  box.innerHTML = TASKS.map(t=>{
-    const d = taskDone(t.id);
-    return '<li class="'+(d?"done":"")+'"><i>'+(d?"✓":"")+'</i><span>'+t.label+'</span></li>';
-  }).join("");
-}
-let lastTblSig = "";
-function renderTable(){
-  const tb = el("tbody");
-  if (!tb) return;
-  const sig = records.map(r=>r.u+"/"+r.v+"/"+r.ok).join("|") + "#" + fFound;
-  if (sig === lastTblSig) return;
-  lastTblSig = sig;
-  if (!records.length){
-    tb.innerHTML = '<tr><td colspan="5" style="color:#94A3B8;padding:10px 0;">还没有记录</td></tr>';
-  } else {
-    tb.innerHTML = records.map((r,i)=>{
-      const ok = r.ok;
-      return '<tr class="'+(ok?"ok":"bad")+'"><td>'+(i+1)+'</td><td>'+r.u.toFixed(1)+'</td>'
-        + '<td>'+(r.v==null?"—":r.v.toFixed(1))+'</td><td>'+r.nature+'</td>'
-        + '<td style="color:'+(ok?"#047857":"#B45309")+'">'+(ok?"✓":"!")+'</td></tr>';
-    }).join("");
-  }
-  const need = ["30","25","20","15","12","5"];
-  const got = need.filter(id=>taskDone(id)).length;
-  if (el("cnt")) el("cnt").textContent = got + " / 6";
-  renderTasks();
-}
-function renderChips(){
-  const s = (id, on)=>{ const b = el(id); if (b) b.classList.toggle("on", !!on); };
-  s("cPar", parallel); s("cOff", !screenOn); s("cRay", showRays); s("cFollow", followScreen);
-}
-function natureNow(){
-  const p = physics();
-  if (p.none) return "不成像";
-  if (p.vCm < 0) return "正立 · 放大 · 虚像";
-  if (Math.abs(p.m-1) < 0.03) return "倒立 · 等大 · 实像";
-  return p.m > 1 ? "倒立 · 放大 · 实像" : "倒立 · 缩小 · 实像";
-}
-function addRecord(){
-  if (parallel){ flash("平行光模式测的是焦距，不记像"); return; }
-  const p = physics();
-  if (p.none){ flash("u = f 不成像，这组不用记"); return; }
-  const imgRail = 50 + p.vCm;
-  const overRail = p.vCm > 0 && imgRail > 100.2;
-  let ok = false;
-  if (p.vCm > 0){
-    ok = screenOn && (overRail ? (screenCm >= 99) : Math.abs(screenCm - imgRail) <= 0.6);
-  } else {
-    ok = true;    // 虚像：撤屏、透过透镜看到即可
-  }
-  records.push({
-    u: uCm,
-    v: p.vCm > 0 ? (screenOn ? (screenCm - 50) : null) : null,   // 记“像距”，不是光具座读数
-    vAbs: Math.abs(p.vCm),                    // 虚像也要能算像高
-    h: OBJ_H_CM,
-    hp: OBJ_H_CM * Math.abs(p.vCm) / uCm,     // 理论像高 = h·|v|/u
-    virt: p.vCm < 0,
-    nature: natureNow(),
-    ok: ok
-  });
-  if (!ok){
-    if (!screenOn) flash("没有光屏，接不到实像 —— 先装回光屏");
-    else if (overRail) flash("像距超出导轨，把光屏移到最右端再记录");
-    else flash("还没到最清晰处 —— 再移一移光屏");
-  }
-  lastTblSig = "";
-  renderTable();
-}
-
-let flashMsg = "", flashTime = 0;
-function flash(msg){ flashMsg = msg; flashTime = Date.now(); }
-
-/* 大字号读数 */
-function renderReadouts(u, v, f, okF){
-  const roU = el("roU"), roV = el("roV"), roF = el("roF");
-  if (!roU) return;
-  const QM = '<span class="qm">?</span>';
-  el("bu").innerHTML = (u === null) ? "—" : (hideReadings ? QM : u.toFixed(1)+"<i>cm</i>");
-  el("bv").innerHTML = (v === null) ? "—" : (hideReadings ? QM : v.toFixed(1)+"<i>cm</i>");
-  el("bf").innerHTML = (f === null) ? "—" : (hideReadings ? QM : f.toFixed(1).replace(/\.0$/,"")+"<i>cm</i>");
-  roF.classList.toggle("q", !okF);
-}
-
-/* ========================================================
-   六、面板
-   ======================================================== */
-let lastChip = "";
-function finishPanel(p, z, obs){
-  const QM = '<span class="qm">?</span>';
-  const n1 = v => hideReadings ? QM : v.toFixed(1);
-  const n2 = v => hideReadings ? QM : v.toFixed(2);
-
-  renderChips();
-  renderTable();
-  const chipEl = el("obsChip"); if (chipEl) chipEl.style.display = "";
-  const slU = el("slider"); if (slU) slU.disabled = false;
-  const bp = el("btnPlay"); if (bp) bp.disabled = false;
-
-  el("vu").innerHTML = n1(uCm)+'<small>cm</small>';
-  el("uv").textContent = hideReadings ? "? cm" : uCm.toFixed(1)+" cm";
-  el("vh").innerHTML = n1(OBJ_H_CM)+'<small>cm</small>';
-  if (el("offv")) el("offv").textContent = (objOffCm>0?"+":"")+objOffCm.toFixed(1);
-
-  /* —— 观察位置 —— */
-  if (el("eyeZone")){
-    el("eyeZone").textContent = obs.zone + (p.none ? "" : (obs.ok ? " · 看得到" : " · 看不到"));
-    el("eyeZone").className = "badge " + (obs.ok ? "ok" : "bad");
-    el("eyeHow").innerHTML = obs.how;
-    const fixId = obs.code==="real-bad" ? "btnEyeFront" : (obs.code==="virt-bad" ? "btnEyeThru" : null);
-    ["btnEyeFront","btnEyeBack","btnEyeThru"].forEach(id=>{
-      const b = el(id);
-      if (b) b.classList.toggle("fix", id === fixId);
-    });
-  }
-  const chip = el("obsChip");
-  if (chip){
-    const h = '<div class="ico">👁</div><div><b>'+obs.title+'</b><span>'+obs.zone+'　·　'+(obs.look||"")+'</span></div>';
-    if (h !== lastChip){ chip.innerHTML = h; lastChip = h; }
-    chip.className = "obs " + (obs.ok ? "ok" : "bad");
-  }
-
-  const s2 = el("slider2");
-  if (s2){
-    const hasScr = (p.vCm > 0);
-    if (hasScr) s2.value = Math.max(56, Math.min(100, screenCm));
-    s2.disabled = !hasScr || !screenOn;
-    const lab = el("sv");
-    if (lab) lab.textContent = (hasScr && screenOn) ? (hideReadings ? "? cm" : screenCm.toFixed(1)+" cm") : "—";
-    const snap = el("btnSnap");
-    if (snap) snap.disabled = !hasScr || !screenOn;
-  }
-
-  const tip = el("tip");
-
-  if (p.none){
-    el("vv").innerHTML="—"; el("vhp").innerHTML="—"; el("vm").textContent="—";
-    el("vuf").innerHTML=n2(uCm/fCm);
-    el("vvf").textContent="—"; el("vuv").textContent="—";
-    el("nature").textContent="不成像";
-    el("nature").className="badge warn";
-    el("zone").innerHTML="物距区间：<b>u = f</b>　折射光线平行射出";
-    tip.className="tip";
-    renderReadouts(uCm, null, fCm, false);
-    return;
-  }
-
-  const virt = p.vCm<0;
-  el("vv").innerHTML = n1(Math.abs(p.vCm))+'<small>cm'+(virt?"（同侧）":"")+'</small>';
-  el("vhp").innerHTML = n1(p.hp)+'<small>cm</small>';
-  el("vm").innerHTML = n2(p.m);
-  el("vuf").innerHTML = n2(uCm/fCm);
-  el("vvf").innerHTML = n2(Math.abs(p.vCm)/fCm);
-  el("vuv").innerHTML = n2(uCm/Math.abs(p.vCm));
-
-  let nature;
-  if (virt) nature="正立 · 放大 · 虚像";
-  else if (Math.abs(p.m-1)<0.02) nature="倒立 · 等大 · 实像";
-  else if (p.m>1) nature="倒立 · 放大 · 实像";
-  else nature="倒立 · 缩小 · 实像";
-  el("nature").textContent = nature;
-  el("nature").className = "badge" + (Math.abs(p.m-1)<0.02?" ok":"");
-
-  let cmp;
-  if (virt) cmp="u &lt; v（像比物远，且在物体同侧）";
-  else if (Math.abs(p.m-1)<0.02) cmp="<b>u = v</b>（恰为 2f）";
-  else if (p.m>1) cmp="u &lt; v";
-  else cmp="u &gt; v";
-  el("zone").innerHTML = "物距区间：<b>"+z.name+"</b>　"+z.desc+"<br>"+cmp;
-
-  const offAbs=Math.abs(objOffCm);
-  if (offAbs>=0.2){
-    tip.className="tip show";
-    tip.innerHTML = "<b>三心不等高！</b>光源偏离光轴 "+offAbs.toFixed(1)+" cm，像心被放大 <b>"
-      +p.m.toFixed(1)+"</b> 倍地推开（约 "+(p.m*offAbs).toFixed(1)+" cm）。把光源调回 0，像才回到屏心。";
-  } else if (Math.abs(p.m-1)<0.02){
-    tip.className="tip ok show";
-    tip.innerHTML="已到 <b>u = 2f</b>：像与物等大，<b>u = v = "+(hideReadings?"?":(2*fCm))+" cm</b>。停一停，让学生读两个刻度。";
-  } else {
-    tip.className="tip";
-  }
-
-  renderReadouts(uCm, Math.abs(p.vCm), fCm, true);
-  el("vf").innerHTML = n1(fCm)+'<small>cm</small>';
-}
-
-/* 平行光模式的右栏与大读数 */
-function finishParallel(dCm, vScreenCm, okF){
-  renderChips();
-  renderTable();
-  const chipEl = el("obsChip"); if (chipEl) chipEl.style.display = "none";
-  const slU = el("slider"); if (slU) slU.disabled = true;
-  const bp = el("btnPlay"); if (bp) bp.disabled = true;
-
-  el("vu").innerHTML = "—";
-  el("vv").innerHTML = "—";
-  el("vf").innerHTML = okF ? (vScreenCm-50).toFixed(1)+'<small>cm</small>' : '?<small>cm</small>';
-  el("vh").innerHTML = OBJ_H_CM.toFixed(1)+'<small>cm</small>';
-  el("vhp").innerHTML = "—";
-  el("vm").textContent = "—";
-  el("vuf").textContent = "—"; el("vvf").textContent = "—"; el("vuv").textContent = "—";
-
-  el("nature").textContent = "平行光 · 测焦距";
-  el("nature").className = "badge" + (okF ? " ok" : "");
-  el("zone").innerHTML = okF
-    ? "焦点已找到：<b>f = 屏读数 − 50 = " + (vScreenCm-50).toFixed(1) + " cm</b>"
-    : "移动<b>光屏</b>：光斑<b>最小最亮</b>时，屏到透镜的距离就是焦距 f。";
-
-  if (el("eyeZone")){
-    el("eyeZone").textContent = "平行光 —— 不涉及看像";
-    el("eyeZone").className = "badge";
-    el("eyeHow").innerHTML = "平行光经凸透镜后<b>会聚于焦点</b>。屏上光斑最小时，屏所在位置即焦点，屏读数 − 50 就是 f。";
-  }
-
-  const s2 = el("slider2");
-  if (s2){
-    s2.disabled = !screenOn;
-    if (screenOn) s2.value = Math.max(56, Math.min(100, screenCm));
-    const lab = el("sv");
-    if (lab) lab.textContent = screenOn ? (hideReadings ? "? cm" : screenCm.toFixed(1)+" cm") : "—";
-    const snap = el("btnSnap");
-    if (snap) snap.disabled = true;
-  }
-
-  const tip = el("tip");
-  if (screenOn && okF){
-    tip.className = "tip ok show";
-    tip.innerHTML = "已找到焦点：<b>f = " + (vScreenCm-50).toFixed(1) + " cm</b>。让学生读一次屏幕读数，再看透镜上的 f 标签对不对。";
-  } else if (!screenOn){
-    tip.className = "tip show";
-    tip.innerHTML = "光屏已撤去 —— 先装回光屏，才能看到光斑大小。";
-  } else {
-    tip.className = "tip";
-  }
-
-  renderReadouts(null, null, okF ? (vScreenCm-50) : null, okF);
-}
-
-/* ========================================================
-   七、自适应焦距
-   ======================================================== */
-function fitFocal(){
-  const keys = [
-    [RAIL_X0, RAIL_TOP, -RAIL_W], [RAIL_X0, RAIL_TOP, RAIL_W],
-    [RAIL_X1, RAIL_TOP, -RAIL_W], [RAIL_X1, RAIL_TOP, RAIL_W],
-    [RAIL_X0+0.2, 0.80, 0], [RAIL_X1-0.2, 0.80, 0],
-    [-4.4, 0.55, 0], [0, 1.00, 0], [2.0, 0.45, 0]
-  ];
-  let lo=380, hi=2100;
-  for (let i=0;i<16;i++){
-    const mid=(lo+hi)/2; focal=mid;
-    let ok=true;
-    for (const k of keys){
-      const p=P(k[0],k[1],k[2]);
-      if (!isFinite(p.x)||!isFinite(p.y)||p.x<24||p.x>cw-24||p.y<66||p.y>ch-92){ ok=false; break; }
+  function observerState(p, screenX, imgCY, imgH) {
+    if (p.none) {
+      return {
+        code: 'none', ok: false, visible: false, showEye: false,
+        zone: 'u = f', title: '此刻不成像', look: '—',
+        how: 'u = f，折射光线平行射出，光屏上得不到实像。'
+      };
     }
-    if (ok) lo=mid; else hi=mid;
-  }
-  focal = lo*0.975;
-}
-
-function resize(){
-  const r = canvas.getBoundingClientRect();
-  if (r.width < 60 || r.height < 60) return;
-  dpr = Math.min(window.devicePixelRatio||1, 2);
-  cw = r.width; ch = r.height;
-  canvas.width = Math.round(cw*dpr);
-  canvas.height = Math.round(ch*dpr);
-  updateCamera();
-  fitFocal();
-}
-
-/* ========================================================
-   八、主循环：相机与绘制各自 try，出错也不冻结
-   ======================================================== */
-function loop(){
-  try{
-    const ease = 0.18;
-    cam.yaw   += (cam.tYaw-cam.yaw)*ease;
-    cam.pitch += (cam.tPitch-cam.pitch)*ease;
-    cam.dist  += (cam.tDist-cam.dist)*ease;
-    if (Math.abs(cam.tYaw-cam.yaw)<1e-4) cam.yaw = cam.tYaw;
-    if (Math.abs(cam.tPitch-cam.pitch)<1e-4) cam.pitch = cam.tPitch;
-    if (Math.abs(cam.tDist-cam.dist)<1e-4) cam.dist = cam.tDist;
-    updateCamera();
-  }catch(err){}
-
-  try{ draw(); }catch(err){}
-
-  try{
-    if (flashMsg && Date.now()-flashTime < 2600) drawToast();
-    else if (flashMsg) flashMsg = "";
-  }catch(err){}
-
-  requestAnimationFrame(loop);
-}
-
-function drawToast(){
-  ctx.save();
-  ctx.font = '700 14px "Microsoft YaHei","SimSun",sans-serif';
-  const w = ctx.measureText(flashMsg).width + 36;
-  const x = (cw - w)/2, y = 14;
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x, y, w, 38, 10); else ctx.rect(x, y, w, 38);
-  ctx.fillStyle = "rgba(254,243,199,.97)"; ctx.fill();
-  ctx.strokeStyle = "#F59E0B"; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.restore();
-  label({x:cw/2, y:y+19}, flashMsg, "#92400E", 14, "center", "700");
-}
-
-/* ========================================================
-   九、交互（监听放在 window，拖出画布也不丢）
-   ======================================================== */
-let dragging=false, lastX=0, lastY=0, pid=null, usePointer = ("PointerEvent" in window);
-
-/* 命中判断：点在“光源”或“光屏”上就拖器材，点空白处才转视角 */
-function pickPart(px, py){
-  const list = [];
-  if (hitBox.src) list.push({k:"src", b:hitBox.src});
-  if (hitBox.scr) list.push({k:"scr", b:hitBox.scr});
-  let best = null, bd = 1e9;
-  list.forEach(o=>{
-    const dx = Math.abs(px - o.b.x);
-    const dy = py - o.b.y;
-    if (dx <= 58 && dy >= -o.b.r && dy <= o.b.r){
-      if (dx < bd){ bd = dx; best = o.k; }
+    if (p.vCm > 0) {
+      const behind = eye[0] > screenX;
+      if (!behind) {
+        return {
+          code: 'real-ok', ok: true, visible: true, showEye: true, mode: 'screen',
+          zone: '光屏前方（靠透镜一侧）', title: '看得到像', look: '看光屏',
+          how: '眼睛在光屏<b>靠透镜一侧</b>，直接看光屏上的实像。',
+          eyePos: [Math.max(0.30, screenX - 1.00), 1.05, 0.30], anchor: [screenX, imgCY, 0],
+          half: Math.max(0.10, Math.min((imgH || 0.1) * 0.55, 0.42))
+        };
+      }
+      return {
+        code: 'real-bad', ok: false, visible: false, showEye: true, mode: 'screen',
+        zone: '光屏背面', title: '看不到像', look: '须绕到屏前',
+        how: '光屏不透光，像呈在朝透镜那一面，背面看不到。',
+        eyePos: [Math.min(screenX + 1.38, 4.85), 1.05, 0.30], anchor: [screenX, imgCY, 0],
+        half: Math.max(0.10, Math.min((imgH || 0.1) * 0.55, 0.42))
+      };
     }
-  });
-  return best;
-}
-
-function onDown(e){
-  const r = canvas.getBoundingClientRect();
-  const px = e.clientX - r.left, py = e.clientY - r.top;
-  const part = pickPart(px, py);
-  stopAnim();
-  pid = e.pointerId !== undefined ? e.pointerId : null;
-  if (part){
-    dragPart = part;
-    canvas.classList.add("drag");
-    if (e.cancelable) e.preventDefault();
-    return;
+    const ax = p.vCm * CM;
+    if (eye[0] > 0) {
+      return {
+        code: 'virt-ok', ok: true, visible: true, showEye: true, mode: 'lens',
+        zone: '透镜另一侧（透过透镜）', title: '看得到虚像', look: '透过透镜看',
+        how: 'u &lt; f 成虚像，必须从透镜另一侧<b>透过透镜</b>看（放大镜用法）。',
+        eyePos: [1.30, 0.98, 0.30], anchor: [ax, imgCY, 0],
+        half: Math.max(0.10, Math.min((imgH || 0.1) * 0.55, 0.42))
+      };
+    }
+    return {
+      code: 'virt-bad', ok: false, visible: false, showEye: true, mode: 'lens',
+      zone: '物体同侧', title: '看不到虚像', look: '须到透镜另一侧',
+      how: '虚像需从透镜<b>另一侧</b>透过透镜观察。',
+      eyePos: [Math.max(-4.3, Math.min(ax - 0.95, -1.1)), 0.98, 0.30], anchor: [ax, imgCY, 0],
+      half: Math.max(0.10, Math.min((imgH || 0.1) * 0.55, 0.42))
+    };
   }
-  dragging = true;
-  lastX = e.clientX; lastY = e.clientY;
-  canvas.classList.add("drag");
-  if (e.cancelable) e.preventDefault();
-}
-function onMove(e){
-  const r = canvas.getBoundingClientRect();
-  const px = e.clientX - r.left, py = e.clientY - r.top;
 
-  /* 拖动器材：沿导轨走，Shift 精调到 0.1 cm */
-  if (dragPart){
-    if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
-    const wx = worldXAt(px, py);
-    if (wx === null) return;
-    const step = e.shiftKey ? 0.1 : 0.5;
-    const cm = Math.round((50 + wx*10)/step)*step;
-    if (dragPart === "src"){
-      setU(Math.max(4, Math.min(40, 50 - cm)));
+  function drawHiddenMark(x, cy) {
+    const pt = P(x, cy, 0);
+    if (!isFinite(pt.x) || !isFinite(pt.y)) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, 13, 0, Math.PI * 2);
+    ctx.fillStyle = '#FBEAEA';
+    ctx.fill();
+    ctx.strokeStyle = '#B91C1C';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pt.x - 7, pt.y - 7); ctx.lineTo(pt.x + 7, pt.y + 7);
+    ctx.moveTo(pt.x + 7, pt.y - 7); ctx.lineTo(pt.x - 7, pt.y + 7);
+    ctx.stroke();
+    ctx.restore();
+    labelHalo({ x: pt.x, y: pt.y + 24 }, '看不到', '#B91C1C', 13, 'center', '700');
+  }
+
+  function drawSightLines(obs, screenX) {
+    const e = obs.eyePos;
+    if (!e) return;
+    const col = obs.ok ? '#15803D' : '#B91C1C';
+    if (obs.mode === 'screen') {
+      const ay = obs.anchor[1], half = obs.half || 0.2;
+      seg([screenX, ay + half, 0], e, col, 1.5, [6, 5]);
+      seg([screenX, ay - half, 0], e, col, 1.5, [6, 5]);
     } else {
-      screenCm = Math.max(56, Math.min(100, cm));
+      seg(obs.anchor, e, col, 1.5, [6, 5]);
+      const t = (0 - obs.anchor[0]) / (e[0] - obs.anchor[0]);
+      if (t > 0.02 && t < 0.98) {
+        const pt = P(0, obs.anchor[1] + t * (e[1] - obs.anchor[1]), obs.anchor[2] + t * (e[2] - obs.anchor[2]));
+        if (isFinite(pt.x) && isFinite(pt.y)) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+          ctx.fillStyle = col;
+          ctx.fill();
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+        }
+      }
     }
-    if (e.cancelable) e.preventDefault();
-    return;
   }
 
-  if (!dragging){
-    /* 悬停提示：手上会变成左右箭头 */
-    const part = pickPart(px, py);
-    hoverPart = part;
-    canvas.style.cursor = part ? "ew-resize" : "grab";
-    return;
+  function drawEyeGlyph(pos, ok) {
+    if (!pos) return;
+    const pt = P(pos[0], pos[1], pos[2]);
+    if (!isFinite(pt.x) || !isFinite(pt.y)) return;
+    const w = 15, h = 9;
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.beginPath();
+    ctx.moveTo(-w, 0);
+    ctx.bezierCurveTo(-w * 0.55, -h * 1.4, w * 0.55, -h * 1.4, w, 0);
+    ctx.bezierCurveTo(w * 0.55, h * 1.4, -w * 0.55, h * 1.4, -w, 0);
+    ctx.closePath();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fill();
+    ctx.strokeStyle = ok ? '#1C1F24' : '#B91C1C';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, h * 0.58, 0, Math.PI * 2);
+    ctx.fillStyle = ok ? '#1D5FA6' : '#B91C1C';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 0, h * 0.25, 0, Math.PI * 2);
+    ctx.fillStyle = '#1C1F24';
+    ctx.fill();
+    ctx.restore();
+    labelHalo({ x: pt.x, y: pt.y - 20 }, '眼睛', ok ? '#1C1F24' : '#B91C1C', 13, 'center', '700');
   }
-  if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
-  const dx = e.clientX-lastX, dy = e.clientY-lastY;
-  lastX = e.clientX; lastY = e.clientY;
-  cam.tYaw   = Math.max(-1.25, Math.min(1.25, cam.tYaw + dx*0.008));
-  cam.tPitch = Math.max(0.03, Math.min(0.95, cam.tPitch + dy*0.006));
-  if (e.cancelable) e.preventDefault();
-}
-function onUp(){
-  dragging = false; dragPart = null; pid = null;
-  canvas.classList.remove("drag");
-}
 
-if (usePointer){
-  canvas.addEventListener("pointerdown", onDown);
-  window.addEventListener("pointermove", onMove);
-  window.addEventListener("pointerup", onUp);
-  window.addEventListener("pointercancel", onUp);
-} else {
-  canvas.addEventListener("mousedown", onDown);
-  window.addEventListener("mousemove", onMove);
-  window.addEventListener("mouseup", onUp);
-}
-canvas.addEventListener("touchstart", e=>{
-  if (usePointer) return;
-  if (e.touches.length === 1){
-    const t=e.touches[0];
-    onDown({clientX:t.clientX, clientY:t.clientY, preventDefault:()=>e.preventDefault()});
+  /* ---------- 主绘制 ---------- */
+  function draw() {
+    if (cw < 60 || ch < 60) return;
+    if (parallel) { drawParallelScene(); return; }
+
+    const p = physics(), z = zoneOf();
+    const u = uCm * CM, f = fCm * CM;
+    const objH = OBJ_H_CM * CM;
+    const objX = -u;
+    const imgX = p.none ? 0 : p.vCm * CM;
+    const imgH = p.none ? 0 : p.hp * CM;
+
+    const offW = objOffCm * CM;
+    const objCY = offW, objTopY = offW + objH / 2;
+    const imgCY = p.none ? 0 : (p.vCm > 0 ? -1 : 1) * p.m * offW;
+
+    const railEnd = RAIL_X1 - 0.14;
+    const realImg = !p.none && p.vCm > 0;
+    const hasScreen = realImg && screenOn;
+    const vScreenCm = Math.max(56, Math.min(100, screenCm));
+    const screenX = (vScreenCm - 50) * CM;
+    const imgRailCm = p.none ? 0 : 50 + p.vCm;
+    const overRail = hasScreen && imgRailCm > 100.2;
+    const dvCm = hasScreen ? (vScreenCm - imgRailCm) : 0;
+    const mS = hasScreen ? (screenX / u) : 0;
+    const patH = hasScreen ? OBJ_H_CM * CM * mS : 0;
+    const patCY = hasScreen ? -mS * offW : 0;
+    const dvEff = hasScreen ? Math.max(0, Math.abs(dvCm) - 0.55) : 0;
+    const sharp = hasScreen && dvEff <= 0;
+    const blurPx = sharp ? 0 : Math.min(12, dvEff * 2.0);
+    const patAlpha = sharp ? 1 : Math.max(0.18, 1 / (1 + 0.11 * dvEff * dvEff));
+    const SCR_H = 0.86, postTop = RAIL_TOP + 0.10;
+
+    let obs = observerState(p, screenX, patCY, patH);
+    if (realImg && !screenOn) {
+      obs = {
+        code: 'no-screen', ok: false, showEye: false, visible: false, mode: 'none',
+        zone: '光屏已撤去', title: '看不到像', look: '—',
+        how: '实像落在导轨 <b>' + (50 + p.vCm).toFixed(0) + ' cm</b> 附近，无光屏承接故看不到。'
+      };
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
+
+    drawRail();
+    drawFocusMarks();
+
+    const parts = [];
+    const add = (x, fn) => parts.push({ x, fn });
+    add(0, () => { drawSlider(0); drawLens(postTop, false); });
+    add(objX, () => { drawSlider(objX); drawFSource(objX, objCY, objH, postTop); });
+
+    if (hasScreen) {
+      add(screenX, () => {
+        drawSlider(screenX);
+        drawScreen(screenX, SCR_H, postTop);
+        if (obs.visible) {
+          drawPattern(screenX, patCY, patH, blurPx, patAlpha, SCR_H);
+          if (sharp) labelHalo(P(screenX, SCR_H / 2 + 0.13, 0), '✓ 最清晰', '#15803D', 14, 'center', '700');
+          else labelHalo(P(screenX, SCR_H / 2 + 0.13, 0), '像模糊', '#B45309', 14, 'center', '700');
+          if (patH > SCR_H * 0.96) labelHalo(P(screenX, -SCR_H / 2 - 0.14, 0), '像比光屏大', '#B45309', 13, 'center', '700');
+        } else {
+          drawHiddenMark(screenX, patCY);
+        }
+        if (overRail) labelHalo(P(Math.min(screenX, railEnd), 0.92, 0), '像距 ' + p.vCm.toFixed(0) + ' cm 超出导轨', '#B45309', 13, 'center', '700');
+      });
+    } else if (realImg && !screenOn) {
+      add(imgX, () => {
+        drawImage(imgX, imgCY, imgH, true, 'virtual');
+        labelHalo(P(imgX, 0.34, 0), '实像在此（需光屏承接）', '#B45309', 13, 'center', '700');
+      });
+    } else if (!p.none && p.vCm < 0) {
+      add(imgX, () => {
+        if (obs.visible) {
+          drawImage(imgX, imgCY, imgH, false, 'virtual');
+          labelHalo(P(imgX, imgCY + imgH / 2 + 0.12, 0), '虚像', '#1D5FA6', 14, 'center', '700');
+        } else {
+          drawHiddenMark(imgX, imgCY);
+        }
+      });
+    }
+
+    const rayEnd = RAIL_X1 - 0.2;
+    const A = [objX, objTopY, 0], L = [0, objTopY, 0], O = [0, 0, 0], Fp = [f, 0, 0];
+    const rayAlpha = (!p.none && !obs.visible) ? 0.30 : 1;
+    const withRay = (fn) => {
+      ctx.save();
+      ctx.globalAlpha = rayAlpha;
+      try { fn(); } catch (err) {}
+      ctx.restore();
+    };
+
+    if (showRays) {
+      add(objX / 2, () => withRay(() => {
+        seg(A, L, '#C92A2A', 2.4);
+        seg(A, O, '#0C8599', 2.4);
+      }));
+      add(rayEnd / 2, () => withRay(() => {
+        if (p.none) {
+          const slope = objTopY / f;
+          if (isFinite(slope)) {
+            seg(L, [rayEnd, objTopY - slope * rayEnd, 0], '#C92A2A', 2.4);
+            seg(O, [rayEnd, -slope * rayEnd, 0], '#0C8599', 2.4);
+          }
+        } else {
+          const dx = Fp[0] - L[0], dy = Fp[1] - L[1], t = (rayEnd - L[0]) / dx;
+          seg(L, [L[0] + dx * t, L[1] + dy * t, 0], '#C92A2A', 2.4);
+          const k2 = (O[1] - A[1]) / (O[0] - A[0]);
+          seg(O, [rayEnd, O[1] + k2 * (rayEnd - O[0]), 0], '#0C8599', 2.4);
+        }
+      }));
+      if (!p.none && p.vCm < 0) {
+        add(imgX / 2, () => withRay(() => {
+          seg(L, [imgX, imgCY + imgH / 2, 0], '#C92A2A', 1.8, [6, 5]);
+          seg(A, [imgX, imgCY + imgH / 2, 0], '#0C8599', 1.8, [6, 5]);
+        }));
+      }
+    }
+
+    parts.sort((a, b) => Math.abs(eye[0] - b.x) - Math.abs(eye[0] - a.x));
+    parts.forEach((o) => { try { o.fn(); } catch (err) {} });
+
+    if (Math.abs(offW) > 0.004) {
+      const dz = 0.30;
+      seg([objX, 0, dz], [objX, objCY, dz], '#B45309', 1.5, [4, 4]);
+      labelHalo(P(objX - 0.14, objCY / 2, dz), (objOffCm > 0 ? '+' : '') + objOffCm.toFixed(1) + 'cm', '#B45309', 13, 'right', '700');
+    }
+
+    if (obs.showEye) {
+      drawSightLines(obs, screenX);
+      drawEyeGlyph(obs.eyePos, obs.ok);
+    }
+
+    const dimY = RAIL_BOT - 0.16;
+    const dimArrow = (x1, x2, txt, col, dyOff) => {
+      const a = P(x1, dimY, 0), b = P(x2, dimY, 0);
+      if (!isFinite(a.x) || !isFinite(b.x)) return;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+      [a, b].forEach((qPt) => {
+        ctx.beginPath(); ctx.moveTo(qPt.x, qPt.y - 7); ctx.lineTo(qPt.x, qPt.y + 7);
+        ctx.strokeStyle = col; ctx.lineWidth = 2; ctx.stroke();
+      });
+      labelHalo({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + (dyOff || 20) }, txt, col, 17, 'center', '700');
+    };
+    dimArrow(objX, 0, hideReadings ? 'u = ?' : 'u = ' + uCm.toFixed(1) + ' cm', '#C92A2A');
+    if (!p.none) {
+      const vTip = Math.min(Math.abs(imgX), RAIL_X1 - 0.06);
+      dimArrow(
+        0, p.vCm > 0 ? vTip : -vTip,
+        (hideReadings ? 'v = ?' : 'v = ' + Math.abs(p.vCm).toFixed(1) + ' cm') + (p.vCm < 0 ? '（同侧）' : '') + (overRail ? '（超导轨）' : ''),
+        '#1D5FA6',
+        p.vCm < 0 ? 44 : 20
+      );
+    }
+
+    if (!p.none && Math.abs(p.m - 1) < 0.02) {
+      const box = P(-2.4, 1.24, 0), bw = 280, bh = 46;
+      if (isFinite(box.x) && isFinite(box.y)) {
+        ctx.save();
+        ctx.fillStyle = '#E8F3EC';
+        ctx.strokeStyle = '#15803D';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(box.x - bw / 2, box.y - bh / 2, bw, bh, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        label({ x: box.x, y: box.y - 8 }, 'm = 1 · 像与物等大', '#15803D', 14, 'center', '700');
+        label({ x: box.x, y: box.y + 11 }, hideReadings ? '此时 u = v = 2f' : 'u = v = 2f = ' + (2 * fCm) + ' cm', '#15803D', 13, 'center', '500');
+      }
+    }
+
+    const sp = P(objX, objCY, 0), rp = P(screenX, 0, 0);
+    hitBox.src = (isFinite(sp.x) && isFinite(sp.y)) ? { x: sp.x, y: sp.y, r: 126 } : null;
+    hitBox.scr = (hasScreen && isFinite(rp.x) && isFinite(rp.y)) ? { x: rp.x, y: rp.y, r: 136 } : null;
+
+    finishPanel(p, z, obs);
   }
-}, {passive:false});
-canvas.addEventListener("touchmove", e=>{
-  if (usePointer) return;
-  if (dragging && e.touches.length===1){
-    const t=e.touches[0];
-    onMove({clientX:t.clientX, clientY:t.clientY, preventDefault:()=>e.preventDefault()});
+
+  function drawSun(x, y) {
+    const pt = P(x, y, 0);
+    if (!isFinite(pt.x) || !isFinite(pt.y)) return;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = '#F59E0B'; ctx.fill();
+    ctx.strokeStyle = '#B45309'; ctx.lineWidth = 1.5; ctx.stroke();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(pt.x + Math.cos(a) * 11, pt.y + Math.sin(a) * 11);
+      ctx.lineTo(pt.x + Math.cos(a) * 16, pt.y + Math.sin(a) * 16);
+      ctx.stroke();
+    }
+    ctx.restore();
+    labelHalo({ x: pt.x, y: pt.y - 26 }, '平行光', '#B45309', 14, 'center', '700');
   }
-}, {passive:false});
-canvas.addEventListener("touchend", ()=>{ if (!usePointer) onUp(); });
 
-window.addEventListener("blur", onUp);
+  function drawParallelScene() {
+    const f = fCm * CM;
+    const SCR_H = 0.86, postTop = RAIL_TOP + 0.10;
+    const vScreenCm = Math.max(56, Math.min(100, screenCm));
+    const screenX = (vScreenCm - 50) * CM;
+    const dCm = (screenX - f) * 10;
 
-canvas.addEventListener("wheel", e=>{
-  e.preventDefault();
-  cam.tDist = Math.max(5.4, Math.min(16, cam.tDist + e.deltaY*0.004));
-}, {passive:false});
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, cw, ch);
 
-const slider = el("slider");
-function snapScreen(){
-  const p = physics();
-  if (p.none || p.vCm <= 0) return;
-  screenCm = Math.max(56, Math.min(100, Math.round((50 + p.vCm)*2)/2));
-}
-function setU(v){
-  uCm = Math.max(4, Math.min(40, v)); slider.value = uCm;
-  if (followScreen) snapScreen();
-}
+    drawRail();
+    drawFocusMarks();
 
-slider.addEventListener("input", e=>{
-  stopAnim(); stage=0; updateBtn();
-  setU(parseFloat(e.target.value));
-});
+    const lx0 = RAIL_X0 + 0.10, R = 0.46;
+    if (showRays) {
+      const rayStop = screenOn ? Math.min(screenX, RAIL_X1 - 0.06) : Math.min(RAIL_X1 - 0.06, f * 1.9);
+      for (let i = -2; i <= 2; i++) {
+        const y = i * R / 2;
+        seg([lx0, y, 0], [0, y, 0], '#C92A2A', 2.2);
+        seg([0, y, 0], [rayStop, Math.abs(y) > 1e-6 ? y * (1 - rayStop / f) : 0, 0], '#C92A2A', 1.8);
+      }
+    }
 
-/* 光屏：手动移动 → 只有在像的位置才最清晰 */
-const slider2 = el("slider2");
-slider2.addEventListener("input", e=>{
-  stopAnim(); stage=0; updateBtn();
-  screenCm = parseFloat(e.target.value);
-});
-el("btnSnap").addEventListener("click", ()=>{ stopAnim(); snapScreen(); });
-el("fsel").addEventListener("change", e=>{
-  fCm = parseFloat(e.target.value);
-  stopAnim(); stage=0; updateBtn();
-  if (followScreen) snapScreen();
-});
-function gotoView(yaw, pitch, dist){
-  cam.tYaw = yaw; cam.tPitch = pitch; cam.tDist = dist;
-}
-el("btnReset").addEventListener("click", ()=>gotoView(CAM0.yaw, CAM0.pitch, CAM0.dist));
+    const parts = [{ x: 0, fn: () => { drawSlider(0); drawLens(postTop, true); } }];
+    if (screenOn) parts.push({ x: screenX, fn: () => { drawSlider(screenX); drawScreen(screenX, SCR_H, postTop); } });
+    parts.sort((a, b) => Math.abs(eye[0] - b.x) - Math.abs(eye[0] - a.x));
+    parts.forEach((o) => { try { o.fn(); } catch (err) {} });
 
-function updateRevealBtn(){
-  const b = el("btnReveal");
-  if (!b) return;
-  b.textContent = hideReadings ? "显示读数" : "隐藏读数";
-  b.classList.toggle("on", !hideReadings);
-}
-el("btnReveal").addEventListener("click", ()=>{
-  hideReadings = !hideReadings;
-  updateRevealBtn();
-});
+    drawSun(lx0 - 0.28, 0.78);
 
-/* 观察位置预设：都是“把相机搬到那个位置” */
-el("btnEyeFront").addEventListener("click", ()=>{ stopAnim(); gotoView(-0.88, 0.40, 10.4); });
-el("btnEyeBack").addEventListener("click",  ()=>{ stopAnim(); gotoView( 1.12, 0.40, 10.4); });
-el("btnEyeThru").addEventListener("click",  ()=>{ stopAnim(); gotoView( 0.58, 0.34,  9.6); });
+    const atFocus = screenOn && Math.abs(dCm) <= 0.6;
+    const fp = P(f, 0, 0);
+    if (!atFocus && isFinite(fp.x) && isFinite(fp.y)) {
+      ctx.beginPath(); ctx.arc(fp.x, fp.y, 5.5, 0, Math.PI * 2);
+      ctx.fillStyle = '#15803D'; ctx.fill();
+      ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; ctx.stroke();
+      labelHalo({ x: fp.x, y: fp.y - 24 }, '焦点', '#15803D', 14, 'center', '700');
+    }
 
-const offSlider = el("offSlider");
-offSlider.addEventListener("input", e=>{ objOffCm = parseFloat(e.target.value); });
-el("btnOff").addEventListener("click", ()=>{
-  objOffCm = (Math.abs(objOffCm)<0.2) ? 2.5 : 0;
-  offSlider.value = objOffCm;
-});
-el("btnOffReset").addEventListener("click", ()=>{
-  objOffCm = 0; offSlider.value = 0;
-});
+    if (screenOn) {
+      const rad = Math.max(0.026, R * Math.abs(screenX - f) / f);
+      const a = Math.max(0.25, 1 / (1 + 0.05 * dCm * dCm));
+      const N = 24, pts = [];
+      for (let i = 0; i < N; i++) {
+        const ang = i / N * Math.PI * 2;
+        pts.push(P(screenX, Math.cos(ang) * rad, Math.sin(ang) * rad));
+      }
+      ctx.save();
+      ctx.globalAlpha = a;
+      poly(pts, '#F59E0B', '#B45309', 1.5);
+      ctx.restore();
+    }
 
-/* ---------- 合并自“虚拟实验”的开关 ---------- */
-el("cPar").addEventListener("click", ()=>{
-  parallel = !parallel;
-  stopAnim(); stage = 0; updateBtn();
-  if (parallel){
-    objOffCm = 0; offSlider.value = 0;
-    if (screenOn) screenCm = Math.min(100, 70);
+    const dimY = RAIL_BOT - 0.16;
+    const da = P(0, dimY, 0), db = P(screenX, dimY, 0);
+    if (isFinite(da.x) && isFinite(db.x)) {
+      ctx.beginPath(); ctx.moveTo(da.x, da.y); ctx.lineTo(db.x, db.y);
+      ctx.strokeStyle = '#15803D'; ctx.lineWidth = 2; ctx.stroke();
+      [da, db].forEach((qPt) => {
+        ctx.beginPath(); ctx.moveTo(qPt.x, qPt.y - 7); ctx.lineTo(qPt.x, qPt.y + 7);
+        ctx.strokeStyle = '#15803D'; ctx.lineWidth = 2; ctx.stroke();
+      });
+      labelHalo({ x: (da.x + db.x) / 2, y: (da.y + db.y) / 2 + 20 }, '屏读数 ' + vScreenCm.toFixed(1) + ' cm', '#15803D', 17, 'center', '700');
+    }
+
+    const okF = atFocus;
+    if (okF) fFound = true;
+    const hint = P(-0.05, 1.06, 0);
+    if (isFinite(hint.x) && isFinite(hint.y)) {
+      if (!screenOn) labelHalo(hint, '装上光屏才能接光斑', '#B45309', 15, 'center', '700');
+      else if (okF) labelHalo(hint, '✓ 最小最亮 —— 屏就在焦点上', '#15803D', 16, 'center', '700');
+      else if (Math.abs(dCm) <= 3) labelHalo(hint, '快到了，再微移光屏', '#B45309', 15, 'center', '700');
+      else labelHalo(hint, '光斑较大 —— 移动光屏寻找最小最亮处', '#B45309', 15, 'center', '700');
+    }
+
+    const rp = P(screenX, 0, 0);
+    hitBox.src = null;
+    hitBox.scr = (screenOn && isFinite(rp.x) && isFinite(rp.y)) ? { x: rp.x, y: rp.y, r: 136 } : null;
+
+    finishParallel(dCm, vScreenCm, okF);
   }
-  renderChips();
-});
-el("cOff").addEventListener("click", ()=>{ screenOn = !screenOn; renderChips(); });
-el("cRay").addEventListener("click", ()=>{ showRays = !showRays; renderChips(); });
-el("cFollow").addEventListener("click", ()=>{
-  followScreen = !followScreen;
-  if (followScreen) snapScreen();
-  renderChips();
-});
-el("btnRec").addEventListener("click", addRecord);
-el("btnClr").addEventListener("click", ()=>{ records = []; lastTblSig = ""; renderTable(); });
 
-/* ---------- 把记录表送去「多组物像光路图」 ---------- */
-function b64utf8(str){ return btoa(unescape(encodeURIComponent(str))); }
-function sendToChart(){
-  const rows = records.filter(r => r.ok);
-  if (!rows.length){ flash("还没有可送出的数据：先记录几组（判为 ✓ 的）"); return; }
-  const data = rows.map(r=>{
-    const v = r.virt ? r.vAbs : (r.v == null ? r.vAbs : r.v);
-    return {u:+r.u.toFixed(1), v:+v.toFixed(1), h:r.h, hp:+r.hp.toFixed(1), virt:r.virt?1:0};
+  /* ---------- 任务与记录表 ---------- */
+  const TASKS = [
+    { id: 'f', label: '测焦距 f（平行光，最小最亮光斑）' },
+    { id: '30', label: 'u = 30 cm（u > 2f，倒立缩小）' },
+    { id: '25', label: 'u = 25 cm（u > 2f）' },
+    { id: '20', label: 'u = 20 cm（u = 2f，等大实像）' },
+    { id: '15', label: 'u = 15 cm（f < u < 2f，倒立放大）' },
+    { id: '12', label: 'u = 12 cm（像距超出导轨）' },
+    { id: '5', label: 'u = 5 cm（u < f，撤屏透过透镜看）' }
+  ];
+
+  function taskDone(id) {
+    if (id === 'f') return fFound;
+    const u = parseFloat(id);
+    return records.some((r) => Math.abs(r.u - u) <= 0.6 && r.ok);
+  }
+
+  function renderTasks() {
+    const box = el('tasks');
+    if (!box) return;
+    box.innerHTML = TASKS.map((t) => {
+      const d = taskDone(t.id);
+      return `<li class="${d ? 'done' : ''}"><i>${d ? '✓' : ''}</i><span>${t.label}</span></li>`;
+    }).join('');
+  }
+
+  let lastTblSig = '';
+  function renderTable() {
+    const tb = el('tbody');
+    if (!tb) return;
+    const sig = records.map((r) => `${r.u}/${r.v}/${r.ok}`).join('|') + '#' + fFound;
+    if (sig === lastTblSig) return;
+    lastTblSig = sig;
+    if (!records.length) {
+      tb.innerHTML = '<tr><td colspan="5" style="color:var(--ink-3);padding:10px 0">还没有记录</td></tr>';
+    } else {
+      tb.innerHTML = records.map((r, i) =>
+        `<tr class="${r.ok ? 'ok' : 'bad'}"><td>${i + 1}</td><td>${r.u.toFixed(1)}</td><td>${r.v == null ? '—' : r.v.toFixed(1)}</td><td>${r.nature}</td><td style="color:${r.ok ? '#15803D' : '#B45309'}">${r.ok ? '✓' : '!'}</td></tr>`
+      ).join('');
+    }
+    const got = ['30', '25', '20', '15', '12', '5'].filter((id) => taskDone(id)).length;
+    el('cnt').textContent = got + ' / 6';
+    renderTasks();
+  }
+
+  function renderChips() {
+    const s = (id, on) => { const b = el(id); if (b) b.classList.toggle('on', !!on); };
+    s('cPar', parallel);
+    s('cOff', !screenOn);
+    s('cRay', showRays);
+    s('cFollow', followScreen);
+  }
+
+  function natureNow() {
+    const p = physics();
+    if (p.none) return '不成像';
+    if (p.vCm < 0) return '正立 · 放大 · 虚像';
+    if (Math.abs(p.m - 1) < 0.03) return '倒立 · 等大 · 实像';
+    return p.m > 1 ? '倒立 · 放大 · 实像' : '倒立 · 缩小 · 实像';
+  }
+
+  let flashMsg = '', flashTime = 0;
+  function flash(msg) { flashMsg = msg; flashTime = Date.now(); }
+
+  function addRecord() {
+    if (parallel) { flash('平行光模式测的是焦距，不记物像数据'); return; }
+    const p = physics();
+    if (p.none) { flash('u = f 不成像，本组无需记录'); return; }
+    const imgRail = 50 + p.vCm;
+    const overRail = p.vCm > 0 && imgRail > 100.2;
+    let ok = true;
+    if (p.vCm > 0) ok = screenOn && (overRail ? screenCm >= 99 : Math.abs(screenCm - imgRail) <= 0.6);
+    records.push({
+      u: uCm,
+      v: p.vCm > 0 ? (screenOn ? (screenCm - 50) : null) : null,
+      vAbs: Math.abs(p.vCm),
+      h: OBJ_H_CM,
+      hp: OBJ_H_CM * Math.abs(p.vCm) / uCm,
+      virt: p.vCm < 0,
+      nature: natureNow(),
+      ok
+    });
+    if (!ok) {
+      if (!screenOn) flash('请先装回光屏再记录实像');
+      else if (overRail) flash('像距超导轨，请将光屏推至 100 cm 处记录');
+      else flash('未对准清晰像处，请微调光屏后再记录');
+    }
+    lastTblSig = '';
+    renderTable();
+  }
+
+  function renderReadouts(u, v, f, okF) {
+    const QM = '<span class="qm">?</span>';
+    el('bu').innerHTML = u === null ? '—' : (hideReadings ? QM : u.toFixed(1) + '<i>cm</i>');
+    el('bv').innerHTML = v === null ? '—' : (hideReadings ? QM : v.toFixed(1) + '<i>cm</i>');
+    el('bf').innerHTML = f === null ? '—' : (hideReadings ? QM : f.toFixed(1).replace(/\.0$/, '') + '<i>cm</i>');
+    el('roF').classList.toggle('q', !okF);
+  }
+
+  let lastChip = '';
+  function finishPanel(p, z, obs) {
+    const QM = '<span class="qm">?</span>';
+    const n1 = (v) => hideReadings ? QM : v.toFixed(1);
+    const n2 = (v) => hideReadings ? QM : v.toFixed(2);
+    renderChips();
+    renderTable();
+    el('obsChip').style.display = '';
+    el('slider').disabled = false;
+    el('btnPlay').disabled = false;
+
+    el('vu').innerHTML = n1(uCm) + ' cm';
+    el('uv').textContent = hideReadings ? '? cm' : uCm.toFixed(1) + ' cm';
+    el('vh').innerHTML = n1(OBJ_H_CM) + ' cm';
+    el('offv').textContent = (objOffCm > 0 ? '+' : '') + objOffCm.toFixed(1) + ' cm';
+
+    el('eyeZone').textContent = obs.zone + (p.none ? '' : (obs.ok ? ' · 看得到' : ' · 看不到'));
+    el('eyeZone').className = 'badge ' + (obs.ok ? 'ok' : 'bad');
+    el('eyeHow').innerHTML = obs.how;
+    const fixId = obs.code === 'real-bad' ? 'btnEyeFront' : (obs.code === 'virt-bad' ? 'btnEyeThru' : null);
+    ['btnEyeFront', 'btnEyeBack', 'btnEyeThru'].forEach((id) => {
+      el(id).classList.toggle('ok-fix', id === fixId);
+    });
+
+    const chip = el('obsChip');
+    const h = `<b>${obs.title}</b><span>${obs.zone} · ${obs.look || ''}</span>`;
+    if (h !== lastChip) { chip.innerHTML = h; lastChip = h; }
+    chip.className = 'obs ' + (obs.ok ? 'ok' : 'bad');
+
+    const hasScr = p.vCm > 0;
+    const s2 = el('slider2');
+    if (hasScr) s2.value = String(Math.max(56, Math.min(100, screenCm)));
+    s2.disabled = !hasScr || !screenOn;
+    el('sv').textContent = (hasScr && screenOn) ? (hideReadings ? '? cm' : screenCm.toFixed(1) + ' cm') : '—';
+    el('btnSnap').disabled = !hasScr || !screenOn;
+
+    const tip = el('tip');
+    if (p.none) {
+      el('vv').textContent = '—'; el('vhp').textContent = '—'; el('vm').textContent = '—';
+      el('vuf').innerHTML = n2(uCm / fCm); el('vvf').textContent = '—'; el('vuv').textContent = '—';
+      el('nature').textContent = '不成像'; el('nature').className = 'badge warn';
+      el('zone').innerHTML = '物距区间：<b>u = f</b>（平行出射）';
+      tip.className = 'tip';
+      renderReadouts(uCm, null, fCm, false);
+      return;
+    }
+
+    const virt = p.vCm < 0;
+    el('vv').innerHTML = n1(Math.abs(p.vCm)) + ' cm' + (virt ? '（同侧）' : '');
+    el('vhp').innerHTML = n1(p.hp) + ' cm';
+    el('vm').innerHTML = n2(p.m);
+    el('vuf').innerHTML = n2(uCm / fCm);
+    el('vvf').innerHTML = n2(Math.abs(p.vCm) / fCm);
+    el('vuv').innerHTML = n2(uCm / Math.abs(p.vCm));
+
+    let nature = '倒立 · 缩小 · 实像';
+    if (virt) nature = '正立 · 放大 · 虚像';
+    else if (Math.abs(p.m - 1) < 0.02) nature = '倒立 · 等大 · 实像';
+    else if (p.m > 1) nature = '倒立 · 放大 · 实像';
+    el('nature').textContent = nature;
+    el('nature').className = 'badge' + (Math.abs(p.m - 1) < 0.02 ? ' ok' : '');
+
+    let cmp = 'u &gt; v';
+    if (virt) cmp = 'u &lt; v（像在物同侧）';
+    else if (Math.abs(p.m - 1) < 0.02) cmp = '<b>u = v = 2f</b>';
+    else if (p.m > 1) cmp = 'u &lt; v';
+    el('zone').innerHTML = '物距区间：<b>' + z.name + '</b> · ' + z.desc + '<br>' + cmp;
+
+    const offAbs = Math.abs(objOffCm);
+    if (offAbs >= 0.2) {
+      tip.className = 'tip show';
+      tip.innerHTML = '<b>三心不等高：</b>光源偏离光轴 ' + offAbs.toFixed(1) + ' cm，像心偏移放大 ' + p.m.toFixed(1) + ' 倍。';
+    } else if (Math.abs(p.m - 1) < 0.02) {
+      tip.className = 'tip ok show';
+      tip.innerHTML = '已到 <b>u = 2f</b>：像与物等大，<b>u = v = ' + (hideReadings ? '?' : 2 * fCm) + ' cm</b>。';
+    } else {
+      tip.className = 'tip';
+    }
+
+    renderReadouts(uCm, Math.abs(p.vCm), fCm, true);
+    el('vf').innerHTML = n1(fCm) + ' cm';
+  }
+
+  function finishParallel(dCm, vScreenCm, okF) {
+    renderChips();
+    renderTable();
+    el('obsChip').style.display = 'none';
+    el('slider').disabled = true;
+    el('btnPlay').disabled = true;
+    el('vu').textContent = '—'; el('vv').textContent = '—';
+    el('vf').textContent = okF ? (vScreenCm - 50).toFixed(1) + ' cm' : '? cm';
+    el('vh').textContent = OBJ_H_CM.toFixed(1) + ' cm';
+    el('vhp').textContent = '—'; el('vm').textContent = '—';
+    el('vuf').textContent = '—'; el('vvf').textContent = '—'; el('vuv').textContent = '—';
+    el('nature').textContent = '平行光 · 测焦距';
+    el('nature').className = 'badge' + (okF ? ' ok' : '');
+    el('zone').innerHTML = okF
+      ? '焦点已找到：<b>f = ' + (vScreenCm - 50).toFixed(1) + ' cm</b>'
+      : '移动光屏：光斑最小最亮时，屏到透镜距离即焦距 f。';
+    el('eyeZone').textContent = '平行光测焦距模式';
+    el('eyeZone').className = 'badge';
+    el('eyeHow').innerHTML = '平行光会聚于焦点，光斑最小时 <b>f = 屏读数 − 50</b>。';
+
+    const s2 = el('slider2');
+    s2.disabled = !screenOn;
+    if (screenOn) s2.value = String(Math.max(56, Math.min(100, screenCm)));
+    el('sv').textContent = screenOn ? (hideReadings ? '? cm' : screenCm.toFixed(1) + ' cm') : '—';
+    el('btnSnap').disabled = true;
+
+    const tip = el('tip');
+    if (screenOn && okF) {
+      tip.className = 'tip ok show';
+      tip.innerHTML = '焦点已确认：<b>f = ' + (vScreenCm - 50).toFixed(1) + ' cm</b>（请教师复核）。';
+    } else if (!screenOn) {
+      tip.className = 'tip show';
+      tip.innerHTML = '光屏已撤去，先装回光屏才能接光斑。';
+    } else {
+      tip.className = 'tip';
+    }
+    renderReadouts(null, null, okF ? (vScreenCm - 50) : null, okF);
+  }
+
+  /* ---------- 自适应焦距与主循环 ---------- */
+  function fitFocal() {
+    const keys = [
+      [RAIL_X0, RAIL_TOP, -RAIL_W], [RAIL_X0, RAIL_TOP, RAIL_W],
+      [RAIL_X1, RAIL_TOP, -RAIL_W], [RAIL_X1, RAIL_TOP, RAIL_W],
+      [RAIL_X0 + 0.2, 0.80, 0], [RAIL_X1 - 0.2, 0.80, 0],
+      [-4.4, 0.55, 0], [0, 1.00, 0], [2.0, 0.45, 0]
+    ];
+    let lo = 360, hi = 2100;
+    for (let i = 0; i < 16; i++) {
+      const mid = (lo + hi) / 2;
+      focal = mid;
+      let ok = true;
+      for (const k of keys) {
+        const p = P(k[0], k[1], k[2]);
+        if (!isFinite(p.x) || !isFinite(p.y) || p.x < 24 || p.x > cw - 24 || p.y < 64 || p.y > ch - 84) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok) lo = mid;
+      else hi = mid;
+    }
+    focal = lo * 0.96;
+  }
+
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 60 || r.height < 60) return;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cw = r.width; ch = r.height;
+    canvas.width = Math.round(cw * dpr);
+    canvas.height = Math.round(ch * dpr);
+    updateCamera();
+    fitFocal();
+  }
+
+  function drawToast() {
+    ctx.save();
+    ctx.font = '700 14px "Microsoft YaHei","微软雅黑",sans-serif';
+    const w = ctx.measureText(flashMsg).width + 32;
+    const x = (cw - w) / 2, y = 14;
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, 36, 6);
+    ctx.fillStyle = '#FDF3E1';
+    ctx.fill();
+    ctx.strokeStyle = '#B45309';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+    label({ x: cw / 2, y: y + 18 }, flashMsg, '#B45309', 14, 'center', '700');
+  }
+
+  function loop() {
+    if (!visible) { mainRaf = 0; return; }
+    try {
+      const ease = 0.18;
+      cam.yaw += (cam.tYaw - cam.yaw) * ease;
+      cam.pitch += (cam.tPitch - cam.pitch) * ease;
+      cam.dist += (cam.tDist - cam.dist) * ease;
+      if (Math.abs(cam.tYaw - cam.yaw) < 1e-4) cam.yaw = cam.tYaw;
+      if (Math.abs(cam.tPitch - cam.pitch) < 1e-4) cam.pitch = cam.tPitch;
+      if (Math.abs(cam.tDist - cam.dist) < 1e-4) cam.dist = cam.tDist;
+      updateCamera();
+    } catch (err) {}
+
+    try { draw(); } catch (err) {}
+    try {
+      if (flashMsg && Date.now() - flashTime < 2600) drawToast();
+      else if (flashMsg) flashMsg = '';
+    } catch (err) {}
+
+    mainRaf = requestAnimationFrame(loop);
+  }
+
+  function startMainLoop() {
+    if (!mainRaf && visible) mainRaf = requestAnimationFrame(loop);
+  }
+  function stopMainLoop() {
+    if (mainRaf) { cancelAnimationFrame(mainRaf); mainRaf = 0; }
+    stopAnim();
+  }
+  document.addEventListener('visibilitychange', () => {
+    visible = !document.hidden;
+    if (visible) startMainLoop();
+    else stopMainLoop();
   });
-  const url = "多组物像光路图.html#import=" + encodeURIComponent(b64utf8(JSON.stringify(data)));
-  const w = window.open(url, "_blank");
-  if (!w){ location.href = url; return; }
-  flash("已送去「多组物像光路图」：" + data.length + " 组数据");
-}
-el("btnSend").addEventListener("click", sendToChart);
+  window.addEventListener('pagehide', stopMainLoop);
 
-function stopAnim(){ if (anim){ cancelAnimationFrame(anim); anim=null; } }
-function playTo(target){
-  stopAnim();
-  const dir = Math.sign(target-uCm)||1;
-  const speed = 7.5;
-  let last = performance.now();
-  function step(now){
-    const dt = Math.min((now-last)/1000, 0.05); last=now;
-    uCm += dir*speed*dt;
-    if ((dir>0&&uCm>=target)||(dir<0&&uCm<=target)){ setU(target); return; }
-    setU(uCm);
+  /* ---------- 指针拖拽与控件 ---------- */
+  let dragging = false, lastX = 0, lastY = 0, pid = null;
+
+  function pickPart(px, py) {
+    const list = [];
+    if (hitBox.src) list.push({ k: 'src', b: hitBox.src });
+    if (hitBox.scr) list.push({ k: 'scr', b: hitBox.scr });
+    let best = null, bd = 1e9;
+    list.forEach((o) => {
+      const dx = Math.abs(px - o.b.x), dy = py - o.b.y;
+      if (dx <= 58 && dy >= -o.b.r && dy <= o.b.r && dx < bd) { bd = dx; best = o.k; }
+    });
+    return best;
+  }
+
+  function onDown(e) {
+    const r = canvas.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    const part = pickPart(px, py);
+    stopAnim();
+    pid = e.pointerId !== undefined ? e.pointerId : null;
+    if (part) {
+      dragPart = part;
+      canvas.classList.add('drag');
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    dragging = true;
+    lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('drag');
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onMove(e) {
+    const r = canvas.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    if (dragPart) {
+      if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
+      const wx = worldXAt(px, py);
+      if (wx === null) return;
+      const step = e.shiftKey ? 0.1 : 0.5;
+      const cm = Math.round((50 + wx * 10) / step) * step;
+      if (dragPart === 'src') setU(Math.max(4, Math.min(40, 50 - cm)));
+      else screenCm = Math.max(56, Math.min(100, cm));
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
+    if (!dragging) {
+      canvas.style.cursor = pickPart(px, py) ? 'ew-resize' : 'grab';
+      return;
+    }
+    if (pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    cam.tYaw = Math.max(-1.25, Math.min(1.25, cam.tYaw + dx * 0.008));
+    cam.tPitch = Math.max(0.03, Math.min(0.95, cam.tPitch + dy * 0.006));
+    if (e.cancelable) e.preventDefault();
+  }
+
+  function onUp() { dragging = false; dragPart = null; pid = null; canvas.classList.remove('drag'); }
+
+  canvas.addEventListener('pointerdown', onDown);
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+  window.addEventListener('pointercancel', onUp);
+  window.addEventListener('blur', onUp);
+  canvas.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    cam.tDist = Math.max(5.4, Math.min(16, cam.tDist + e.deltaY * 0.004));
+  }, { passive: false });
+
+  const slider = el('slider');
+  function snapScreen() {
+    const p = physics();
+    if (p.none || p.vCm <= 0) return;
+    screenCm = Math.max(56, Math.min(100, Math.round((50 + p.vCm) * 2) / 2));
+  }
+  function setU(v) {
+    uCm = Math.max(4, Math.min(40, v));
+    slider.value = String(uCm);
+    if (followScreen) snapScreen();
+  }
+
+  slider.addEventListener('input', (e) => { stopAnim(); stage = 0; updateBtn(); setU(parseFloat(e.target.value)); });
+  el('slider2').addEventListener('input', (e) => { stopAnim(); stage = 0; updateBtn(); screenCm = parseFloat(e.target.value); });
+  el('btnSnap').addEventListener('click', () => { stopAnim(); snapScreen(); });
+  el('fsel').addEventListener('change', (e) => {
+    fCm = parseFloat(e.target.value);
+    stopAnim(); stage = 0; updateBtn();
+    if (followScreen) snapScreen();
+  });
+
+  function gotoView(yaw, pitch, dist) { cam.tYaw = yaw; cam.tPitch = pitch; cam.tDist = dist; }
+  el('btnResetTop').addEventListener('click', () => gotoView(CAM0.yaw, CAM0.pitch, CAM0.dist));
+  el('btnResetCtl').addEventListener('click', () => gotoView(CAM0.yaw, CAM0.pitch, CAM0.dist));
+  el('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  function updateRevealBtn() {
+    const b = el('btnReveal');
+    b.textContent = hideReadings ? '显示读数' : '隐藏读数';
+    b.classList.toggle('on', !hideReadings);
+  }
+  el('btnReveal').addEventListener('click', () => { hideReadings = !hideReadings; updateRevealBtn(); });
+
+  el('btnEyeFront').addEventListener('click', () => { stopAnim(); gotoView(-0.88, 0.40, 10.4); });
+  el('btnEyeBack').addEventListener('click', () => { stopAnim(); gotoView(1.12, 0.40, 10.4); });
+  el('btnEyeThru').addEventListener('click', () => { stopAnim(); gotoView(0.58, 0.34, 9.6); });
+
+  const offSlider = el('offSlider');
+  offSlider.addEventListener('input', (e) => { objOffCm = parseFloat(e.target.value); });
+  el('btnOff').addEventListener('click', () => {
+    objOffCm = Math.abs(objOffCm) < 0.2 ? 2.5 : 0;
+    offSlider.value = String(objOffCm);
+  });
+  el('btnOffReset').addEventListener('click', () => { objOffCm = 0; offSlider.value = '0'; });
+
+  el('cPar').addEventListener('click', () => {
+    parallel = !parallel;
+    stopAnim(); stage = 0; updateBtn();
+    if (parallel) { objOffCm = 0; offSlider.value = '0'; if (screenOn) screenCm = 70; }
+    renderChips();
+  });
+  el('cOff').addEventListener('click', () => { screenOn = !screenOn; renderChips(); });
+  el('cRay').addEventListener('click', () => { showRays = !showRays; renderChips(); });
+  el('cFollow').addEventListener('click', () => {
+    followScreen = !followScreen;
+    if (followScreen) snapScreen();
+    renderChips();
+  });
+
+  el('btnRec').addEventListener('click', addRecord);
+  el('btnClr').addEventListener('click', () => { records = []; lastTblSig = ''; renderTable(); });
+
+  function b64utf8(str) { return btoa(unescape(encodeURIComponent(str))); }
+  el('btnSend').addEventListener('click', () => {
+    const rows = records.filter((r) => r.ok);
+    if (!rows.length) { flash('请先记录几组判为 ✓ 的数据再送出'); return; }
+    const data = rows.map((r) => {
+      const v = r.virt ? r.vAbs : (r.v == null ? r.vAbs : r.v);
+      return { u: +r.u.toFixed(1), v: +v.toFixed(1), h: r.h, hp: +r.hp.toFixed(1), virt: r.virt ? 1 : 0 };
+    });
+    const url = '凸透镜成像·多组物像光路图.html#import=' + encodeURIComponent(b64utf8(JSON.stringify(data)));
+    const w = window.open(url, '_blank');
+    if (!w) { location.href = url; return; }
+    flash('已送往「多组物像光路图」：' + data.length + ' 组');
+  });
+
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+  function playTo(target) {
+    stopAnim();
+    const dir = Math.sign(target - uCm) || 1;
+    const speed = 7.5;
+    let last = performance.now();
+    function step(now) {
+      if (!visible) { anim = null; return; }
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      uCm += dir * speed * dt;
+      if ((dir > 0 && uCm >= target) || (dir < 0 && uCm <= target)) { setU(target); return; }
+      setU(uCm);
+      anim = requestAnimationFrame(step);
+    }
     anim = requestAnimationFrame(step);
   }
-  anim = requestAnimationFrame(step);
-}
 
-const btnPlay = el("btnPlay");
-function updateBtn(){
-  if (stage===0) btnPlay.textContent="▶ 从远处移向 2f";
-  else if (stage===1) btnPlay.textContent="▶ 继续：移入 f 以内";
-  else btnPlay.textContent="↻ 再来一遍";
-}
-btnPlay.addEventListener("click", ()=>{
-  if (stage===0){ setU(40); stage=1; updateBtn(); playTo(2*fCm); }
-  else if (stage===1){ stage=2; updateBtn(); playTo(6); }
-  else { stopAnim(); stage=0; setU(40); updateBtn(); }
-});
-
-document.querySelectorAll(".jump button").forEach(b=>{
-  b.addEventListener("click", ()=>{
-    stopAnim(); stage=0; updateBtn();
-    setU(Math.min(40, Math.max(4, parseFloat(b.dataset.k)*fCm)));
+  const btnPlay = el('btnPlay');
+  function updateBtn() {
+    if (stage === 0) btnPlay.textContent = '▶ 从远处移向 2f';
+    else if (stage === 1) btnPlay.textContent = '▶ 移入 f 以内';
+    else btnPlay.textContent = '↻ 再来一遍';
+  }
+  btnPlay.addEventListener('click', () => {
+    if (stage === 0) { setU(40); stage = 1; updateBtn(); playTo(2 * fCm); }
+    else if (stage === 1) { stage = 2; updateBtn(); playTo(6); }
+    else { stopAnim(); stage = 0; setU(40); updateBtn(); }
   });
-});
 
-window.addEventListener("keydown", e=>{
-  const k = e.key;
-  if (parallel) return;                       // 平行光模式下不动物距
-  if (k==="ArrowLeft"){ stopAnim(); setU(uCm+0.5); e.preventDefault(); }
-  if (k==="ArrowRight"){ stopAnim(); setU(uCm-0.5); e.preventDefault(); }
-  if (k==="ArrowUp"){ objOffCm=Math.min(3,objOffCm+0.5); offSlider.value=objOffCm; e.preventDefault(); }
-  if (k==="ArrowDown"){ objOffCm=Math.max(-3,objOffCm-0.5); offSlider.value=objOffCm; e.preventDefault(); }
-});
+  document.querySelectorAll('.jump button').forEach((b) => {
+    b.addEventListener('click', () => {
+      stopAnim(); stage = 0; updateBtn();
+      setU(Math.min(40, Math.max(4, parseFloat(b.dataset.k) * fCm)));
+    });
+  });
 
-window.addEventListener("resize", resize);
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (embedded && window.parent && window.parent !== window) {
+      if (e.code === 'ArrowLeft') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: -1 }, '*'); return; }
+      if (e.code === 'ArrowRight') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: 1 }, '*'); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:focus' }, '*'); return; }
+      if (e.key === 'h' || e.key === 'H') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:home' }, '*'); return; }
+      if (e.key === 't' || e.key === 'T') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:toc' }, '*'); return; }
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      el('btnFull').click();
+      return;
+    }
+    if (parallel) return;
+    if (e.key === 'PageUp') { stopAnim(); setU(uCm + 0.5); e.preventDefault(); }
+    else if (e.key === 'PageDown') { stopAnim(); setU(uCm - 0.5); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { objOffCm = Math.min(3, objOffCm + 0.5); offSlider.value = String(objOffCm); e.preventDefault(); }
+    else if (e.key === 'ArrowDown') { objOffCm = Math.max(-3, objOffCm - 0.5); offSlider.value = String(objOffCm); e.preventDefault(); }
+  });
 
-/* ========================================================
-   十、启动
-   ======================================================== */
-updateCamera();
-resize();
-updateBtn();
-updateRevealBtn();
-renderChips();
-renderTable();
-renderTasks();
-requestAnimationFrame(loop);
+  window.addEventListener('resize', resize);
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(el('stage'));
 
+  updateCamera();
+  resize();
+  updateBtn();
+  updateRevealBtn();
+  renderChips();
+  renderTable();
+  renderTasks();
+  startMainLoop();
 })();
 </script>
 </body>

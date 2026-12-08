@@ -2,435 +2,491 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>凸透镜成像 · 多组物像光路图</title>
+<!-- 版式母版：M2 左数据录入表 + 右多Tab高清主图 | 物理模型：薄透镜成像及数据反推 f（请教师复核） -->
 <style>
 :root{
-  --bg:#F1F5F9; --card:#FFFFFF; --ink:#0F172A; --muted:#64748B;
-  --line:#E2E8F0; --blue:#2563EB; --deep:#1E40AF;
-  --red:#DC2626; --amber:#EA580C; --green:#059669; --violet:#7C3AED;
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
 }
-*{box-sizing:border-box;}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
 body{
-  margin:0; background:var(--bg); color:var(--ink);
-  font-family:"Microsoft YaHei","SimSun",sans-serif;
-  font-size:14.5px; -webkit-font-smoothing:antialiased;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;
+  color:var(--ink-1);background:var(--bg-0);
+  overflow:hidden;
 }
-.wrap{max-width:1680px; margin:0 auto; padding:14px 18px 30px;}
-header{display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:12px;}
-h1{font-size:20px; margin:0; letter-spacing:.5px;}
-header .sub{color:var(--muted); font-size:13px;}
+button,input,select{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px;
+}
+.num{font-family:Consolas,"Microsoft YaHei","微软雅黑",monospace;font-variant-numeric:tabular-nums}
 
-.cols{display:flex; gap:14px; align-items:flex-start;}
+.gw-shell{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px}
+html.is-embedded .gw-shell{padding:0;gap:0;background:var(--bg-stage)}
 
-/* ---------- 左：数据录入 ---------- */
-.left{
-  flex:0 0 442px; background:var(--card); border:1px solid var(--line);
-  border-radius:12px; padding:12px 14px 14px; box-shadow:0 1px 3px rgba(15,23,42,.05);
+/* ---------- 独立态顶栏 ---------- */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
 }
-.left h2, .card h2{
-  font-size:13px; margin:0 0 10px; color:var(--muted);
-  font-weight:700; letter-spacing:1px; display:flex; justify-content:space-between; align-items:center;
+html.is-embedded .gw-top{display:none}
+.gw-title{margin:0;font-size:18px;font-weight:700;color:var(--ink-1);white-space:nowrap}
+.gw-sp{flex:1}
+
+.btn{
+  min-height:38px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:14px;font-weight:500;color:var(--ink-1);cursor:pointer;
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
 }
-table.data{width:100%; border-collapse:collapse; font-size:13px;}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+@media (hover:hover){
+  .btn:not(.pri):not(.on):hover{border-color:var(--accent);color:var(--accent);background:var(--bg-sunken)}
+}
+
+/* ---------- 双栏主工作区（100vh 不滚动） ---------- */
+.gw-body{flex:1 1 auto;min-height:0;display:flex;gap:8px}
+html.is-embedded .gw-body{gap:0}
+
+/* 左栏：实验记录表 */
+aside.left{
+  flex:0 0 386px;min-height:0;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
+}
+html.is-embedded aside.left{border-top:0;border-left:0;border-bottom:0;border-radius:0}
+.left-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.left-head h2{margin:0;font-size:15px;font-weight:700;color:var(--ink-1)}
+.left-head span{font-size:13px;color:var(--ink-3)}
+
+.impnote{
+  padding:7px 10px;border-radius:var(--r-2);font-size:13px;line-height:1.45;
+  background:#E8F3EC;border:1px solid var(--ok);color:var(--ok);font-weight:700;display:none;
+}
+.impnote span{font-weight:500;color:var(--ink-2)}
+
+.tbl-wrap{
+  flex:1 1 auto;min-height:0;overflow-y:auto;
+  background:#fff;border:1px solid var(--line-1);border-radius:var(--r-2);
+}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
 table.data th{
-  background:#F8FAFC; color:var(--muted); font-weight:700; font-size:11.5px;
-  padding:6px 3px; border-bottom:2px solid var(--line); text-align:center; line-height:1.25;
+  position:sticky;top:0;z-index:1;
+  background:var(--bg-sunken);color:var(--ink-2);font-weight:700;
+  padding:6px 3px;border-bottom:1px solid var(--line-1);text-align:center;line-height:1.25;
 }
-table.data th small{font-weight:400; opacity:.75;}
-table.data td{padding:4px 2px; border-bottom:1px dashed #EEF2F7; text-align:center;}
+table.data td{padding:4px 3px;border-bottom:1px dashed var(--line-1);text-align:center}
 table.data input{
-  width:100%; padding:5px 4px; border:1px solid var(--line); border-radius:6px;
-  font-family:inherit; font-size:13px; text-align:center; color:var(--ink);
-  font-variant-numeric:tabular-nums; background:#fff;
+  width:100%;min-height:30px;padding:3px 4px;border:1px solid var(--line-1);border-radius:var(--r-1);
+  font-family:Consolas,"Microsoft YaHei",monospace;font-size:13px;text-align:center;
+  color:var(--ink-1);background:#fff;font-variant-numeric:tabular-nums;
 }
-table.data input:focus{outline:none; border-color:#60A5FA; box-shadow:0 0 0 2px #DBEAFE;}
-table.data input.bad{border-color:#FCA5A5; background:#FEF2F2;}
+table.data input:focus{outline:none;border-color:var(--accent);background:var(--accent-weak)}
+table.data input.bad{border-color:var(--danger);background:#FBEAEA}
 table.data select{
-  padding:4px 2px; border:1px solid var(--line); border-radius:6px;
-  font-family:inherit; font-size:12px; color:var(--ink); background:#fff; cursor:pointer;
+  min-height:30px;padding:2px 4px;border:1px solid var(--line-1);border-radius:var(--r-1);
+  font-size:13px;color:var(--ink-1);background:#fff;cursor:pointer;
 }
-.rowno{font-size:12px; font-weight:700; font-variant-numeric:tabular-nums;}
+.rowno{font-size:13px;font-weight:700}
 .del{
-  border:none; background:transparent; color:#CBD5E1; cursor:pointer;
-  font-size:16px; line-height:1; padding:2px 4px; border-radius:5px;
+  width:26px;height:26px;border:1px solid transparent;border-radius:var(--r-1);
+  background:transparent;color:var(--ink-3);font-size:16px;line-height:1;cursor:pointer;
 }
-.del:hover{color:var(--red); background:#FEF2F2;}
+.del:hover{color:var(--danger);background:#FBEAEA;border-color:var(--danger)}
 
-.tools{display:flex; gap:7px; flex-wrap:wrap; margin-top:11px;}
-button{
-  font-family:inherit; font-size:13px; font-weight:700; padding:7px 12px; border-radius:8px;
-  border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:all .15s;
-}
-button:hover{border-color:#93C5FD; background:#F8FAFF;}
-button.primary{background:var(--deep); color:#fff; border-color:var(--deep);}
-button.primary:hover{background:#1D4ED8;}
-button.ghost{color:var(--muted); font-weight:600;}
+.left-tools{display:flex;gap:6px;flex-wrap:wrap}
+.left-tools .btn{min-height:36px;padding:0 10px;font-size:13px}
 
 .hintbox{
-  margin-top:10px; font-size:12px; color:var(--muted); line-height:1.7;
-  background:#F8FAFC; border-radius:8px; padding:9px 11px;
+  padding:8px 10px;border-radius:var(--r-2);background:#fff;
+  border:1px solid var(--line-1);border-left:3px solid var(--accent);
+  font-size:13px;color:var(--ink-2);line-height:1.5;
 }
-.hintbox b{color:var(--ink);}
+.hintbox b{color:var(--ink-1)}
 
-/* 从 3D 实验室导入的提示与入口链接 */
-.impnote{
-  margin:0 0 10px; padding:8px 11px; border-radius:8px; font-size:12.5px; line-height:1.6;
-  background:#ECFDF5; border:1px solid #A7F3D0; color:#047857; font-weight:700;
+/* 右栏：高清视图区 */
+.right{
+  flex:1 1 auto;min-width:0;min-height:0;
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;flex-direction:column;overflow:hidden;
 }
-.impnote span{font-weight:600; color:#0F766E;}
-.openlink{
-  margin-left:auto; font-size:12.5px; font-weight:700; color:#1D4ED8; text-decoration:none;
-  border:1px solid #BFDBFE; background:#EFF6FF; padding:5px 10px; border-radius:8px;
-}
-.openlink:hover{background:#DBEAFE;}
+html.is-embedded .right{border:0;border-radius:0}
 
-/* ---------- 右：光路图 ---------- */
-.right{flex:1 1 auto; min-width:0;}
-.card{
-  background:var(--card); border:1px solid var(--line); border-radius:12px;
-  padding:10px 12px 12px; box-shadow:0 1px 3px rgba(15,23,42,.05);
+.right-head{
+  flex:0 0 auto;min-height:48px;padding:6px 12px;
+  background:var(--bg-1);border-bottom:1px solid var(--line-1);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
 }
-svg{display:block; width:100%; height:auto;}
+.seg{
+  display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-2);overflow:hidden;background:#fff;
+}
+.seg button{
+  min-height:34px;padding:0 12px;border:0;border-right:1px solid var(--line-1);
+  background:#fff;font-size:14px;font-weight:500;color:var(--ink-2);cursor:pointer;
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+
+.right-sub{font-size:13px;color:var(--ink-3)}
+.right-sp{flex:1}
+.status-txt{font-size:13px;color:var(--ok);font-weight:500}
+
+.svg-stage{
+  flex:1 1 auto;min-height:0;position:relative;padding:6px 10px;
+  display:flex;align-items:center;justify-content:center;
+}
+.svg-view{display:none;width:100%;height:100%}
+.svg-view.on{display:block}
+.svg-view svg{width:100%;height:100%;display:block}
 
 .scene-legend{
-  display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; padding-top:10px;
-  border-top:1px dashed var(--line);
+  flex:0 0 auto;min-height:44px;padding:6px 12px;
+  background:var(--bg-1);border-top:1px solid var(--line-1);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
 }
 .lg{
-  display:flex; align-items:center; gap:7px; font-size:12.5px;
-  background:#F8FAFC; border:1px solid var(--line); border-radius:8px; padding:5px 10px;
-  font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;
+  background:#fff;border:1px solid var(--line-1);border-radius:var(--r-1);padding:3px 9px;
 }
-.lg .dot{width:11px; height:11px; border-radius:3px; flex:0 0 auto;}
-.lg b{color:var(--ink);}
-.lg span{color:var(--muted);}
+.lg .dot{width:10px;height:10px;border-radius:2px;flex:0 0 auto}
+.lg b{color:var(--ink-1)}
+.lg span{color:var(--ink-2)}
 
-/* ---------- 辅助分析折叠区 ---------- */
-details.aux{
-  margin-top:14px; background:var(--card); border:1px solid var(--line);
-  border-radius:12px; padding:0 16px 14px; box-shadow:0 1px 3px rgba(15,23,42,.05);
+@media (max-width:1280px){
+  aside.left{flex:0 0 340px}
+  .right-sub{display:none}
 }
-details.aux summary{
-  cursor:pointer; padding:13px 2px; font-size:13.5px; font-weight:700; color:var(--muted);
-  list-style:none; display:flex; align-items:center; gap:8px;
+@media (max-height:480px){
+  .hintbox{display:none}
 }
-details.aux summary::-webkit-details-marker{display:none;}
-details.aux summary::before{
-  content:"▸"; font-size:12px; transition:transform .2s; display:inline-block;
-}
-details.aux[open] summary::before{transform:rotate(90deg);}
-.auxgrid{display:flex; gap:16px; flex-wrap:wrap;}
-.auxgrid > div{flex:1 1 460px; min-width:400px;}
-.auxgrid h3{font-size:12.5px; color:var(--muted); margin:0 0 6px; font-weight:700; letter-spacing:.5px;}
-.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted); margin-top:4px;}
-.legend i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:middle;}
-
-@media (max-width:1240px){
-  .cols{flex-direction:column;}
-  .left{flex:1 1 auto; width:100%;}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
 }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <h1>凸透镜成像 · 多组物像光路图</h1>
-    <span class="sub">输入几组实验数据，就在同一张光路图上叠出几对“物—像”箭头</span>
-    <a class="openlink" href="凸透镜成像·3D光路演示.html" target="_blank">打开 3D 虚拟实验室 ↗</a>
+<div class="gw-shell">
+  <header class="gw-top">
+    <h1 class="gw-title">凸透镜成像 · 多组物像光路图</h1>
+    <span class="gw-sp"></span>
+    <a class="btn" href="凸透镜成像·3D光路演示.html" target="_blank">打开 3D 光路演示 ↗</a>
+    <button type="button" class="btn" id="btnFull" title="全屏（F）">⤢ 全屏</button>
   </header>
 
-  <div class="cols">
+  <div class="gw-body">
+    <aside class="left">
+      <div class="left-head">
+        <h2>实验记录表</h2>
+        <span>支持 Excel 复制粘贴</span>
+      </div>
+      <div class="impnote" id="impNote"></div>
 
-    <!-- 左栏：数据录入 -->
-    <div class="left">
-      <div class="impnote" id="impNote" style="display:none;"></div>
-      <h2>实 验 记 录 <span style="font-weight:400;letter-spacing:0;">（可从 Excel 粘贴）</span></h2>
+      <div class="tbl-wrap">
+        <table class="data" id="dt">
+          <thead>
+            <tr>
+              <th style="width:28px">#</th>
+              <th>u / cm</th>
+              <th>v / cm</th>
+              <th>h / cm</th>
+              <th>h′ / cm</th>
+              <th style="width:52px">像</th>
+              <th style="width:28px"></th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
 
-      <table class="data" id="dt">
-        <thead>
-          <tr>
-            <th style="width:26px;">#</th>
-            <th>物距 u<br><small>cm</small></th>
-            <th>像距 v<br><small>cm</small></th>
-            <th>物高 h<br><small>cm</small></th>
-            <th>像高 h′<br><small>cm</small></th>
-            <th style="width:50px;">像</th>
-            <th style="width:22px;"></th>
-          </tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-
-      <div class="tools">
-        <button id="addRow">＋ 添加一行</button>
-        <button id="demo" class="ghost">载入示例</button>
-        <button id="clear" class="ghost">清空</button>
+      <div class="left-tools">
+        <button type="button" class="btn pri" id="addRow">＋ 加一行</button>
+        <button type="button" class="btn" id="demo">载入示例</button>
+        <button type="button" class="btn" id="clear">清空</button>
+        <a class="btn" href="凸透镜成像·3D光路演示.html" target="_blank">3D 实验 ↗</a>
       </div>
 
       <div class="hintbox">
-        <b>u、v</b>：从光具座读出（cm）。<b>h、h′</b>：物高与像高，可从光屏上量。<br>
-        <b>虚像</b>：光屏接不到时，“像”一列选“虚”，v 填眼睛看到的位置。<br>
-        <b>批量粘贴</b>：在表格上按 Ctrl+V，列顺序 u、v、h、h′。
+        <b>说明：</b>实像向下、虚像向上（虚线空心箭头）；同色同号对应同一组物与像。虚像时“像”选“虚”，v 填观察到的像距（物理数据反推 f，请教师复核）。
       </div>
-    </div>
+    </aside>
 
-    <!-- 右栏：光路图 -->
-    <div class="right">
-      <div class="card">
-        <h2>
-          多 组 物 像 成 像 总 图
-          <span style="font-weight:400;letter-spacing:0;">（物向上、实像向下、虚像向上）</span>
-          <button class="ghost" style="padding:3px 9px;font-size:12px;" onclick="exportScenePNG()">导出图片</button>
-        </h2>
-        <svg id="chartScene" viewBox="0 0 1200 720"></svg>
-        <div class="scene-legend" id="sceneLegend"></div>
+    <main class="right">
+      <div class="right-head">
+        <div class="seg" id="viewSeg" role="tablist" aria-label="切换图表视图">
+          <button type="button" class="on" data-tab="scene">多组物像总图</button>
+          <button type="button" data-tab="uv">像距 v–u 图像</button>
+          <button type="button" data-tab="mu">放大率 m–u 图像</button>
+        </div>
+        <span class="right-sub">同一比例尺可直接比大小</span>
+        <span class="right-sp"></span>
+        <span class="status-txt" id="exportMsg"></span>
+        <button type="button" class="btn" id="btnExport">导出当前总图 PNG</button>
       </div>
-    </div>
 
+      <div class="svg-stage">
+        <div class="svg-view on" id="tabScene">
+          <svg id="chartScene" viewBox="0 0 1200 720" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="svg-view" id="tabUV">
+          <svg id="chartUV" viewBox="0 0 780 560" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="svg-view" id="tabMU">
+          <svg id="chartMU" viewBox="0 0 780 560" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+
+      <div class="scene-legend" id="sceneLegend"></div>
+    </main>
   </div>
-
-  <!-- 辅助分析（折叠） -->
-  <details class="aux">
-    <summary>辅助分析：像距–物距图像 / 放大率–物距图像（点开看）</summary>
-    <div class="auxgrid">
-      <div>
-        <h3>图 A　像距 v 随物距 u 的变化（虚线为 u = v）</h3>
-        <svg id="chartUV" viewBox="0 0 780 620"></svg>
-        <div class="legend">
-          <span><i style="background:#DC2626;"></i>u &gt; 2f</span>
-          <span><i style="background:#EA580C;"></i>u = 2f</span>
-          <span><i style="background:#2563EB;"></i>f &lt; u &lt; 2f</span>
-          <span><i style="background:#94A3B8;"></i>理论曲线</span>
-        </div>
-      </div>
-      <div>
-        <h3>图 B　放大率 m = h′/h 随物距 u 的变化（虚线为 m = 1）</h3>
-        <svg id="chartMU" viewBox="0 0 780 620"></svg>
-        <div class="legend">
-          <span>m = 1 处对应 u = 2f</span>
-          <span>○ 空心点为虚像</span>
-        </div>
-      </div>
-    </div>
-  </details>
-
 </div>
 
 <script>
-(function(){
-  "use strict";
+(() => {
+  'use strict';
 
-  const SVGNS = "http://www.w3.org/2000/svg";
-  const tbody = document.getElementById("tbody");
+  /* ---------- 环境检测 ---------- */
+  const q = new URLSearchParams(location.search);
+  let embedded = false;
+  if (q.get('embed') === '1') embedded = true;
+  else if (q.get('standalone') === '1') embedded = false;
+  else {
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  }
+  document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-  /* 颜色＝成像区间：同一区间的数据用同一种颜色，物与像同色同号 */
+  const chartScene = document.getElementById('chartScene');
+  const SVGNS = chartScene.namespaceURI;
+  const tbody = document.getElementById('tbody');
+
+  /* ---------- 区间配色（颜色+线型双编码） ---------- */
   const ZC = {
-    gt2f: "#DC2626",   // u > 2f  —— 倒立缩小
-    eq2f: "#EA580C",   // u = 2f  —— 倒立等大
-    mid:  "#2563EB",   // f < u < 2f —— 倒立放大
-    ltf:  "#7C3AED",   // u < f   —— 正立放大·虚像
-    unknown: "#94A3B8"
+    gt2f: '#C92A2A',
+    eq2f: '#B45309',
+    mid:  '#1D5FA6',
+    ltf:  '#862E9C',
+    unknown: '#6B6F76'
   };
   const ZNAME = {
-    gt2f: "u &gt; 2f　倒立缩小",
-    eq2f: "u = 2f　倒立等大",
-    mid:  "f &lt; u &lt; 2f　倒立放大",
-    ltf:  "u &lt; f　正立放大·虚像",
-    unknown: "焦距未定"
+    gt2f: 'u > 2f · 倒立缩小',
+    eq2f: 'u = 2f · 倒立等大',
+    mid:  'f < u < 2f · 倒立放大',
+    ltf:  'u < f · 正立放大虚像',
+    unknown: '焦距未定'
   };
-  const ZORDER = ["gt2f","eq2f","mid","ltf","unknown"];
+  const ZORDER = ['gt2f', 'eq2f', 'mid', 'ltf', 'unknown'];
 
-  /* ================= 示例数据（f = 10 cm） ================= */
+  /* 示例数据（标准 f = 10 cm 薄透镜关系，请教师复核） */
   const DEMO = [
-    {u:30, v:15,   h:4, hp:2,    virt:false},
-    {u:25, v:16.7, h:4, hp:2.7,  virt:false},
-    {u:20, v:20,   h:4, hp:4,    virt:false},
-    {u:15, v:30,   h:4, hp:8,    virt:false},
-    {u:12, v:60,   h:4, hp:20,   virt:false},
-    {u:6,  v:15,   h:4, hp:10,   virt:true }
+    { u: 30, v: 15,   h: 4, hp: 2,   virt: false },
+    { u: 25, v: 16.7, h: 4, hp: 2.7, virt: false },
+    { u: 20, v: 20,   h: 4, hp: 4,   virt: false },
+    { u: 15, v: 30,   h: 4, hp: 8,   virt: false },
+    { u: 12, v: 60,   h: 4, hp: 20,  virt: false },
+    { u: 6,  v: 15,   h: 4, hp: 10,  virt: true }
   ];
 
-  /* ================= 表格 ================= */
-  function makeRow(d){
-    const tr = document.createElement("tr");
+  /* ---------- 表格管理 ---------- */
+  function makeRow(d) {
+    const tr = document.createElement('tr');
     tr.innerHTML =
-      '<td class="rowno"></td>' +
+      '<td class="rowno num"></td>' +
       '<td><input type="number" step="0.1" data-f="u"></td>' +
       '<td><input type="number" step="0.1" data-f="v"></td>' +
       '<td><input type="number" step="0.1" data-f="h"></td>' +
       '<td><input type="number" step="0.1" data-f="hp"></td>' +
       '<td><select data-f="virt"><option value="0">实</option><option value="1">虚</option></select></td>' +
-      '<td><button class="del" title="删除">×</button></td>';
-    if (d){
+      '<td><button type="button" class="del" title="删除该行">×</button></td>';
+    if (d) {
       tr.querySelector('[data-f=u]').value = d.u;
       tr.querySelector('[data-f=v]').value = d.v;
       tr.querySelector('[data-f=h]').value = d.h;
       tr.querySelector('[data-f=hp]').value = d.hp;
-      tr.querySelector('[data-f=virt]').value = d.virt ? "1" : "0";
+      tr.querySelector('[data-f=virt]').value = d.virt ? '1' : '0';
     }
-    tr.querySelector(".del").addEventListener("click", ()=>{ tr.remove(); renumber(); refresh(); });
-    tr.querySelectorAll("input,select").forEach(inp=>{
-      inp.addEventListener("input", refresh);
-      inp.addEventListener("change", refresh);
+    tr.querySelector('.del').addEventListener('click', () => { tr.remove(); renumber(); refresh(); });
+    tr.querySelectorAll('input,select').forEach((inp) => {
+      inp.addEventListener('input', refresh);
+      inp.addEventListener('change', refresh);
     });
     tbody.appendChild(tr);
     return tr;
   }
 
-  function renumber(){
-    [...tbody.children].forEach((tr,i)=>{
-      tr.querySelector(".rowno").textContent = i+1;
+  function renumber() {
+    [...tbody.children].forEach((tr, i) => {
+      tr.querySelector('.rowno').textContent = String(i + 1);
     });
   }
 
-  function clearAll(){
-    tbody.innerHTML = "";
-    for (let i=0;i<4;i++) makeRow(null);
-    renumber(); refresh();
+  function clearAll() {
+    tbody.innerHTML = '';
+    for (let i = 0; i < 4; i++) makeRow(null);
+    renumber();
+    refresh();
   }
 
-  function loadDemo(){
-    tbody.innerHTML = "";
-    DEMO.forEach(d=>makeRow(d));
-    renumber(); refresh();
+  function loadDemo() {
+    tbody.innerHTML = '';
+    DEMO.forEach((d) => makeRow(d));
+    renumber();
+    refresh();
   }
 
-  /* ================= 读数据 ================= */
-  function readData(){
+  function readData() {
     const out = [];
-    [...tbody.children].forEach((tr,i)=>{
-      const u  = parseFloat(tr.querySelector('[data-f=u]').value);
-      const v  = parseFloat(tr.querySelector('[data-f=v]').value);
-      const h  = parseFloat(tr.querySelector('[data-f=h]').value);
+    [...tbody.children].forEach((tr, i) => {
+      const u = parseFloat(tr.querySelector('[data-f=u]').value);
+      const v = parseFloat(tr.querySelector('[data-f=v]').value);
+      const h = parseFloat(tr.querySelector('[data-f=h]').value);
       const hp = parseFloat(tr.querySelector('[data-f=hp]').value);
-      const virt = tr.querySelector('[data-f=virt]').value === "1";
+      const virt = tr.querySelector('[data-f=virt]').value === '1';
       const valid = isFinite(u) && u > 0 && isFinite(v) && v > 0;
       const hasH = isFinite(h) && h > 0 && isFinite(hp) && hp > 0;
-      out.push({idx:i+1, u, v, h, hp, virt, valid, hasH, zone:"unknown", color:ZC.unknown});
+      out.push({ idx: i + 1, u, v, h, hp, virt, valid, hasH, zone: 'unknown', color: ZC.unknown });
     });
     return out;
   }
 
-  /* ================= 焦距估计 ================= */
-  function estimateF(pts){
+  function estimateF(pts) {
     const fs = [];
-    pts.filter(p=>p.valid && !p.virt).forEach(p=>{
-      const inv = 1/p.u + 1/p.v;
-      if (inv > 0.0001) fs.push(1/inv);
+    pts.filter((p) => p.valid && !p.virt).forEach((p) => {
+      const inv = 1 / p.u + 1 / p.v;
+      if (inv > 0.0001) fs.push(1 / inv);
     });
     if (!fs.length) return null;
-    fs.sort((a,b)=>a-b);
-    return {f: fs[Math.floor(fs.length/2)], all: fs};
+    fs.sort((a, b) => a - b);
+    return { f: fs[Math.floor(fs.length / 2)], all: fs };
   }
 
-  function zoneOf(p, f){
-    /* 虚像必定 u < f，即使算不出 f 也能归到“正立放大·虚像” */
-    if (p.virt && p.u > 0) return "ltf";
-    if (!f) return "unknown";
-    if (p.u < f - 1e-9) return "ltf";
-    if (Math.abs(p.u - 2*f) <= Math.max(0.4, 0.03*2*f)) return "eq2f";
-    if (p.u > 2*f) return "gt2f";
-    return "mid";
+  function zoneOf(p, f) {
+    if (p.virt && p.u > 0) return 'ltf';
+    if (!f) return 'unknown';
+    if (p.u < f - 1e-9) return 'ltf';
+    if (Math.abs(p.u - 2 * f) <= Math.max(0.4, 0.03 * 2 * f)) return 'eq2f';
+    if (p.u > 2 * f) return 'gt2f';
+    return 'mid';
   }
 
-  /* ================= SVG 工具 ================= */
-  function mk(tag, attrs){
+  /* ---------- SVG 绘图辅助 ---------- */
+  function mk(tag, attrs) {
     const n = document.createElementNS(SVGNS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     return n;
   }
-  /* 带白描边的文字：编号压在虚线/箭头上也清楚 */
-  function txtH(x,y,s,color,size,anchor,weight){
-    const t = txt(x,y,s,color,size,anchor,weight);
-    t.setAttribute("paint-order","stroke");
-    t.setAttribute("stroke","#FFFFFF");
-    t.setAttribute("stroke-width", (size||12) >= 15 ? "4.5" : "3.5");
-    t.setAttribute("stroke-linejoin","round");
-    return t;
-  }
-  function txt(x,y,s,color,size,anchor,weight){
-    const t = mk("text",{x:x,y:y,fill:color,"font-size":size||12,
-      "font-family":'"Microsoft YaHei","SimSun",sans-serif',
-      "text-anchor":anchor||"middle","font-weight":weight||"400"});
+
+  function txt(x, y, s, color, size, anchor, weight) {
+    const t = mk('text', {
+      x, y, fill: color, 'font-size': Math.max(13, size || 14),
+      'font-family': '"Microsoft YaHei","微软雅黑",sans-serif',
+      'text-anchor': anchor || 'middle', 'font-weight': weight || '500'
+    });
     t.textContent = s;
     return t;
   }
-  function ln(x1,y1,x2,y2,color,w,dash){
-    const a={x1:x1,y1:y1,x2:x2,y2:y2,stroke:color,"stroke-width":w||1.2,"stroke-linecap":"round"};
-    if (dash) a["stroke-dasharray"]=dash;
-    return mk("line",a);
-  }
-  function niceMax(v){
-    if (v<=2) return 2;
-    if (v<=10) return Math.ceil(v/2)*2;
-    if (v<=50) return Math.ceil(v/5)*5;
-    if (v<=100) return Math.ceil(v/10)*10;
-    return Math.ceil(v/20)*20;
+
+  function txtH(x, y, s, color, size, anchor, weight) {
+    const sz = Math.max(13, size || 14);
+    const t = txt(x, y, s, color, sz, anchor, weight);
+    t.setAttribute('paint-order', 'stroke');
+    t.setAttribute('stroke', '#FFFFFF');
+    t.setAttribute('stroke-width', sz >= 16 ? '4.5' : '3.5');
+    t.setAttribute('stroke-linejoin', 'round');
+    return t;
   }
 
-  /* 画一根竖直箭头：base 在主光轴上，dir=-1 向上 / +1 向下 */
-  function vArrow(x, baseY, len, dir, color, opts){
+  function ln(x1, y1, x2, y2, color, w, dash) {
+    const a = { x1, y1, x2, y2, stroke: color, 'stroke-width': w || 1.5, 'stroke-linecap': 'round' };
+    if (dash) a['stroke-dasharray'] = dash;
+    return mk('line', a);
+  }
+
+  function niceMax(v) {
+    if (v <= 2) return 2;
+    if (v <= 10) return Math.ceil(v / 2) * 2;
+    if (v <= 50) return Math.ceil(v / 5) * 5;
+    if (v <= 100) return Math.ceil(v / 10) * 10;
+    return Math.ceil(v / 20) * 20;
+  }
+
+  function vArrow(x, baseY, len, dir, color, opts) {
     opts = opts || {};
-    const g = mk("g",{});
-    const tipY = baseY + dir*len;
+    const g = mk('g', {});
+    const tipY = baseY + dir * len;
     if (len < 1) return g;
+    const dash = opts.dashed ? '8 6' : null;
+    if (opts.halo) g.appendChild(ln(x, baseY, x, tipY, '#FFFFFF', (opts.width || 3) + 5, dash));
+    g.appendChild(ln(x, baseY, x, tipY, color, opts.width || 3.5, dash));
 
-    const dash = opts.dashed ? "8 6" : null;
-    // 白色衬底：与别的箭头位置重合时仍能分辨（衬底也走虚线，间隙里露出下层箭头）
-    if (opts.halo) g.appendChild(ln(x, baseY, x, tipY, "#FFFFFF", (opts.width||3)+6, dash));
-    g.appendChild(ln(x, baseY, x, tipY, color, opts.width || 4, dash));
-
-    const headL = Math.min(16, Math.max(9, len*0.22));
-    const headW = headL*0.52;
-    if (opts.hollow){
-      g.appendChild(mk("polygon",{
-        points:`${x},${tipY} ${x-headW},${tipY-dir*headL} ${x+headW},${tipY-dir*headL}`,
-        fill:"#FFFFFF", stroke:color, "stroke-width":2.2,
-        "stroke-linejoin":"round"
+    const headL = Math.min(16, Math.max(10, len * 0.22));
+    const headW = headL * 0.52;
+    if (opts.hollow) {
+      g.appendChild(mk('polygon', {
+        points: `${x},${tipY} ${x - headW},${tipY - dir * headL} ${x + headW},${tipY - dir * headL}`,
+        fill: '#FFFFFF', stroke: color, 'stroke-width': 2.2, 'stroke-linejoin': 'round'
       }));
     } else {
-      g.appendChild(mk("polygon",{
-        points:`${x},${tipY} ${x-headW},${tipY-dir*headL} ${x+headW},${tipY-dir*headL}`,
-        fill:color, stroke:color, "stroke-width":1
+      g.appendChild(mk('polygon', {
+        points: `${x},${tipY} ${x - headW},${tipY - dir * headL} ${x + headW},${tipY - dir * headL}`,
+        fill: color, stroke: color, 'stroke-width': 1
       }));
     }
     return g;
   }
 
-  /* ================= 主图：多组物像光路 ================= */
-  function drawScene(pts, fEst){
-    const svg = document.getElementById("chartScene");
-    const legend = document.getElementById("sceneLegend");
-    svg.innerHTML = ""; legend.innerHTML = "";
+  /* ---------- 图 1：多组物像成像总图 ---------- */
+  function drawScene(pts, fEst) {
+    const svg = chartScene;
+    const legend = document.getElementById('sceneLegend');
+    svg.innerHTML = '';
+    legend.innerHTML = '';
 
-    const data = pts.filter(p=>p.valid);
-    if (!data.length){
-      svg.setAttribute("viewBox", "0 0 1200 720");   // 复位，免得沿用上一次的裁剪范围
-      svg.appendChild(txt(600,360,"在左边填入物距、像距，这里就会出现对应的物和像","#94A3B8",16,"middle"));
-      legend.innerHTML = '<span style="color:#94A3B8;font-size:12.5px;">尚无数据</span>';
+    const data = pts.filter((p) => p.valid);
+    if (!data.length) {
+      svg.setAttribute('viewBox', '0 0 1200 720');
+      svg.appendChild(txt(600, 360, '在左侧填入物距 u 与像距 v，此处将按比例绘出所有物与像', '#6B6F76', 18, 'middle', '700'));
+      legend.innerHTML = '<span style="color:var(--ink-3);font-size:13px">尚无有效数据</span>';
       return;
     }
 
-    const W=1200, H=720;
-    const axisY = 400;
-    const lensX = 430;
+    const W = 1200, H = 720, axisY = 400, lensX = 430;
     const f = fEst ? fEst.f : null;
 
-    /* ---- 统一比例尺：所有组的 x、y 用同一比例，箭头长度才可比 ---- */
-    let leftNeed=1, rightNeed=1, upNeed=1, downNeed=1;
-    data.forEach(p=>{
-      const h  = p.hasH ? p.h : 0;
-      const hp = p.hasH ? p.hp : 0;
-      if (p.virt){
+    let leftNeed = 1, rightNeed = 1, upNeed = 1, downNeed = 1;
+    data.forEach((p) => {
+      const h = p.hasH ? p.h : 0, hp = p.hasH ? p.hp : 0;
+      if (p.virt) {
         leftNeed = Math.max(leftNeed, p.u, p.v);
-        upNeed   = Math.max(upNeed, h, hp);
+        upNeed = Math.max(upNeed, h, hp);
       } else {
-        leftNeed  = Math.max(leftNeed, p.u);
+        leftNeed = Math.max(leftNeed, p.u);
         rightNeed = Math.max(rightNeed, p.v);
-        upNeed    = Math.max(upNeed, h);
-        downNeed  = Math.max(downNeed, hp);
+        upNeed = Math.max(upNeed, h);
+        downNeed = Math.max(downNeed, hp);
       }
     });
 
@@ -442,444 +498,419 @@ details.aux[open] summary::before{transform:rotate(90deg);}
       15
     ) * 0.96;
 
-    /* ---- 主光轴 ---- */
-    svg.appendChild(ln(40, axisY, W-40, axisY, "#94A3B8", 1.6, "8 7"));
-    svg.appendChild(txt(W-46, axisY-12, "主光轴", "#94A3B8", 12, "end"));
+    svg.appendChild(ln(40, axisY, W - 40, axisY, '#4A4F57', 1.6, '8 6'));
+    svg.appendChild(txt(W - 44, axisY - 14, '主光轴', '#4A4F57', 14, 'end', '700'));
 
-    /* ---- 焦点、二倍焦距（重要分界点，画得醒目些） ---- */
-    const focusLabels = [];   // 标签最后画，保证压在箭头之上仍可读
-    if (f){
+    const focusLabels = [];
+    if (f) {
       const marks = [
-        {d:-2*f, label:"2F",  big:true},
-        {d:-f,   label:"F",   big:false},
-        {d:f,    label:"F′",  big:false},
-        {d:2*f,  label:"2F′", big:true}
+        { d: -2 * f, label: '2F', big: true },
+        { d: -f, label: 'F', big: false },
+        { d: f, label: 'F′', big: false },
+        { d: 2 * f, label: '2F′', big: true }
       ];
-      const INK = "#1E293B";
-      marks.forEach(m=>{
-        const x = lensX + m.d*s;
-        if (x < 30 || x > W-30) return;
-
-        // 区间提示：极浅的虚线，只做“边界”的暗示，不抢主线
-        svg.appendChild(ln(x, axisY-116, x, axisY-34, "#CBD5E1", 1.4, "5 7"));
-        svg.appendChild(ln(x, axisY+34, x, axisY+116, "#CBD5E1", 1.4, "5 7"));
-
-        // 主刻度：深色粗线 + 空心圆点
-        svg.appendChild(ln(x, axisY-26, x, axisY+26, INK, m.big?4.6:4.0));
-        svg.appendChild(mk("circle",{cx:x, cy:axisY, r:5.4, fill:"#FFFFFF", stroke:INK, "stroke-width":3}));
-
-        // 标签：挪到标线外侧，避开正好落在此处的物/像箭头；白描边保证可读
-        focusLabels.push({
-          x: x + (m.d < 0 ? -13 : 13),
-          label: m.label,
-          anchor: m.d < 0 ? "end" : "start"
-        });
+      marks.forEach((m) => {
+        const x = lensX + m.d * s;
+        if (x < 30 || x > W - 30) return;
+        svg.appendChild(ln(x, axisY - 114, x, axisY - 34, '#D6D4CC', 1.2, '6 5'));
+        svg.appendChild(ln(x, axisY + 34, x, axisY + 114, '#D6D4CC', 1.2, '6 5'));
+        svg.appendChild(ln(x, axisY - 24, x, axisY + 24, '#1C1F24', m.big ? 4 : 3.5));
+        svg.appendChild(mk('circle', { cx: x, cy: axisY, r: m.big ? 5 : 4.5, fill: m.big ? '#FFFFFF' : '#1C1F24', stroke: '#1C1F24', 'stroke-width': 2.5 }));
+        focusLabels.push({ x: x + (m.d < 0 ? -12 : 12), label: m.label, anchor: m.d < 0 ? 'end' : 'start' });
       });
 
-      // 焦距数值：写在 2F 与 F 正中间、标签行下方，说明“一个 f 有多长”
-      if (f*s > 60){
-        focusLabels.push({
-          x: lensX - 1.5*f*s, y: axisY + 74,
-          label: "f = " + f.toFixed(1) + " cm",
-          size: 17, color: "#334155"
-        });
+      if (f * s > 60) {
+        focusLabels.push({ x: lensX - 1.5 * f * s, y: axisY + 70, label: 'f ≈ ' + f.toFixed(1) + ' cm', size: 16, color: '#1D5FA6' });
       }
     }
 
-    /* ---- 透镜 ---- */
-    const lensH = Math.min(230, Math.max(150, upNeed*s*0.75));
-    const lens = mk("path",{
-      d:`M ${lensX} ${axisY-lensH}
-         C ${lensX+40} ${axisY-lensH*0.45}, ${lensX+40} ${axisY+lensH*0.45}, ${lensX} ${axisY+lensH}
-         C ${lensX-40} ${axisY+lensH*0.45}, ${lensX-40} ${axisY-lensH*0.45}, ${lensX} ${axisY-lensH} Z`,
-      fill:"#DBEAFE", stroke:"#1E40AF", "stroke-width":2.4, opacity:"0.75"
-    });
-    svg.appendChild(lens);
-    svg.appendChild(mk("circle",{cx:lensX, cy:axisY, r:4, fill:"#1E40AF"}));
-    svg.appendChild(txt(lensX+12, axisY-12, "O", "#1E40AF", 12.5, "start", "700"));
+    const lensH = Math.min(230, Math.max(150, upNeed * s * 0.75));
+    svg.appendChild(mk('path', {
+      d: `M ${lensX} ${axisY - lensH} C ${lensX + 38} ${axisY - lensH * 0.45}, ${lensX + 38} ${axisY + lensH * 0.45}, ${lensX} ${axisY + lensH} C ${lensX - 38} ${axisY + lensH * 0.45}, ${lensX - 38} ${axisY - lensH * 0.45}, ${lensX} ${axisY - lensH} Z`,
+      fill: '#E6EEF3', stroke: '#3D6A8E', 'stroke-width': 2.2
+    }));
+    svg.appendChild(mk('circle', { cx: lensX, cy: axisY, r: 4, fill: '#1D5FA6' }));
+    svg.appendChild(txt(lensX + 12, axisY - 12, 'O', '#1D5FA6', 15, 'start', '700'));
 
-    /* ---- 分三层画：虚像 → 实像 → 物。
-       u=15 的物与 |v|=15 的虚像本来就落在同一处：让物画在最上层，
-       物把虚像的下半截盖住（这是真实位置，不做偏移）；虚像更高，
-       上端露出来，仍能完整看出“正立、放大”。 ---- */
-    const layerVirt = mk("g",{});
-    const layerReal = mk("g",{});
-    const layerObj  = mk("g",{});
-    svg.appendChild(layerVirt); svg.appendChild(layerReal); svg.appendChild(layerObj);
+    const layerVirt = mk('g', {});
+    const layerReal = mk('g', {});
+    const layerObj = mk('g', {});
+    svg.appendChild(layerVirt);
+    svg.appendChild(layerReal);
+    svg.appendChild(layerObj);
 
-    const byU = data.slice().sort((a,b)=> b.u - a.u);
-
-    /* ① 虚像层（同侧、正立、虚线空心） */
-    byU.filter(p=>p.virt).forEach(p=>{
-      const ix = lensX - p.v*s;
-      if (!p.hasH){
-        layerVirt.appendChild(mk("circle",{cx:ix, cy:axisY, r:6, fill:"none", stroke:p.color,"stroke-width":2}));
-        layerVirt.appendChild(txtH(ix, axisY + 26, String(p.idx), p.color, 13, "middle", "700"));
+    const byU = data.slice().sort((a, b) => b.u - a.u);
+    byU.filter((p) => p.virt).forEach((p) => {
+      const ix = lensX - p.v * s;
+      if (!p.hasH) {
+        layerVirt.appendChild(mk('circle', { cx: ix, cy: axisY, r: 6, fill: '#FFFFFF', stroke: p.color, 'stroke-width': 2 }));
+        layerVirt.appendChild(txtH(ix, axisY + 26, String(p.idx), p.color, 14, 'middle', '700'));
         return;
       }
-      layerVirt.appendChild(vArrow(ix, axisY, p.hp*s, -1, p.color,
-        {width:3.4, dashed:true, hollow:true, halo:true}));
-      layerVirt.appendChild(txtH(ix, axisY - p.hp*s - 14, String(p.idx), p.color, 15, "middle", "700"));
-      layerVirt.appendChild(txtH(ix, axisY - p.hp*s - 30, "虚", p.color, 11, "middle", "700"));
+      layerVirt.appendChild(vArrow(ix, axisY, p.hp * s, -1, p.color, { width: 3.2, dashed: true, hollow: true, halo: true }));
+      layerVirt.appendChild(txtH(ix, axisY - p.hp * s - 14, String(p.idx) + '（虚）', p.color, 15, 'middle', '700'));
     });
 
-    /* ② 实像层（另一侧、倒立） */
-    byU.filter(p=>!p.virt).forEach(p=>{
-      const ix = lensX + p.v*s;
-      if (!p.hasH){
-        layerReal.appendChild(mk("circle",{cx:ix, cy:axisY, r:6, fill:"none", stroke:p.color,"stroke-width":2}));
-        layerReal.appendChild(txtH(ix, axisY + 26, String(p.idx), p.color, 13, "middle", "700"));
+    byU.filter((p) => !p.virt).forEach((p) => {
+      const ix = lensX + p.v * s;
+      if (!p.hasH) {
+        layerReal.appendChild(mk('circle', { cx: ix, cy: axisY, r: 6, fill: '#FFFFFF', stroke: p.color, 'stroke-width': 2 }));
+        layerReal.appendChild(txtH(ix, axisY + 26, String(p.idx), p.color, 14, 'middle', '700'));
         return;
       }
-      layerReal.appendChild(vArrow(ix, axisY, p.hp*s, 1, p.color, {width:3.4}));
-      layerReal.appendChild(txtH(ix, axisY + p.hp*s + 22, String(p.idx), p.color, 15, "middle", "700"));
+      layerReal.appendChild(vArrow(ix, axisY, p.hp * s, 1, p.color, { width: 3.4 }));
+      layerReal.appendChild(txtH(ix, axisY + p.hp * s + 22, String(p.idx), p.color, 15, 'middle', '700'));
     });
 
-    /* ③ 物层（最上层，带白衬底，永远不会被像挡住） */
-    byU.forEach(p=>{
-      if (p.hasH){
-        const ox = lensX - p.u*s;
-        layerObj.appendChild(vArrow(ox, axisY, p.h*s, -1, p.color, {width:4.6, halo:true}));
-        layerObj.appendChild(txtH(ox, axisY - p.h*s - 15, String(p.idx), p.color, 16, "middle", "700"));
-        layerObj.appendChild(ln(ox, axisY, ox, axisY+16, p.color, 1.2, "3 4"));
+    byU.forEach((p) => {
+      const ox = lensX - p.u * s;
+      if (p.hasH) {
+        layerObj.appendChild(vArrow(ox, axisY, p.h * s, -1, p.color, { width: 4.4, halo: true }));
+        layerObj.appendChild(txtH(ox, axisY - p.h * s - 15, String(p.idx), p.color, 16, 'middle', '700'));
+        layerObj.appendChild(ln(ox, axisY, ox, axisY + 14, p.color, 1.5, '6 5'));
       } else {
-        const ox = lensX - p.u*s;
-        layerObj.appendChild(ln(ox, axisY, ox, axisY-16, p.color, 1.5, "3 4"));
-        layerObj.appendChild(txtH(ox, axisY-26, String(p.idx), p.color, 14, "middle", "700"));
+        layerObj.appendChild(ln(ox, axisY, ox, axisY - 16, p.color, 1.6, '6 5'));
+        layerObj.appendChild(txtH(ox, axisY - 26, String(p.idx), p.color, 14, 'middle', '700'));
       }
     });
 
-    /* ---- F / 2F 标签最后画，压在箭头上也看得清 ---- */
-    focusLabels.forEach(L=>{
-      const t = txt(L.x, L.y || (axisY+44), L.label, L.color || "#1E293B", L.size || 24, L.anchor || "middle", "700");
-      t.setAttribute("paint-order","stroke");
-      t.setAttribute("stroke","#FFFFFF");
-      t.setAttribute("stroke-width", L.size && L.size < 20 ? "4" : "6");
-      t.setAttribute("stroke-linejoin","round");
-      svg.appendChild(t);
+    focusLabels.forEach((L) => {
+      svg.appendChild(txtH(L.x, L.y || (axisY + 42), L.label, L.color || '#1C1F24', L.size || 20, L.anchor || 'middle', '700'));
     });
 
-    /* ---- 收掉多余留白：按实际内容重设画布范围（字号不变，卡片不再留大白边） ---- */
     let bb = null;
-    [...svg.children].forEach(el=>{
-      if (!el.getBBox) return;
-      let b; try { b = el.getBBox(); } catch(e){ return; }
+    [...svg.children].forEach((node) => {
+      if (!node.getBBox) return;
+      let b;
+      try { b = node.getBBox(); } catch (e) { return; }
       if (!b || (!b.width && !b.height)) return;
       bb = bb
-        ? {x:Math.min(bb.x,b.x), y:Math.min(bb.y,b.y),
-           x2:Math.max(bb.x2,b.x+b.width), y2:Math.max(bb.y2,b.y+b.height)}
-        : {x:b.x, y:b.y, x2:b.x+b.width, y2:b.y+b.height};
+        ? { x: Math.min(bb.x, b.x), y: Math.min(bb.y, b.y), x2: Math.max(bb.x2, b.x + b.width), y2: Math.max(bb.y2, b.y + b.height) }
+        : { x: b.x, y: b.y, x2: b.x + b.width, y2: b.y + b.height };
     });
-    if (bb){
-      const pad = 26;
+    if (bb) {
+      const pad = 28;
       const vx = Math.max(0, bb.x - pad), vy = Math.max(0, bb.y - pad);
-      let vw = (bb.x2 - vx) + pad, vh = (bb.y2 - vy) + pad;
-      vw = Math.max(vw, 520); vh = Math.max(vh, 240);   // 数据很少时别把画布放到离谱
-      svg.setAttribute("viewBox", vx.toFixed(0)+" "+vy.toFixed(0)+" "+vw.toFixed(0)+" "+vh.toFixed(0));
+      const vw = Math.max(540, (bb.x2 - vx) + pad), vh = Math.max(260, (bb.y2 - vy) + pad);
+      svg.setAttribute('viewBox', `${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}`);
     }
 
-    /* ---- 图例（HTML）：按成像区间配色 ---- */
-    ZORDER.forEach(z=>{
-      const rows = data.filter(p=>p.zone === z);
+    ZORDER.forEach((z) => {
+      const rows = data.filter((p) => p.zone === z);
       if (!rows.length) return;
-      const el = document.createElement("div");
-      el.className = "lg";
-      el.innerHTML =
-        '<span class="dot" style="background:'+ZC[z]+'"></span>' +
-        '<b style="color:'+ZC[z]+'">'+ZNAME[z]+'</b>' +
-        '<span>第 '+rows.map(p=>p.idx).join("、")+' 组</span>';
-      legend.appendChild(el);
+      const d = document.createElement('div');
+      d.className = 'lg';
+      d.innerHTML = `<span class="dot" style="background:${ZC[z]}"></span><b style="color:${ZC[z]}">${ZNAME[z]}</b><span>第 ${rows.map((p) => p.idx).join('、')} 组</span>`;
+      legend.appendChild(d);
     });
-    if (f){
-      const el = document.createElement("div");
-      el.className = "lg";
-      el.innerHTML = '<span>由数据反推 <b>f ≈ '+f.toFixed(1)+'</b> cm</span>';
-      legend.appendChild(el);
+    if (f) {
+      const d = document.createElement('div');
+      d.className = 'lg';
+      d.innerHTML = `<span>数据反推 <b class="num">f ≈ ${f.toFixed(1)} cm</b></span>`;
+      legend.appendChild(d);
     }
-    const note = document.createElement("div");
-    note.className = "lg";
-    note.style.background = "transparent";
-    note.style.border = "none";
-    note.innerHTML = '<span>同一把比例尺：箭头长短可直接比较</span>';
-    legend.appendChild(note);
   }
 
-  /* ================= 辅助图 A：u - v ================= */
-  function drawUV(pts, fEst){
-    const svg = document.getElementById("chartUV");
-    svg.innerHTML = "";
-    const valid = pts.filter(p=>p.valid && !p.virt);
-    if (!valid.length){
-      svg.appendChild(txt(390,300,"无实像数据","#94A3B8",14,"middle"));
+  /* ---------- 图 2：v - u ---------- */
+  function drawUV(pts, fEst) {
+    const svg = document.getElementById('chartUV');
+    svg.innerHTML = '';
+    const valid = pts.filter((p) => p.valid && !p.virt);
+    if (!valid.length) {
+      svg.appendChild(txt(390, 280, '当前无实像数据', '#6B6F76', 16, 'middle', '700'));
       return;
     }
-    const W=780, H=620, mL=70, mT=24, mB=56;
-    const side = Math.min(W-mL-150, H-mT-mB);
-    const x0=mL, y0=H-mB;
+    const W = 780, H = 560, mL = 74, mT = 26, mB = 56;
+    const side = Math.min(W - mL - 160, H - mT - mB);
+    const x0 = mL, y0 = H - mB;
+    let maxUV = 0;
+    valid.forEach((p) => { maxUV = Math.max(maxUV, p.u, p.v); });
+    const R = niceMax(Math.max(maxUV * 1.1, 10));
+    const sx = (x) => x0 + (x / R) * side;
+    const sy = (y) => y0 - (y / R) * side;
 
-    let maxUV=0; valid.forEach(p=>{ maxUV=Math.max(maxUV,p.u,p.v); });
-    const R = niceMax(Math.max(maxUV*1.1, 10));
-    const sx = x=>x0+(x/R)*side, sy = y=>y0-(y/R)*side;
-
-    const step = R<=10?2:(R<=30?5:(R<=60?10:20));
-    for (let t=0;t<=R+0.001;t+=step){
-      svg.appendChild(ln(sx(t),y0,sx(t),y0-side,"#EFF3F9",1));
-      svg.appendChild(ln(x0,sy(t),x0+side,sy(t),"#EFF3F9",1));
-      svg.appendChild(ln(sx(t),y0,sx(t),y0+5,"#94A3B8",1.3));
-      svg.appendChild(ln(x0-5,sy(t),x0,sy(t),"#94A3B8",1.3));
-      svg.appendChild(txt(sx(t),y0+19,String(t),"#94A3B8",10.5));
-      svg.appendChild(txt(x0-10,sy(t)+4,String(t),"#94A3B8",10.5,"end"));
+    const step = R <= 10 ? 2 : (R <= 30 ? 5 : (R <= 60 ? 10 : 20));
+    for (let t = 0; t <= R + 0.001; t += step) {
+      svg.appendChild(ln(sx(t), y0, sx(t), y0 - side, '#E7E6E0', 1));
+      svg.appendChild(ln(x0, sy(t), x0 + side, sy(t), '#E7E6E0', 1));
+      svg.appendChild(ln(sx(t), y0, sx(t), y0 + 6, '#4A4F57', 1.5));
+      svg.appendChild(ln(x0 - 6, sy(t), x0, sy(t), '#4A4F57', 1.5));
+      svg.appendChild(txt(sx(t), y0 + 22, String(t), '#4A4F57', 14));
+      svg.appendChild(txt(x0 - 12, sy(t) + 5, String(t), '#4A4F57', 14, 'end'));
     }
-    svg.appendChild(ln(x0,y0,x0+side,y0,"#475569",1.8));
-    svg.appendChild(ln(x0,y0,x0,y0-side,"#475569",1.8));
-    svg.appendChild(txt(x0+side/2,y0+40,"物距 u / cm","#334155",12.5,"middle","700"));
-    const yl = txt(0,0,"像距 v / cm","#334155",12.5,"middle","700");
-    yl.setAttribute("transform",`translate(${x0-44},${y0-side/2}) rotate(-90)`);
+    svg.appendChild(ln(x0, y0, x0 + side, y0, '#1C1F24', 1.8));
+    svg.appendChild(ln(x0, y0, x0, y0 - side, '#1C1F24', 1.8));
+    svg.appendChild(txt(x0 + side / 2, y0 + 44, '物距 u / cm', '#1C1F24', 15, 'middle', '700'));
+    const yl = txt(0, 0, '像距 v / cm', '#1C1F24', 15, 'middle', '700');
+    yl.setAttribute('transform', `translate(${x0 - 48},${y0 - side / 2}) rotate(-90)`);
     svg.appendChild(yl);
 
-    svg.appendChild(ln(sx(0),sy(0),sx(R),sy(R),"#94A3B8",1.5,"8 6"));
-    svg.appendChild(txt(sx(R*0.8),sy(R*0.8)-9,"u = v","#94A3B8",12,"middle","700"));
+    svg.appendChild(ln(sx(0), sy(0), sx(R), sy(R), '#6B6F76', 1.5, '8 6'));
+    svg.appendChild(txt(sx(R * 0.82), sy(R * 0.82) - 12, 'u = v', '#6B6F76', 14, 'middle', '700'));
 
-    if (fEst){
-      const f=fEst.f;
-      let d="", started=false;
-      for (let uu=f*1.03; uu<=Math.min(R,f*6); uu+=Math.max(0.05,f/300)){
-        const vv=uu*f/(uu-f);
-        if (!isFinite(vv)||vv<=0||vv>R*1.05) continue;
-        d += (started?" L ":"M ")+sx(uu).toFixed(1)+" "+sy(vv).toFixed(1);
-        started=true;
+    if (fEst) {
+      const f = fEst.f;
+      let d = '', started = false;
+      for (let uu = f * 1.03; uu <= Math.min(R, f * 6); uu += Math.max(0.05, f / 300)) {
+        const vv = uu * f / (uu - f);
+        if (!isFinite(vv) || vv <= 0 || vv > R * 1.05) continue;
+        d += (started ? ' L ' : 'M ') + sx(uu).toFixed(1) + ' ' + sy(vv).toFixed(1);
+        started = true;
       }
-      if (d) svg.appendChild(mk("path",{d:d,fill:"none",stroke:"#94A3B8","stroke-width":1.8,"stroke-dasharray":"6 5"}));
-
-      /* 分界线：u = f 是能否成实像的界，画成深色虚线 */
-      if (f<=R){
-        svg.appendChild(ln(sx(f),y0,sx(f),mT+8,"#334155",1.8,"6 6"));
-        svg.appendChild(txt(sx(f)+7,mT+2,"u = f","#1E293B",12.5,"start","700"));
+      if (d) svg.appendChild(mk('path', { d, fill: 'none', stroke: '#6B6F76', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+      if (f <= R) {
+        svg.appendChild(ln(sx(f), y0, sx(f), mT + 8, '#1C1F24', 1.8, '8 6'));
+        svg.appendChild(txt(sx(f) + 8, mT + 14, 'u = f', '#1C1F24', 14, 'start', '700'));
       }
-
-      if (2*f<=R){
-        svg.appendChild(mk("circle",{cx:sx(2*f),cy:sy(2*f),r:7,fill:"none",stroke:"#059669","stroke-width":2.6}));
-        svg.appendChild(txt(sx(2*f)+13,sy(2*f)-13,"u = v = 2f","#047857",12.5,"start","700"));
+      if (2 * f <= R) {
+        svg.appendChild(mk('circle', { cx: sx(2 * f), cy: sy(2 * f), r: 8, fill: 'none', stroke: '#15803D', 'stroke-width': 2.5 }));
+        svg.appendChild(txt(sx(2 * f) + 14, sy(2 * f) - 14, 'u = v = 2f', '#15803D', 15, 'start', '700'));
       }
     }
 
-    valid.forEach(p=>{
-      const c = p.color;
-      svg.appendChild(mk("circle",{cx:sx(p.u),cy:sy(p.v),r:6.5,fill:c,stroke:"#fff","stroke-width":2}));
-      svg.appendChild(txt(sx(p.u),sy(p.v)-13,String(p.idx),c,11,"middle","700"));
+    valid.forEach((p) => {
+      svg.appendChild(mk('circle', { cx: sx(p.u), cy: sy(p.v), r: 6.5, fill: p.color, stroke: '#FFFFFF', 'stroke-width': 2 }));
+      svg.appendChild(txt(sx(p.u), sy(p.v) - 14, String(p.idx), p.color, 14, 'middle', '700'));
     });
   }
 
-  /* ================= 辅助图 B：m - u ================= */
-  function drawMU(pts, fEst){
-    const svg = document.getElementById("chartMU");
-    svg.innerHTML = "";
-    const data = pts.filter(p=>p.valid && p.hasH);
-    if (!data.length){
-      svg.appendChild(txt(390,300,"无物高/像高数据","#94A3B8",14,"middle"));
+  /* ---------- 图 3：m - u ---------- */
+  function drawMU(pts, fEst) {
+    const svg = document.getElementById('chartMU');
+    svg.innerHTML = '';
+    const data = pts.filter((p) => p.valid && p.hasH);
+    if (!data.length) {
+      svg.appendChild(txt(390, 280, '当前无物高/像高数据', '#6B6F76', 16, 'middle', '700'));
       return;
     }
-    const W=780, H=620, mL=70, mR=26, mT=24, mB=56;
-    const x0=mL, y0=H-mB, plotW=W-mL-mR, plotH=y0-mT;
+    const W = 780, H = 560, mL = 74, mR = 28, mT = 26, mB = 56;
+    const x0 = mL, y0 = H - mB, plotW = W - mL - mR, plotH = y0 - mT;
 
-    let maxU=0, maxM=0;
-    data.forEach(p=>{ maxU=Math.max(maxU,p.u); maxM=Math.max(maxM,p.hp/p.h); });
-    const R=niceMax(Math.max(maxU*1.08,8));
-    const M=niceMax(Math.max(maxM*1.15,1.6));
-    const sx=x=>x0+(x/R)*plotW, sy=y=>y0-(y/M)*plotH;
+    let maxU = 0, maxM = 0;
+    data.forEach((p) => { maxU = Math.max(maxU, p.u); maxM = Math.max(maxM, p.hp / p.h); });
+    const R = niceMax(Math.max(maxU * 1.08, 8));
+    const M = niceMax(Math.max(maxM * 1.15, 1.6));
+    const sx = (x) => x0 + (x / R) * plotW;
+    const sy = (y) => y0 - (y / M) * plotH;
 
-    const stepU=R<=10?2:(R<=30?5:(R<=60?10:20));
-    for (let t=0;t<=R+0.001;t+=stepU){
-      svg.appendChild(ln(sx(t),y0,sx(t),y0-plotH,"#EFF3F9",1));
-      svg.appendChild(ln(sx(t),y0,sx(t),y0+5,"#94A3B8",1.3));
-      svg.appendChild(txt(sx(t),y0+19,String(t),"#94A3B8",10.5));
+    const stepU = R <= 10 ? 2 : (R <= 30 ? 5 : (R <= 60 ? 10 : 20));
+    for (let t = 0; t <= R + 0.001; t += stepU) {
+      svg.appendChild(ln(sx(t), y0, sx(t), y0 - plotH, '#E7E6E0', 1));
+      svg.appendChild(ln(sx(t), y0, sx(t), y0 + 6, '#4A4F57', 1.5));
+      svg.appendChild(txt(sx(t), y0 + 22, String(t), '#4A4F57', 14));
     }
-    const stepM=M<=2?0.5:(M<=6?1:2);
-    for (let t=0;t<=M+0.001;t+=stepM){
-      svg.appendChild(ln(x0,sy(t),x0+plotW,sy(t),"#EFF3F9",1));
-      svg.appendChild(ln(x0-5,sy(t),x0,sy(t),"#94A3B8",1.3));
-      svg.appendChild(txt(x0-10,sy(t)+4,t.toFixed(t<3?1:0),"#94A3B8",10.5,"end"));
+    const stepM = M <= 2 ? 0.5 : (M <= 6 ? 1 : 2);
+    for (let t = 0; t <= M + 0.001; t += stepM) {
+      svg.appendChild(ln(x0, sy(t), x0 + plotW, sy(t), '#E7E6E0', 1));
+      svg.appendChild(ln(x0 - 6, sy(t), x0, sy(t), '#4A4F57', 1.5));
+      svg.appendChild(txt(x0 - 12, sy(t) + 5, t.toFixed(t < 3 ? 1 : 0), '#4A4F57', 14, 'end'));
     }
 
-    svg.appendChild(ln(x0,y0,x0+plotW,y0,"#475569",1.8));
-    svg.appendChild(ln(x0,y0,x0,y0-plotH,"#475569",1.8));
-    svg.appendChild(txt(x0+plotW/2,y0+40,"物距 u / cm","#334155",12.5,"middle","700"));
-    const yl=txt(0,0,"放大率 m","#334155",12.5,"middle","700");
-    yl.setAttribute("transform",`translate(${x0-46},${y0-plotH/2}) rotate(-90)`);
+    svg.appendChild(ln(x0, y0, x0 + plotW, y0, '#1C1F24', 1.8));
+    svg.appendChild(ln(x0, y0, x0, y0 - plotH, '#1C1F24', 1.8));
+    svg.appendChild(txt(x0 + plotW / 2, y0 + 44, '物距 u / cm', '#1C1F24', 15, 'middle', '700'));
+    const yl = txt(0, 0, '放大率 m = h′/h', '#1C1F24', 15, 'middle', '700');
+    yl.setAttribute('transform', `translate(${x0 - 48},${y0 - plotH / 2}) rotate(-90)`);
     svg.appendChild(yl);
 
-    svg.appendChild(ln(x0,sy(1),x0+plotW,sy(1),"#94A3B8",1.5,"8 6"));
-    svg.appendChild(txt(x0+plotW-6,sy(1)-8,"m = 1","#94A3B8",11.5,"end","700"));
+    svg.appendChild(ln(x0, sy(1), x0 + plotW, sy(1), '#6B6F76', 1.5, '8 6'));
+    svg.appendChild(txt(x0 + plotW - 10, sy(1) - 10, 'm = 1（等大）', '#6B6F76', 14, 'end', '700'));
 
-    if (fEst){
-      const f=fEst.f;
-      let d="", started=false;
-      for (let uu=f*1.04; uu<=R; uu+=Math.max(0.04,f/300)){
-        const m=f/(uu-f);
-        if (m>M*1.02) continue;
-        d += (started?" L ":"M ")+sx(uu).toFixed(1)+" "+sy(m).toFixed(1); started=true;
+    if (fEst) {
+      const f = fEst.f;
+      let d = '', started = false;
+      for (let uu = f * 1.04; uu <= R; uu += Math.max(0.04, f / 300)) {
+        const m = f / (uu - f);
+        if (m > M * 1.02) continue;
+        d += (started ? ' L ' : 'M ') + sx(uu).toFixed(1) + ' ' + sy(m).toFixed(1);
+        started = true;
       }
-      if (d) svg.appendChild(mk("path",{d:d,fill:"none",stroke:"#94A3B8","stroke-width":1.8,"stroke-dasharray":"6 5"}));
-      let d2="", st2=false;
-      for (let uu=Math.min(f*0.96,R); uu>0.4; uu-=Math.max(0.04,f/300)){
-        const m=f/(f-uu);
-        if (m>M*1.02) continue;
-        d2 += (st2?" L ":"M ")+sx(uu).toFixed(1)+" "+sy(m).toFixed(1); st2=true;
+      if (d) svg.appendChild(mk('path', { d, fill: 'none', stroke: '#6B6F76', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+      let d2 = '', st2 = false;
+      for (let uu = Math.min(f * 0.96, R); uu > 0.4; uu -= Math.max(0.04, f / 300)) {
+        const m = f / (f - uu);
+        if (m > M * 1.02) continue;
+        d2 += (st2 ? ' L ' : 'M ') + sx(uu).toFixed(1) + ' ' + sy(m).toFixed(1);
+        st2 = true;
       }
-      if (d2) svg.appendChild(mk("path",{d:d2,fill:"none",stroke:"#94A3B8","stroke-width":1.8,"stroke-dasharray":"6 5"}));
+      if (d2) svg.appendChild(mk('path', { d: d2, fill: 'none', stroke: '#6B6F76', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
 
-      if (2*f<=R){
-        svg.appendChild(mk("circle",{cx:sx(2*f),cy:sy(1),r:6.5,fill:"none",stroke:"#059669","stroke-width":2.6}));
-        svg.appendChild(txt(sx(2*f)+10,sy(1)-12,"u = 2f","#047857",12.5,"start","700"));
+      if (2 * f <= R) {
+        svg.appendChild(mk('circle', { cx: sx(2 * f), cy: sy(1), r: 7, fill: 'none', stroke: '#15803D', 'stroke-width': 2.5 }));
+        svg.appendChild(txt(sx(2 * f) + 12, sy(1) - 14, 'u = 2f', '#15803D', 14, 'start', '700'));
       }
-      if (f<=R){
-        svg.appendChild(ln(sx(f),y0,sx(f),y0-plotH,"#334155",1.8,"6 6"));
-        svg.appendChild(txt(sx(f)+7,mT+8,"u = f","#1E293B",12.5,"start","700"));
+      if (f <= R) {
+        svg.appendChild(ln(sx(f), y0, sx(f), y0 - plotH, '#1C1F24', 1.8, '8 6'));
+        svg.appendChild(txt(sx(f) + 8, mT + 14, 'u = f', '#1C1F24', 14, 'start', '700'));
       }
     }
 
-    data.forEach(p=>{
-      const c = p.color, m=p.hp/p.h, cx=sx(p.u), cy=sy(m);
-      if (p.virt) svg.appendChild(mk("circle",{cx:cx,cy:cy,r:6,fill:"#fff",stroke:c,"stroke-width":2.4}));
-      else svg.appendChild(mk("circle",{cx:cx,cy:cy,r:6.5,fill:c,stroke:"#fff","stroke-width":2}));
-      svg.appendChild(txt(cx,cy-13,String(p.idx),c,11,"middle","700"));
+    data.forEach((p) => {
+      const m = p.hp / p.h, cx = sx(p.u), cy = sy(m);
+      if (p.virt) svg.appendChild(mk('circle', { cx, cy, r: 6.5, fill: '#FFFFFF', stroke: p.color, 'stroke-width': 2.4 }));
+      else svg.appendChild(mk('circle', { cx, cy, r: 6.5, fill: p.color, stroke: '#FFFFFF', 'stroke-width': 2 }));
+      svg.appendChild(txt(cx, cy - 14, String(p.idx) + (p.virt ? '虚' : ''), p.color, 14, 'middle', '700'));
     });
   }
 
-  /* ================= 刷新 ================= */
+  /* ---------- 刷新联动 ---------- */
   let timer = null;
-  function refresh(){
+  function refresh() {
     clearTimeout(timer);
-    timer = setTimeout(()=>{
+    timer = setTimeout(() => {
       const pts = readData();
       const fEst = estimateF(pts);
-      /* 按区间统一配色：同一区间的数据同色 */
-      pts.forEach(p=>{
-        p.zone = p.valid ? zoneOf(p, fEst ? fEst.f : null) : "unknown";
+      pts.forEach((p) => {
+        p.zone = p.valid ? zoneOf(p, fEst ? fEst.f : null) : 'unknown';
         p.color = ZC[p.zone] || ZC.unknown;
       });
       drawScene(pts, fEst);
       drawUV(pts, fEst);
       drawMU(pts, fEst);
 
-      [...tbody.children].forEach((tr,i)=>{
+      [...tbody.children].forEach((tr, i) => {
         const p = pts[i];
-        tr.querySelectorAll("input").forEach(inp=>{
+        tr.querySelectorAll('input').forEach((inp) => {
           const v = inp.value.trim();
-          if (v === ""){ inp.classList.remove("bad"); return; }
+          if (v === '') { inp.classList.remove('bad'); return; }
           const num = parseFloat(v);
-          inp.classList.toggle("bad", !isFinite(num) || num <= 0);
+          inp.classList.toggle('bad', !isFinite(num) || num <= 0);
         });
-        tr.querySelector(".rowno").style.color = p ? p.color : ZC.unknown;
+        tr.querySelector('.rowno').style.color = p ? p.color : ZC.unknown;
       });
-    }, 130);
+    }, 100);
   }
 
-  /* ================= 事件 ================= */
-  document.getElementById("addRow").addEventListener("click", ()=>{ makeRow(null); renumber(); refresh(); });
-  document.getElementById("clear").addEventListener("click", clearAll);
-  document.getElementById("demo").addEventListener("click", loadDemo);
-
-  /* 粘贴导入 */
-  document.getElementById("dt").addEventListener("paste", e=>{
-    const raw = (e.clipboardData || window.clipboardData).getData("text");
-    if (!raw) return;
-    const lines = raw.split(/\r?\n/).filter(l=>l.trim() !== "");
-    if (!lines.length) return;
-    e.preventDefault();
-
-    const parsed = lines.map(l =>
-      l.split(/\t|,|，/).map(s=>s.trim()).filter(s=>s!=="")
-    ).filter(c=>c.length>=2);
-    if (!parsed.length) return;
-
-    tbody.innerHTML = "";
-    parsed.forEach(cells=>{
-      const tr = makeRow(null);
-      ["u","v","h","hp"].forEach((fld,k)=>{
-        const raw2 = cells[k];
-        if (raw2 === undefined || raw2 === "") return;
-        const num = parseFloat(String(raw2).replace(/[^\d.\-]/g,""));
-        if (isFinite(num)) tr.querySelector(`[data-f=${fld}]`).value = num;
-      });
-      if (cells[4] && /虚/.test(cells[4])) tr.querySelector('[data-f=virt]').value = "1";
-    });
-    renumber(); refresh();
+  /* ---------- Tab 切换与导出 ---------- */
+  document.getElementById('viewSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]');
+    if (!b) return;
+    document.querySelectorAll('#viewSeg button').forEach((x) => x.classList.toggle('on', x === b));
+    const map = { scene: 'tabScene', uv: 'tabUV', mu: 'tabMU' };
+    Object.values(map).forEach((id) => document.getElementById(id).classList.remove('on'));
+    document.getElementById(map[b.dataset.tab]).classList.add('on');
   });
 
-  /* ================= 从 3D 虚拟实验室导入 ================= */
-  function showImpNote(n, when){
-    const box = document.getElementById("impNote");
-    if (!box) return;
-    box.style.display = "block";
-    box.innerHTML = "已从 3D 虚拟实验室导入 <b>" + n + "</b> 组数据"
-      + "<span>（" + when + "，可继续手动修改）</span>";
+  document.getElementById('btnExport').addEventListener('click', () => {
+    const msg = document.getElementById('exportMsg');
+    const clone = chartScene.cloneNode(true);
+    clone.setAttribute('xmlns', SVGNS);
+    const vb = chartScene.viewBox.baseVal;
+    const w = vb.width || 1200, h = vb.height || 720;
+    clone.setAttribute('width', String(w));
+    clone.setAttribute('height', String(h));
+    const xml = new XMLSerializer().serializeToString(clone);
+    const img = new Image();
+    img.onload = () => {
+      const scale = 2;
+      const c = document.createElement('canvas');
+      c.width = Math.round(w * scale);
+      c.height = Math.round(h * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = '凸透镜成像_多组物像光路图.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+        msg.textContent = '已导出 PNG';
+        setTimeout(() => { msg.textContent = ''; }, 2400);
+      }, 'image/png');
+    };
+    img.onerror = () => {
+      msg.textContent = '导出失败，可直接使用截图';
+      setTimeout(() => { msg.textContent = ''; }, 2400);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+  });
+
+  /* ---------- 表格与粘贴 ---------- */
+  document.getElementById('addRow').addEventListener('click', () => { makeRow(null); renumber(); refresh(); });
+  document.getElementById('clear').addEventListener('click', clearAll);
+  document.getElementById('demo').addEventListener('click', loadDemo);
+
+  document.getElementById('dt').addEventListener('paste', (e) => {
+    const raw = (e.clipboardData || window.clipboardData).getData('text');
+    if (!raw) return;
+    const lines = raw.split(/\r?\n/).filter((l) => l.trim() !== '');
+    if (!lines.length) return;
+    e.preventDefault();
+    const parsed = lines.map((l) => l.split(/\t|,|，/).map((s) => s.trim()).filter((s) => s !== '')).filter((c) => c.length >= 2);
+    if (!parsed.length) return;
+    tbody.innerHTML = '';
+    parsed.forEach((cells) => {
+      const tr = makeRow(null);
+      ['u', 'v', 'h', 'hp'].forEach((fld, k) => {
+        if (cells[k] === undefined || cells[k] === '') return;
+        const num = parseFloat(String(cells[k]).replace(/[^\d.\-]/g, ''));
+        if (isFinite(num)) tr.querySelector(`[data-f=${fld}]`).value = num;
+      });
+      if (cells[4] && /虚/.test(cells[4])) tr.querySelector('[data-f=virt]').value = '1';
+    });
+    renumber();
+    refresh();
+  });
+
+  /* ---------- 从 3D 实验导入 ---------- */
+  function showImpNote(n) {
+    const box = document.getElementById('impNote');
+    box.style.display = 'block';
+    box.innerHTML = `已从 3D 光路演示导入 <b>${n}</b> 组数据 <span>（可继续编辑）</span>`;
   }
 
-  function importFromHash(){
-    const m = (location.hash || "").match(/import=([^&]+)/);
+  function importFromHash() {
+    const m = (location.hash || '').match(/import=([^&]+)/);
     if (!m) return false;
     let rows = null;
-    try{
+    try {
       const txt = decodeURIComponent(escape(atob(decodeURIComponent(m[1]))));
       rows = JSON.parse(txt);
-    }catch(err){ rows = null; }
+    } catch (err) { rows = null; }
     if (!Array.isArray(rows) || !rows.length) return false;
-
-    tbody.innerHTML = "";
-    rows.forEach(r=>{
-      makeRow({
-        u: r.u,
-        v: r.v,
-        h: (r.h === undefined || r.h === null) ? 4 : r.h,
-        hp: r.hp,
-        virt: !!r.virt
-      });
+    tbody.innerHTML = '';
+    rows.forEach((r) => {
+      makeRow({ u: r.u, v: r.v, h: r.h == null ? 4 : r.h, hp: r.hp, virt: !!r.virt });
     });
-    renumber(); refresh();
-    showImpNote(rows.length, "已自动填表");
-    try{ history.replaceState(null, "", location.pathname + location.search); }catch(e){}
+    renumber();
+    refresh();
+    showImpNote(rows.length);
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     return true;
   }
 
-  /* 启动：带 #import= 就直接填表，否则载入示例 */
+  /* ---------- 快捷键与外壳桥接 ---------- */
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+    if (embedded && window.parent && window.parent !== window) {
+      if (e.code === 'ArrowLeft') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: -1 }, '*'); return; }
+      if (e.code === 'ArrowRight') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: 1 }, '*'); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:focus' }, '*'); return; }
+      if (e.key === 'h' || e.key === 'H') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:home' }, '*'); return; }
+      if (e.key === 't' || e.key === 'T') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:toc' }, '*'); return; }
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      document.getElementById('btnFull').click();
+    }
+  });
+
   if (!importFromHash()) loadDemo();
-  window.addEventListener("hashchange", importFromHash);
+  window.addEventListener('hashchange', importFromHash);
 })();
-
-/* ================= 导出主图 PNG ================= */
-window.exportScenePNG = function(){
-  const svg = document.getElementById("chartScene");
-  if (!svg) return;
-  const clone = svg.cloneNode(true);
-  clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  const vb = svg.viewBox.baseVal;
-  const w = vb.width || 1200, h = vb.height || 720;
-  clone.setAttribute("width", w);
-  clone.setAttribute("height", h);
-
-  const xml = new XMLSerializer().serializeToString(clone);
-  const img = new Image();
-  img.onload = function(){
-    const scale = 2;
-    const c = document.createElement("canvas");
-    c.width = Math.round(w*scale);
-    c.height = Math.round(h*scale);
-    const ctx = c.getContext("2d");
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fillRect(0,0,c.width,c.height);
-    ctx.drawImage(img,0,0,c.width,c.height);
-    c.toBlob(function(blob){
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "凸透镜成像_多组物像光路图.png";
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
-    }, "image/png");
-  };
-  img.onerror = function(){ alert("导出失败，可改用截图。"); };
-  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
-};
 </script>
 </body>
 </html>

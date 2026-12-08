@@ -1,794 +1,988 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>多边形变圆 · 曲面镜的切线反射演示</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曲面镜：多边形逼近圆</title>
+<!-- 版式母版：M1（主舞台 + 右上角紧凑浮卡 + 底部操作条）| 物理复核标注：示教几何近似模型，请教师复核 -->
 <style>
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;margin:0}
-  body{
-    background:radial-gradient(1100px 650px at 28% 8%, #14233f 0%, #0a1425 45%, #060b16 100%);
-    color:#e8eefb;
-    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;
-    overflow:hidden;user-select:none;
-  }
-  .app{display:flex;flex-direction:column;height:100vh}
-  header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:14px 22px 4px;flex-wrap:wrap}
-  h1{margin:0;font-size:21px;letter-spacing:.5px}
-  header .sub{margin:5px 0 0;font-size:13.5px;color:#8fa2c0}
-  .tools{display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap}
-  .seg{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(148,163,184,.22);border-radius:12px;padding:3px;gap:2px}
-  .seg button{appearance:none;border:0;background:transparent;color:#a8b7d1;font-size:15px;font-weight:600;padding:8px 16px;border-radius:9px;cursor:pointer;font-family:inherit;transition:all .15s ease}
-  .seg button.on{background:linear-gradient(180deg,#38bdf8,#2f9fe0);color:#04121f;box-shadow:0 2px 10px rgba(56,189,248,.35)}
-  .ghost{appearance:none;border:1px solid rgba(148,163,184,.25);background:rgba(255,255,255,.05);color:#c6d3e8;font-size:14.5px;font-weight:600;padding:9px 14px;border-radius:11px;cursor:pointer;font-family:inherit;transition:all .15s ease}
-  .ghost:hover{background:rgba(255,255,255,.11)}
-  .ghost.sq{width:58px;height:58px;font-size:26px;padding:0;line-height:1;display:flex;align-items:center;justify-content:center}
-  main{position:relative;flex:1;min-height:0}
-  canvas{display:block;width:100%;height:100%}
-  .hud{position:absolute;top:16px;left:22px;pointer-events:none}
-  .nbadge{display:flex;align-items:baseline;gap:10px}
-  .nbadge .lbl{font-size:15px;color:#8fa2c0;font-weight:600}
-  .nbadge .val{font-size:46px;font-weight:800;color:#f2f6ff;line-height:1;text-shadow:0 0 22px rgba(120,190,255,.4);font-variant-numeric:tabular-nums}
-  .bar{width:230px;height:6px;border-radius:3px;background:rgba(148,163,184,.18);margin-top:10px;overflow:hidden}
-  .bar>div{height:100%;width:0%;border-radius:3px;background:linear-gradient(90deg,#38bdf8,#7dd3fc);transition:width .35s ease}
-  footer{display:flex;align-items:center;justify-content:center;gap:30px;padding:8px 22px 16px;flex-wrap:wrap}
-  footer .row{display:flex;gap:12px;align-items:center}
-  .primary{
-    appearance:none;border:0;cursor:pointer;font-family:inherit;color:#03121e;
-    background:linear-gradient(180deg,#7ddcff,#38bdf8 55%,#2596d1);
-    border-radius:16px;padding:12px 32px;display:flex;flex-direction:column;align-items:center;gap:2px;
-    box-shadow:0 8px 26px rgba(56,189,248,.38), inset 0 1px 0 rgba(255,255,255,.5);
-    transition:transform .12s ease, box-shadow .2s ease;
-  }
-  .primary:hover{transform:translateY(-1px);box-shadow:0 10px 30px rgba(56,189,248,.5)}
-  .primary:active{transform:translateY(1px) scale(.99)}
-  .primary .big{font-size:22px;font-weight:800;letter-spacing:1px}
-  .primary .small{font-size:12.5px;font-weight:600;opacity:.75}
-  .secondary{
-    appearance:none;cursor:pointer;font-family:inherit;color:#dce7fa;
-    background:linear-gradient(180deg,#243352,#1a2740);
-    border:1px solid rgba(148,178,220,.35);
-    border-radius:16px;padding:12px 26px;display:flex;flex-direction:column;align-items:center;gap:2px;
-    box-shadow:0 6px 18px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
-    transition:transform .12s ease, box-shadow .2s ease, background .2s ease;
-  }
-  .secondary:hover{background:linear-gradient(180deg,#2c3d61,#21304d)}
-  .secondary:active{transform:translateY(1px) scale(.99)}
-  .secondary .big{font-size:19px;font-weight:800;letter-spacing:.5px}
-  .secondary .small{font-size:12px;font-weight:600;opacity:.7}
-  .secondary.on{
-    background:linear-gradient(180deg,#fbbf24,#f59e0b 60%,#d97706);
-    border-color:rgba(255,220,150,.6);color:#20160a;
-    box-shadow:0 8px 26px rgba(245,158,11,.4), inset 0 1px 0 rgba(255,255,255,.5);
-  }
-  .secondary.on:hover{background:linear-gradient(180deg,#fcc94e,#f6a91d 60%)}
-  .hintbox{max-width:640px}
-  #hintText{margin:0;font-size:16.5px;color:#cfe0f5;line-height:1.5}
-  .keys{margin:6px 0 0;font-size:12.5px;color:#7186a5}
-  @media (max-width:760px){
-    h1{font-size:17px}
-    footer{gap:14px}
-    .hintbox{max-width:100%}
-  }
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;
+  color:var(--ink-1);background:var(--bg-0);
+  overflow:hidden;user-select:none;
+}
+button,input,select{font-family:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-family:Consolas,"Microsoft YaHei","微软雅黑",monospace;font-variant-numeric:tabular-nums}
+
+.gw-shell{
+  height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;
+}
+html.is-embedded .gw-shell{
+  padding:0;gap:0;background:var(--bg-stage);
+}
+
+/* ---------- 独立态顶栏 ---------- */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-title{margin:0;font-size:18px;font-weight:700;color:var(--ink-1);white-space:nowrap}
+.gw-sp{flex:1}
+
+/* ---------- 通用控件 ---------- */
+.seg{
+  display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-2);overflow:hidden;background:#fff;
+}
+.seg button{
+  min-height:36px;padding:0 14px;border:0;border-right:1px solid var(--line-1);
+  background:#fff;font-size:15px;font-weight:500;color:var(--ink-2);cursor:pointer;
+  transition:background-color 140ms ease,color 140ms ease;
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+.btn{
+  min-height:40px;padding:0 14px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;color:var(--ink-1);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.btn-pri{
+  background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;min-width:146px;
+}
+.btn-pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+.btn-sq{min-width:44px;padding:0;font-size:18px;font-weight:700}
+@media (hover:hover){
+  .btn:not(.btn-pri):not(.on):hover{border-color:var(--accent);color:var(--accent);background:var(--bg-sunken)}
+  .seg button:not(.on):hover{background:var(--bg-sunken);color:var(--ink-1)}
+}
+.btn:active{background:var(--bg-sunken)}
+.btn-pri:active{background:var(--accent-hover)}
+
+/* ---------- 主舞台 ---------- */
+.gw-main{
+  flex:1 1 auto;min-height:0;position:relative;
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  overflow:hidden;
+}
+html.is-embedded .gw-main{border:0;border-radius:0}
+#stage{display:block;width:100%;height:100%;touch-action:none;cursor:pointer}
+
+/* 左上精简读数卡（M1） */
+.gw-read{
+  position:absolute;top:12px;left:12px;width:236px;pointer-events:none;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 14px;
+}
+.read-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.read-lbl{font-size:15px;font-weight:500;color:var(--ink-2)}
+.read-val{font-size:28px;font-weight:700;line-height:1.15;color:var(--ink-1)}
+.bar{
+  width:100%;height:6px;margin-top:8px;border-radius:3px;
+  background:var(--bg-sunken);border:1px solid var(--line-1);overflow:hidden;
+}
+.bar > div{
+  height:100%;width:0%;background:var(--accent);transition:width 180ms ease-out;
+}
+.read-sub{margin-top:6px;font-size:13px;color:var(--ink-3)}
+
+/* 右上角图例提示 */
+.legend-pill{
+  position:absolute;top:12px;right:12px;pointer-events:none;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-2);
+  padding:6px 12px;font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:12px;
+}
+.lg-item{display:inline-flex;align-items:center;gap:5px}
+.lg-line{width:16px;height:3px;border-radius:2px;display:inline-block}
+.lg-dash{width:16px;height:0;border-top:2px dashed #15803D;display:inline-block}
+
+/* ---------- 底部操作台 ---------- */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{
+  border:0;border-top:1px solid var(--line-1);border-radius:0;
+}
+.ctl-embed-only{display:none;align-items:center;gap:8px}
+html.is-embedded .ctl-embed-only{display:inline-flex}
+.ctl-sep{width:2px;height:24px;background:var(--line-1);margin:0 2px;display:none}
+html.is-embedded .ctl-sep{display:inline-block}
+
+.hint-wrap{
+  flex:1 1 260px;min-width:220px;
+  padding:4px 10px;background:#fff;border:1px solid var(--line-1);border-left:3px solid var(--accent);
+  border-radius:var(--r-2);font-size:14px;color:var(--ink-1);line-height:1.4;
+}
+.hint-keys{font-size:13px;color:var(--ink-3);margin-top:2px}
+.hint-note{font-size:13px;color:var(--ink-3);white-space:nowrap}
+
+@media (max-width:1399px){
+  .gw-ctl{min-height:52px;padding:5px 10px;gap:8px}
+  .btn{min-height:38px;padding:0 12px;font-size:14px}
+  .hint-keys{display:none}
+}
+@media (max-height:460px){
+  .legend-pill{display:none}
+  .gw-read{padding:6px 10px;width:196px}
+  .read-val{font-size:22px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none!important}
+}
 </style>
 </head>
 <body>
-<div class="app">
-  <header>
-    <div>
-      <h1>多边形 → 圆 · 曲面镜的切线反射</h1>
-      <p class="sub">边数越多，越接近圆；圆上每一点的切线，就是那里的「小平面镜」</p>
+<div class="gw-shell">
+  <header class="gw-top">
+    <h1 class="gw-title">曲面镜：多边形逼近圆</h1>
+    <div class="seg" id="segSideTop" role="group" aria-label="镜面类型">
+      <button type="button" data-side="convex" class="on">凸面镜</button>
+      <button type="button" data-side="concave">凹面镜</button>
     </div>
-    <div class="tools">
-      <div class="seg" id="segSide">
-        <button data-side="convex" class="on">凸面镜</button>
-        <button data-side="concave">凹面镜</button>
-      </div>
-      <button class="ghost" id="btnReset" title="重置（R）">↺ 重置</button>
-      <button class="ghost" id="btnFull" title="全屏">⛶ 全屏</button>
-    </div>
+    <span class="gw-sp"></span>
+    <button type="button" class="btn" id="btnResetTop" title="重置（0 / R）">↺ 重置</button>
+    <button type="button" class="btn" id="btnFull" title="全屏（F）">⤢ 全屏</button>
   </header>
-  <main id="stageWrap">
+
+  <main class="gw-main" id="stageWrap">
     <canvas id="stage"></canvas>
-    <div class="hud">
-      <div class="nbadge"><span class="lbl" id="nLbl">边数</span><span class="val" id="nVal">4</span></div>
+    <div class="gw-read">
+      <div class="read-row">
+        <span class="read-lbl">内接多边形边数</span>
+        <span class="read-val num" id="nVal">4</span>
+      </div>
       <div class="bar"><div id="progFill"></div></div>
+      <div class="read-sub" id="nextHint">下一步：n = 5</div>
+    </div>
+    <div class="legend-pill" aria-hidden="true">
+      <span class="lg-item"><i class="lg-line" style="background:#C92A2A"></i>入射光</span>
+      <span class="lg-item"><i class="lg-line" style="background:#0C8599"></i>反射光</span>
+      <span class="lg-item"><i class="lg-dash"></i>切线（小平面镜）</span>
     </div>
   </main>
-  <footer>
-    <div class="row">
-      <button id="btnMinus" class="ghost sq" title="减少边数（← / PageUp）">−</button>
-      <button id="btnPause" class="secondary" title="暂停光线流动，并按课本 P52 标注物理量（P 键）">
-        <span class="big">⏸ 暂停 · 标注光路</span>
-        <span class="small">按课本 P52「信息快递」图标注</span>
-      </button>
-      <button id="btnAdd" class="primary">
-        <span class="big">＋ 增加边数</span>
-        <span class="small" id="nextHint">下一步：n = 5</span>
-      </button>
+
+  <footer class="gw-ctl">
+    <div class="ctl-embed-only">
+      <div class="seg" id="segSideEmbed" role="group" aria-label="镜面类型">
+        <button type="button" data-side="convex" class="on">凸面镜</button>
+        <button type="button" data-side="concave">凹面镜</button>
+      </div>
     </div>
-    <div class="hintbox">
-      <p id="hintText">点击画面任意处或按空格，让多边形一步步变成圆。</p>
-      <p class="keys">点击画面 / 空格 / →：加一条边 ｜ 点击光线 或 按 P：暂停并显示课本标注（入射点、法线、入射角、反射角）｜ ← 减边 · T 切换凸/凹 · R 重置</p>
+    <span class="ctl-sep" aria-hidden="true"></span>
+    <button type="button" id="btnMinus" class="btn btn-sq" title="减少边数（PageUp）">−</button>
+    <button type="button" id="btnAdd" class="btn btn-pri">＋ 增加边数</button>
+    <button type="button" id="btnPause" class="btn" title="暂停并按课本标注一条光路（P）">⏸ 暂停 · 标注光路</button>
+    <button type="button" id="btnResetCtl" class="btn ctl-embed-only" title="重置（0 / R）">↺ 重置</button>
+    <div class="hint-wrap">
+      <div id="hintText">点击画面或按空格逐步加边，观察折线如何逼近圆弧；点击任意光线可展开课本标注。</div>
+      <div class="hint-keys">操作：空格 / PageDown 加边 · PageUp 减边 · 点击光线或按 P 标注法线与反射角（请教师复核）</div>
     </div>
+    <span class="hint-note">示教模型 · 请教师复核</span>
   </footer>
 </div>
+
 <script>
 (() => {
-"use strict";
+  'use strict';
 
-/* ================= 常量 ================= */
-const N_SEQ = [4,5,6,8,10,12,16,20,26,34,44,58,76,100,Infinity]; // Infinity = 圆
-const COUNT = 120;          // 形状采样点数
-const MORPH_DUR = 360;      // 变形动画时长 ms
-const ARCS = {
-  convex:  { a0: -Math.PI*0.75, a1: -Math.PI*1.25 },   // 左半侧的弧冠（-135° → -225°）
-  concave: { a0: -Math.PI*0.25, a1:  Math.PI*0.25 },   // 右半侧的弧冠（-45° → +45°）
-};
-const RAY_KS = [-0.52,-0.33,-0.14,0.14,0.33,0.52];     // 六条平行光的横向位置（相对半径）
-
-/* ================= 状态 ================= */
-const state = {
-  side: "convex",
-  step: 0,
-  selected: -1,
-  morph: null,      // { from: Float64Array, t0, dur }
-  rayAlpha: 0,      // 光线整体透明度（加载/切换时淡入）
-  paused: false,    // 暂停光线流动（并进入课本标注模式）
-  flowPhase: 0,     // 流动光点的相位（暂停时冻结）
-  lastNow: 0,
-};
-
-/* URL 参数（截图测试 & 收藏特定状态） */
-const q = new URLSearchParams(location.search);
-if (q.get("side") === "concave") state.side = "concave";
-if (q.has("step")) { const s = parseInt(q.get("step"),10); if (!isNaN(s)) state.step = Math.max(0, Math.min(N_SEQ.length-1, s)); }
-if (q.has("ray"))  { const r = parseInt(q.get("ray"),10);  if (!isNaN(r)) state.selected = r; }
-if (q.get("pause") === "1") { state.paused = true; if (state.selected < 0) state.selected = 0; }
-
-/* ================= DOM ================= */
-const canvas   = document.getElementById("stage");
-const ctx      = canvas.getContext("2d");
-const wrap     = document.getElementById("stageWrap");
-const nVal     = document.getElementById("nVal");
-const nLbl     = document.getElementById("nLbl");
-const progFill = document.getElementById("progFill");
-const btnAdd   = document.getElementById("btnAdd");
-const btnMinus = document.getElementById("btnMinus");
-const btnPause = document.getElementById("btnPause");
-const nextHint = document.getElementById("nextHint");
-const hintText = document.getElementById("hintText");
-
-/* ================= 布局 ================= */
-let W = 0, H = 0;
-const layout = { cx: 0, cy: 0, R: 0 };
-let rayCache = null;
-let lastShape = null;
-
-function resize() {
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  W = wrap.clientWidth || 800; H = wrap.clientHeight || 500;
-  canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
-  canvas.style.width = W+"px"; canvas.style.height = H+"px";
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  layout.R  = Math.min(W*0.26, H*0.42);
-  layout.cx = W*0.60;
-  layout.cy = H*0.52;
-  rayCache = null;
-}
-
-/* ================= 数学 ================= */
-function radiusFactor(a, n, arc) {
-  // 从圆心沿角 a 出发的射线与内接折线的交点距离（单位：R 的倍数）
-  if (!isFinite(n)) return 1;
-  const span = arc.a1 - arc.a0;
-  const d = span / n;
-  let k = Math.floor((a - arc.a0) / d);
-  k = Math.max(0, Math.min(n-1, k));
-  const c = arc.a0 + (k + 0.5) * d;
-  return Math.min(1, Math.cos(d/2) / Math.cos(a - c));
-}
-
-function buildSamples(now) {
-  const arc = ARCS[state.side];
-  const n = N_SEQ[state.step];
-  const out = new Float64Array(COUNT);
-  const m = state.morph;
-  if (m) {
-    let t = (now - m.t0) / m.dur;
-    t = t < 0 ? 0 : (t > 1 ? 1 : t);
-    const e = 1 - Math.pow(1-t, 3); // easeOutCubic
-    for (let i=0;i<COUNT;i++) {
-      const a = arc.a0 + (arc.a1-arc.a0) * i/(COUNT-1);
-      const target = radiusFactor(a, n, arc);
-      out[i] = m.from[i]*(1-e) + target*e;
-    }
-    if (t >= 1) state.morph = null;
-  } else {
-    for (let i=0;i<COUNT;i++) {
-      const a = arc.a0 + (arc.a1-arc.a0) * i/(COUNT-1);
-      out[i] = radiusFactor(a, n, arc);
-    }
+  /* ---------- 环境检测（双栖：standalone / embedded） ---------- */
+  const q = new URLSearchParams(location.search);
+  let embedded = false;
+  if (q.get('embed') === '1') embedded = true;
+  else if (q.get('standalone') === '1') embedded = false;
+  else {
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
   }
-  return out;
-}
+  document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-function vertices(n, arc) {
-  const pts = new Float64Array((n+1)*2);
-  for (let k=0;k<=n;k++) {
-    const a = arc.a0 + (arc.a1-arc.a0) * k/n;
-    pts[2*k]   = Math.cos(a);
-    pts[2*k+1] = Math.sin(a);
+  /* ---------- 物理常量与演示序列（几何近似模型，请教师复核） ---------- */
+  const N_SEQ = [4, 5, 6, 8, 10, 12, 16, 20, 26, 34, 44, 58, 76, 100, Infinity];
+  const COUNT = 120;
+  const MORPH_DUR = 360;
+  const ARCS = {
+    convex:  { a0: -Math.PI * 0.75, a1: -Math.PI * 1.25 },
+    concave: { a0: -Math.PI * 0.25, a1:  Math.PI * 0.25 }
+  };
+  const RAY_KS = [-0.52, -0.33, -0.14, 0.14, 0.33, 0.52];
+
+  const COLORS = {
+    ink1: '#1C1F24',
+    ink2: '#4A4F57',
+    ink3: '#6B6F76',
+    accent: '#1D5FA6',
+    incident: '#C92A2A',
+    reflected: '#0C8599',
+    tangent: '#15803D',
+    normal: '#6B6F76',
+    arcGuide: '#B4B1A6',
+    gridRef: '#D6D4CC',
+    chordHighlight: '#B45309'
+  };
+
+  const state = {
+    side: q.get('side') === 'concave' ? 'concave' : 'convex',
+    step: 0,
+    selected: -1,
+    morph: null,
+    rayAlpha: 0,
+    paused: q.get('pause') === '1',
+    flowPhase: 0,
+    lastNow: 0,
+    visible: !document.hidden
+  };
+  if (q.has('step')) {
+    const s = parseInt(q.get('step'), 10);
+    if (!Number.isNaN(s)) state.step = Math.max(0, Math.min(N_SEQ.length - 1, s));
   }
-  return pts;
-}
-
-function intersectFolded(ry, verts, n) {
-  // 光线 y=ry（单位坐标）与折线求交，返回最先碰到的交点（x 最小）
-  let best = null;
-  for (let i=0;i<n;i++) {
-    const ax=verts[2*i], ay=verts[2*i+1], bx=verts[2*i+2], by=verts[2*i+3];
-    if ((ay-ry)*(by-ry) > 0) continue;
-    const dy = by-ay;
-    if (Math.abs(dy) < 1e-12) continue;
-    let s = (ry-ay)/dy;
-    if (s < -1e-9 || s > 1+1e-9) continue;
-    s = Math.max(0, Math.min(1, s));
-    const x = ax + s*(bx-ax);
-    if (!best || x < best.x) best = { x, y: ry, i };
+  if (q.has('ray')) {
+    const r = parseInt(q.get('ray'), 10);
+    if (!Number.isNaN(r)) state.selected = r;
   }
-  return best;
-}
+  if (state.paused && state.selected < 0) state.selected = 0;
 
-function makeRay(k, ux, uy, sx, sy, seg, cx, cy, R) {
-  // ux,uy: 打击点（单位坐标）；sx,sy: 镜面方向（弦或切线）；seg: 弦的两端（世界坐标或 null）
-  const P = { x: cx + ux*R, y: cy + uy*R };
-  const rln = Math.hypot(ux, uy) || 1;
-  const rad = [ux/rln, uy/rln];  // 打击点的半径方向（单位化）
-  let nx = -sy, ny = sx;        // 弦法线候选
-  if (nx > 0) { nx = -nx; ny = -ny; }  // 取向左（入射侧）
-  const dot = nx;               // 入射方向 (1,0) 与法线点积
-  let rx = 1 - 2*dot*nx, ry = -2*dot*ny;
-  const rl = Math.hypot(rx, ry) || 1; rx/=rl; ry/=rl;
-  const angleDeg = Math.acos(Math.min(1, Math.abs(nx))) * 180/Math.PI;
-  return { k, P, s:[sx,sy], n:[nx,ny], r:[rx,ry], angleDeg, seg, rad };
-}
+  /* ---------- DOM ---------- */
+  const canvas = document.getElementById('stage');
+  const ctx = canvas.getContext('2d');
+  const wrap = document.getElementById('stageWrap');
+  const nVal = document.getElementById('nVal');
+  const progFill = document.getElementById('progFill');
+  const btnAdd = document.getElementById('btnAdd');
+  const btnMinus = document.getElementById('btnMinus');
+  const btnPause = document.getElementById('btnPause');
+  const nextHint = document.getElementById('nextHint');
+  const hintText = document.getElementById('hintText');
 
-function idealReflect(ray) {
-  // 同一束光打在"光滑圆弧"上的反射方向（用于对比折线近似造成的偏差）
-  const k = ray.k;
-  const uxc = (state.side === "convex" ? -1 : 1) * Math.sqrt(Math.max(0, 1 - k*k));
-  let ix = uxc, iy = k;
-  if (ix > 0) { ix = -ix; iy = -iy; }   // 曲面法线指向入射侧（向左）
-  const dot = ix;
-  let irx = 1 - 2*dot*ix, iry = -2*dot*iy;
-  const irl = Math.hypot(irx, iry) || 1; irx/=irl; iry/=irl;
-  const c = Math.max(-1, Math.min(1, irx*ray.r[0] + iry*ray.r[1]));
-  return { dir: [irx, iry], diffDeg: Math.acos(c) * 180/Math.PI };
-}
+  let W = 800, H = 500;
+  const layout = { cx: 480, cy: 260, R: 180 };
+  let rayCache = null;
+  let lastShape = null;
+  let rafId = 0;
 
-function buildRays() {
-  const { cx, cy, R } = layout;
-  const arc = ARCS[state.side];
-  const n = N_SEQ[state.step];
-  const out = [];
-  if (isFinite(n)) {
-    const verts = vertices(n, arc);
-    for (const k of RAY_KS) {
-      const hit = intersectFolded(k, verts, n);
-      if (!hit) continue;
-      const ax=verts[2*hit.i], ay=verts[2*hit.i+1], bx=verts[2*hit.i+2], by=verts[2*hit.i+3];
-      let sx = bx-ax, sy = by-ay; const sl = Math.hypot(sx,sy)||1; sx/=sl; sy/=sl;
-      const seg = {
-        A: { x: cx + ax*R, y: cy + ay*R },
-        B: { x: cx + bx*R, y: cy + by*R },
-      };
-      out.push(makeRay(k, hit.x, hit.y, sx, sy, seg, cx, cy, R));
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = Math.max(320, wrap.clientWidth || 800);
+    H = Math.max(240, wrap.clientHeight || 500);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    canvas.style.width = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    layout.R = Math.min(W * 0.27, H * 0.41);
+    layout.cx = W * 0.60;
+    layout.cy = H * 0.52;
+    rayCache = null;
+  }
+
+  /* ---------- 几何与光路模型 ---------- */
+  function radiusFactor(a, n, arc) {
+    if (!isFinite(n)) return 1;
+    const span = arc.a1 - arc.a0;
+    const d = span / n;
+    let k = Math.floor((a - arc.a0) / d);
+    k = Math.max(0, Math.min(n - 1, k));
+    const c = arc.a0 + (k + 0.5) * d;
+    return Math.min(1, Math.cos(d / 2) / Math.cos(a - c));
+  }
+
+  function buildSamples(now) {
+    const arc = ARCS[state.side];
+    const n = N_SEQ[state.step];
+    const out = new Float64Array(COUNT);
+    const m = state.morph;
+    if (m) {
+      let t = (now - m.t0) / m.dur;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      const e = 1 - Math.pow(1 - t, 3);
+      for (let i = 0; i < COUNT; i++) {
+        const a = arc.a0 + (arc.a1 - arc.a0) * i / (COUNT - 1);
+        const target = radiusFactor(a, n, arc);
+        out[i] = m.from[i] * (1 - e) + target * e;
+      }
+      if (t >= 1) state.morph = null;
+    } else {
+      for (let i = 0; i < COUNT; i++) {
+        const a = arc.a0 + (arc.a1 - arc.a0) * i / (COUNT - 1);
+        out[i] = radiusFactor(a, n, arc);
+      }
     }
-  } else {
-    for (const k of RAY_KS) {
-      const ux = state.side === "convex" ? -Math.sqrt(1-k*k) : Math.sqrt(1-k*k);
-      const uy = k;
-      const sx = -uy, sy = ux;   // 切线方向（垂直于半径）
-      out.push(makeRay(k, ux, uy, sx, sy, null, cx, cy, R));
-    }
+    return out;
   }
-  return out;
-}
 
-function getRays() {
-  const key = state.side + "|" + state.step + "|" + Math.round(W) + "x" + Math.round(H);
-  if (rayCache && rayCache.key === key) return rayCache.data;
-  rayCache = { key, data: buildRays() };
-  return rayCache.data;
-}
+  function vertices(n, arc) {
+    const pts = new Float64Array((n + 1) * 2);
+    for (let k = 0; k <= n; k++) {
+      const a = arc.a0 + (arc.a1 - arc.a0) * k / n;
+      pts[2 * k] = Math.cos(a);
+      pts[2 * k + 1] = Math.sin(a);
+    }
+    return pts;
+  }
 
-function edgePoint(P, dir) {
-  const m = 10;
-  let t = Infinity;
-  if (dir[0] >  1e-6) t = Math.min(t, (W-m - P.x)/dir[0]);
-  if (dir[0] < -1e-6) t = Math.min(t, (m   - P.x)/dir[0]);
-  if (dir[1] >  1e-6) t = Math.min(t, (H-m - P.y)/dir[1]);
-  if (dir[1] < -1e-6) t = Math.min(t, (m   - P.y)/dir[1]);
-  if (!isFinite(t) || t < 0) t = Math.max(W,H);
-  return { x: P.x + dir[0]*t, y: P.y + dir[1]*t };
-}
-function rayEnd(ray) { return edgePoint(ray.P, ray.r); }
+  function intersectFolded(ry, verts, n) {
+    let best = null;
+    for (let i = 0; i < n; i++) {
+      const ax = verts[2 * i], ay = verts[2 * i + 1], bx = verts[2 * i + 2], by = verts[2 * i + 3];
+      if ((ay - ry) * (by - ry) > 0) continue;
+      const dy = by - ay;
+      if (Math.abs(dy) < 1e-12) continue;
+      let s = (ry - ay) / dy;
+      if (s < -1e-9 || s > 1 + 1e-9) continue;
+      s = Math.max(0, Math.min(1, s));
+      const x = ax + s * (bx - ax);
+      if (!best || x < best.x) best = { x, y: ry, i };
+    }
+    return best;
+  }
 
-function wrapPi(x){ while (x >  Math.PI) x -= 2*Math.PI; while (x < -Math.PI) x += 2*Math.PI; return x; }
+  function makeRay(k, ux, uy, sx, sy, seg, cx, cy, R) {
+    const P = { x: cx + ux * R, y: cy + uy * R };
+    const rln = Math.hypot(ux, uy) || 1;
+    const rad = [ux / rln, uy / rln];
+    let nx = -sy, ny = sx;
+    if (nx > 0) { nx = -nx; ny = -ny; }
+    const dot = nx;
+    let rx = 1 - 2 * dot * nx, ry = -2 * dot * ny;
+    const rl = Math.hypot(rx, ry) || 1;
+    rx /= rl; ry /= rl;
+    const angleDeg = Math.acos(Math.min(1, Math.abs(nx))) * 180 / Math.PI;
+    return { k, P, s: [sx, sy], n: [nx, ny], r: [rx, ry], angleDeg, seg, rad };
+  }
 
-/* ================= 绘制小工具 ================= */
-function drawRayLine(x1,y1,x2,y2,color,w,alpha) {
-  // 光线：带辉光的实线（课本风格）
-  if (alpha <= 0.012) return;
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = alpha*0.13;          // 辉光层
-  ctx.lineWidth = w*3.4;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  ctx.globalAlpha = alpha*0.92;          // 主线
-  ctx.lineWidth = w;
-  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-  ctx.restore();
-}
-function drawArrow(x, y, ang, size, color, alpha) {
-  // 光线方向箭头（燕尾式）
-  if (alpha <= 0.012) return;
-  ctx.save();
-  ctx.translate(x, y); ctx.rotate(ang);
-  ctx.globalAlpha = alpha;
-  ctx.beginPath();
-  ctx.moveTo(size*1.25, 0);
-  ctx.lineTo(-size*0.55, size*0.78);
-  ctx.lineTo(-size*0.12, 0);
-  ctx.lineTo(-size*0.55, -size*0.78);
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-  ctx.restore();
-}
-function drawDots(x1,y1,x2,y2,color,alpha,phase) {
-  // 沿光线流动的光点（暂停时冻结相位）
-  const len = Math.hypot(x2-x1, y2-y1);
-  if (len < 26 || alpha <= 0.012) return;
-  const ux = (x2-x1)/len, uy = (y2-y1)/len;
-  const spacing = 108;
-  let d0 = ((phase % spacing) + spacing) % spacing;
-  if (d0 < 14) d0 += spacing;            // 避免光点紧贴起点
-  ctx.save();
-  for (let d = d0 - spacing; d < len - 8; d += spacing) {
-    if (d < 10) continue;
-    const x = x1 + ux*d, y = y1 + uy*d;
-    ctx.globalAlpha = alpha*0.30;        // 辉光
+  function idealReflect(ray) {
+    const k = ray.k;
+    const uxc = (state.side === 'convex' ? -1 : 1) * Math.sqrt(Math.max(0, 1 - k * k));
+    let ix = uxc, iy = k;
+    if (ix > 0) { ix = -ix; iy = -iy; }
+    const dot = ix;
+    let irx = 1 - 2 * dot * ix, iry = -2 * dot * iy;
+    const irl = Math.hypot(irx, iry) || 1;
+    irx /= irl; iry /= irl;
+    const c = Math.max(-1, Math.min(1, irx * ray.r[0] + iry * ray.r[1]));
+    return { dir: [irx, iry], diffDeg: Math.acos(c) * 180 / Math.PI };
+  }
+
+  function buildRays() {
+    const { cx, cy, R } = layout;
+    const arc = ARCS[state.side];
+    const n = N_SEQ[state.step];
+    const out = [];
+    if (isFinite(n)) {
+      const verts = vertices(n, arc);
+      for (const k of RAY_KS) {
+        const hit = intersectFolded(k, verts, n);
+        if (!hit) continue;
+        const ax = verts[2 * hit.i], ay = verts[2 * hit.i + 1], bx = verts[2 * hit.i + 2], by = verts[2 * hit.i + 3];
+        let sx = bx - ax, sy = by - ay;
+        const sl = Math.hypot(sx, sy) || 1;
+        sx /= sl; sy /= sl;
+        const seg = { A: { x: cx + ax * R, y: cy + ay * R }, B: { x: cx + bx * R, y: cy + by * R } };
+        out.push(makeRay(k, hit.x, hit.y, sx, sy, seg, cx, cy, R));
+      }
+    } else {
+      for (const k of RAY_KS) {
+        const ux = state.side === 'convex' ? -Math.sqrt(1 - k * k) : Math.sqrt(1 - k * k);
+        const uy = k;
+        out.push(makeRay(k, ux, uy, -uy, ux, null, cx, cy, R));
+      }
+    }
+    return out;
+  }
+
+  function getRays() {
+    const key = state.side + '|' + state.step + '|' + Math.round(W) + 'x' + Math.round(H);
+    if (rayCache && rayCache.key === key) return rayCache.data;
+    rayCache = { key, data: buildRays() };
+    return rayCache.data;
+  }
+
+  function edgePoint(P, dir) {
+    const m = 12;
+    let t = Infinity;
+    if (dir[0] > 1e-6) t = Math.min(t, (W - m - P.x) / dir[0]);
+    if (dir[0] < -1e-6) t = Math.min(t, (m - P.x) / dir[0]);
+    if (dir[1] > 1e-6) t = Math.min(t, (H - m - P.y) / dir[1]);
+    if (dir[1] < -1e-6) t = Math.min(t, (m - P.y) / dir[1]);
+    if (!isFinite(t) || t < 0) t = Math.max(W, H);
+    return { x: P.x + dir[0] * t, y: P.y + dir[1] * t };
+  }
+
+  function wrapPi(x) {
+    while (x > Math.PI) x -= 2 * Math.PI;
+    while (x < -Math.PI) x += 2 * Math.PI;
+    return x;
+  }
+
+  /* ---------- 科学绘图小工具（无渐变 / 无模糊发光） ---------- */
+  function drawRayLine(x1, y1, x2, y2, color, w, alpha) {
+    if (alpha <= 0.012) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawArrow(x, y, ang, size, color, alpha) {
+    if (alpha <= 0.012) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(size * 1.15, 0);
+    ctx.lineTo(-size * 0.55, size * 0.72);
+    ctx.lineTo(-size * 0.12, 0);
+    ctx.lineTo(-size * 0.55, -size * 0.72);
+    ctx.closePath();
     ctx.fillStyle = color;
-    ctx.beginPath(); ctx.arc(x, y, 7.5, 0, Math.PI*2); ctx.fill();
-    ctx.globalAlpha = alpha*0.95;        // 亮芯
-    ctx.fillStyle = "rgba(255,255,255,0.95)";
-    ctx.beginPath(); ctx.arc(x, y, 2.9, 0, Math.PI*2); ctx.fill();
+    ctx.fill();
+    ctx.restore();
   }
-  ctx.restore();
-}
-function drawSeg(A,B,color,w,alpha,glow) {
-  if (alpha <= 0.012) return;
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.strokeStyle = color;
-  if (glow) {
-    ctx.globalAlpha = alpha*0.22; ctx.lineWidth = w*2.6;
-    ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
+
+  function drawDots(x1, y1, x2, y2, color, alpha, phase) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 28 || alpha <= 0.012) return;
+    const ux = (x2 - x1) / len, uy = (y2 - y1) / len;
+    const spacing = 108;
+    let d0 = ((phase % spacing) + spacing) % spacing;
+    if (d0 < 14) d0 += spacing;
+    ctx.save();
+    for (let d = d0 - spacing; d < len - 8; d += spacing) {
+      if (d < 10) continue;
+      const x = x1 + ux * d, y = y1 + uy * d;
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
   }
-  ctx.globalAlpha = alpha; ctx.lineWidth = w;
-  ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
-  ctx.restore();
-}
-function drawDashed(A,B,color,w,alpha,dash) {
-  if (alpha <= 0.012) return;
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.setLineDash(dash || [6,6]);
-  ctx.strokeStyle = color; ctx.lineWidth = w; ctx.globalAlpha = alpha;
-  ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke();
-  ctx.restore();
-}
-function drawSpot(P, alpha) {
-  if (alpha <= 0.012) return;
-  const r = Math.max(10, layout.R*0.05);
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  const g = ctx.createRadialGradient(P.x,P.y,0,P.x,P.y,r);
-  g.addColorStop(0,"rgba(255,255,255,0.95)");
-  g.addColorStop(0.35,"rgba(255,240,180,0.5)");
-  g.addColorStop(1,"rgba(255,240,180,0)");
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.arc(P.x,P.y,r,0,Math.PI*2); ctx.fill();
-  ctx.restore();
-}
 
-/* ================= 主绘制 ================= */
-function draw(now) {
-  ctx.clearRect(0,0,W,H);
-  const arc = ARCS[state.side];
-  const { cx, cy, R } = layout;
-  const shape = buildSamples(now);
-  lastShape = shape;
-
-  // 流动相位（暂停时冻结）
-  if (state.lastNow) {
-    const dt = Math.min(80, now - state.lastNow);
-    if (!state.paused) state.flowPhase += dt * 0.15;
+  function drawSeg(A, B, color, w, alpha) {
+    if (alpha <= 0.012) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = w;
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.stroke();
+    ctx.restore();
   }
-  state.lastNow = now;
 
-  // 光线透明度平滑（morph 中隐藏）
-  const targetA = state.morph ? 0 : 1;
-  state.rayAlpha += (targetA - state.rayAlpha) * 0.16;
-  if (state.rayAlpha < 0.002) state.rayAlpha = 0;
-  if (state.rayAlpha > 0.998) state.rayAlpha = 1;
-
-  /* 1) 完整参考圆 */
-  ctx.save();
-  ctx.setLineDash([5,9]);
-  ctx.strokeStyle = "rgba(148,171,210,0.20)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI*2); ctx.stroke();
-  ctx.restore();
-
-  /* 2) 目标弧（更亮） */
-  ctx.save();
-  ctx.setLineDash([7,7]);
-  ctx.strokeStyle = "rgba(148,171,210,0.42)";
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(cx, cy, R, arc.a0, arc.a1, arc.a1 < arc.a0); ctx.stroke();
-  ctx.restore();
-
-  /* 3) 圆心 O */
-  ctx.save();
-  ctx.fillStyle = "rgba(160,180,215,0.5)";
-  ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI*2); ctx.fill();
-  ctx.font = "600 " + Math.max(13, Math.round(R*0.05)) + "px 'Microsoft YaHei',sans-serif";
-  ctx.textAlign = "left"; ctx.textBaseline = "middle";
-  ctx.fillText("O", cx + 9, cy + 1);
-  ctx.restore();
-
-  /* 4) 镜面折线 */
-  const pts = [];
-  for (let i=0;i<COUNT;i++) {
-    const a = arc.a0 + (arc.a1-arc.a0) * i/(COUNT-1);
-    const r = shape[i]*R;
-    pts.push([cx + Math.cos(a)*r, cy + Math.sin(a)*r]);
+  function drawDashed(A, B, color, w, alpha, dash) {
+    if (alpha <= 0.012) return;
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.setLineDash(dash || [8, 6]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = w;
+    ctx.globalAlpha = alpha;
+    ctx.beginPath();
+    ctx.moveTo(A.x, A.y);
+    ctx.lineTo(B.x, B.y);
+    ctx.stroke();
+    ctx.restore();
   }
-  ctx.save();
-  ctx.lineJoin = "round"; ctx.lineCap = "round";
-  ctx.beginPath();
-  for (let i=0;i<pts.length;i++){ i ? ctx.lineTo(pts[i][0],pts[i][1]) : ctx.moveTo(pts[i][0],pts[i][1]); }
-  ctx.strokeStyle = "rgba(200,220,255,0.10)"; ctx.lineWidth = 11; ctx.stroke();
-  ctx.strokeStyle = "#e6ecff"; ctx.lineWidth = 4; ctx.stroke();
-  ctx.restore();
 
-  /* 5) 光线（带箭头的实线 + 流动光点） */
-  if (state.rayAlpha > 0.012) {
-    const rays = getRays();
+  function drawSpot(P, alpha, isSel) {
+    if (alpha <= 0.012) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = isSel ? COLORS.accent : COLORS.ink1;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(P.x, P.y, isSel ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawLabelPill(text, x, y, color, font) {
+    ctx.save();
+    ctx.font = font;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const w = ctx.measureText(text).width + 14;
+    const h = 24;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(x - w / 2, y - h / 2, w, h, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y + 1);
+    ctx.restore();
+  }
+
+  /* ---------- 主渲染 ---------- */
+  function draw(now) {
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    const arc = ARCS[state.side];
+    const { cx, cy, R } = layout;
+    const shape = buildSamples(now);
+    lastShape = shape;
+
+    if (state.lastNow) {
+      const dt = Math.min(80, Math.max(0, now - state.lastNow));
+      if (!state.paused) state.flowPhase += dt * 0.15;
+    }
+    state.lastNow = now;
+
+    const targetA = state.morph ? 0 : 1;
+    state.rayAlpha += (targetA - state.rayAlpha) * 0.18;
+    if (state.rayAlpha < 0.002) state.rayAlpha = 0;
+    if (state.rayAlpha > 0.998) state.rayAlpha = 1;
+
+    // 1) 参考完整圆
+    ctx.save();
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = COLORS.gridRef;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 2) 目标弧冠
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = COLORS.arcGuide;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, arc.a0, arc.a1, arc.a1 < arc.a0);
+    ctx.stroke();
+    ctx.restore();
+
+    // 3) 圆心 O
+    ctx.save();
+    ctx.fillStyle = COLORS.ink2;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = '700 15px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('圆心 O', cx + 8, cy);
+    ctx.restore();
+
+    // 4) 镜面折线本体
+    const pts = [];
+    for (let i = 0; i < COUNT; i++) {
+      const a = arc.a0 + (arc.a1 - arc.a0) * i / (COUNT - 1);
+      const r = shape[i] * R;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
+    }
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      if (i) ctx.lineTo(pts[i][0], pts[i][1]);
+      else ctx.moveTo(pts[i][0], pts[i][1]);
+    }
+    ctx.strokeStyle = COLORS.ink1;
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+
+    // 5) 六条平行光线与切线小平面镜
+    if (state.rayAlpha > 0.012) {
+      const rays = getRays();
+      const sel = state.selected;
+      const dim = (i) => state.rayAlpha * (sel >= 0 && i !== sel ? 0.22 : 1);
+
+      rays.forEach((ray, i) => {
+        const a = dim(i);
+        const isSel = i === sel;
+        const wIn = isSel ? 3.5 : 3;
+        const wRef = isSel ? 3.5 : 3;
+        const arr = isSel ? 11 : 9;
+
+        const lenIn = Math.max(0, ray.P.x - 16);
+        drawRayLine(16, ray.P.y, ray.P.x, ray.P.y, COLORS.incident, wIn, a);
+        drawArrow(16 + lenIn * 0.55, ray.P.y, 0, arr, COLORS.incident, a);
+        if (!state.paused) drawDots(16, ray.P.y, ray.P.x, ray.P.y, COLORS.incident, a, state.flowPhase);
+
+        const end = edgePoint(ray.P, ray.r);
+        const lenRef = Math.hypot(end.x - ray.P.x, end.y - ray.P.y);
+        drawRayLine(ray.P.x, ray.P.y, end.x, end.y, COLORS.reflected, wRef, a);
+        const tArrow = Math.min(lenRef * 0.36, 210);
+        drawArrow(
+          ray.P.x + ray.r[0] * tArrow,
+          ray.P.y + ray.r[1] * tArrow,
+          Math.atan2(ray.r[1], ray.r[0]),
+          arr,
+          COLORS.reflected,
+          a
+        );
+        if (!state.paused) drawDots(ray.P.x, ray.P.y, end.x, end.y, COLORS.reflected, a, state.flowPhase);
+      });
+
+      rays.forEach((ray, i) => {
+        const a = dim(i);
+        const isSel = i === sel;
+        if (!isSel) {
+          if (ray.seg) {
+            drawSeg(ray.seg.A, ray.seg.B, COLORS.chordHighlight, 4.5, a);
+          } else {
+            const L = R * 0.10;
+            drawSeg(
+              { x: ray.P.x - ray.s[0] * L, y: ray.P.y - ray.s[1] * L },
+              { x: ray.P.x + ray.s[0] * L, y: ray.P.y + ray.s[1] * L },
+              COLORS.chordHighlight,
+              4.5,
+              a
+            );
+          }
+          const TL = R * 0.16;
+          const tx = -ray.rad[1], ty = ray.rad[0];
+          drawDashed(
+            { x: ray.P.x - tx * TL, y: ray.P.y - ty * TL },
+            { x: ray.P.x + tx * TL, y: ray.P.y + ty * TL },
+            COLORS.tangent,
+            2,
+            a,
+            [6, 5]
+          );
+        }
+        drawSpot(ray.P, a, isSel);
+      });
+
+      if (sel >= 0 && rays[sel]) drawAnnotated(rays[sel]);
+    }
+  }
+
+  function drawAnnotated(ray) {
+    const { P, n, r, s } = ray;
+    const R = layout.R;
+    const fs = Math.max(15, Math.round(R * 0.056));
+    const fsBig = Math.max(18, Math.round(R * 0.082));
+
+    // 小平面镜切线延长线
+    const ML = R * 0.42;
+    drawSeg(
+      { x: P.x - s[0] * ML, y: P.y - s[1] * ML },
+      { x: P.x + s[0] * ML, y: P.y + s[1] * ML },
+      COLORS.accent,
+      4.5,
+      1
+    );
+
+    // 理想圆弧反射对比虚线
+    const idl = idealReflect(ray);
+    if (idl.diffDeg > 1) {
+      const e2 = edgePoint(P, idl.dir);
+      drawDashed(P, e2, COLORS.ink3, 1.5, 0.9, [6, 5]);
+    }
+
+    // 法线 ON
+    const NL = R * 0.78;
+    const Nend = { x: P.x + n[0] * NL, y: P.y + n[1] * NL };
+    drawDashed(P, Nend, COLORS.normal, 1.8, 1, [8, 6]);
+    const dot1 = r[0] * (-n[1]) + r[1] * n[0];
+    const px = dot1 < 0 ? -n[1] : n[1];
+    const py = dot1 < 0 ? n[0] : -n[0];
+
+    drawLabelPill('法线', P.x + n[0] * NL * 0.55 + px * fs * 1.9, P.y + n[1] * NL * 0.55 + py * fs * 1.9, COLORS.ink2, '700 ' + fs + 'px "Microsoft YaHei",sans-serif');
+    drawLabelPill('N', Nend.x + px * fs * 1.0, Nend.y + py * fs * 1.0, COLORS.ink1, '700 ' + fs + 'px "Microsoft YaHei",sans-serif');
+
+    // 入射 / 反射文字标签
+    const txIn = Math.min(Math.max(P.x - R * 1.12, 72), W - 72);
+    let tyIn = P.y - fs * 1.6;
+    if (tyIn < 28) tyIn = P.y + fs * 1.8;
+    drawLabelPill('入射光线', txIn, tyIn, COLORS.incident, '700 ' + fs + 'px "Microsoft YaHei",sans-serif');
+
+    const end = edgePoint(P, r);
+    const lenRef = Math.hypot(end.x - P.x, end.y - P.y);
+    const tB = Math.min(R * 0.90, lenRef * 0.52);
+    let bx = P.x + r[0] * tB, by = P.y + r[1] * tB;
+    let qx = -r[1], qy = r[0];
+    if (qy > 0) { qx = -qx; qy = -qy; }
+    bx = Math.min(Math.max(bx + qx * fs * 2.0, 68), W - 68);
+    by = Math.min(Math.max(by + qy * fs * 2.0, 28), H - 28);
+    drawLabelPill('反射光线', bx, by, COLORS.reflected, '700 ' + fs + 'px "Microsoft YaHei",sans-serif');
+
+    // α / β 角度弧
+    const rr = R * 0.30;
+    const aIn = Math.PI;
+    const aN = Math.atan2(n[1], n[0]);
+    const d1 = wrapPi(aN - aIn);
+    const aR = Math.atan2(r[1], r[0]);
+    const d2 = wrapPi(aN - aR);
+    ctx.save();
+    ctx.lineWidth = 2.5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = COLORS.incident;
+    ctx.beginPath();
+    ctx.arc(P.x, P.y, rr, aIn, aIn + d1, d1 < 0);
+    ctx.stroke();
+    ctx.strokeStyle = COLORS.reflected;
+    ctx.beginPath();
+    ctx.arc(P.x, P.y, rr, aR, aR + d2, d2 < 0);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.save();
+    ctx.font = '700 ' + fsBig + 'px "Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const aM1 = aIn + d1 / 2, aM2 = aR + d2 / 2;
+    ctx.fillStyle = COLORS.incident;
+    ctx.fillText('α', P.x + Math.cos(aM1) * rr * 1.55, P.y + Math.sin(aM1) * rr * 1.55);
+    ctx.fillStyle = COLORS.reflected;
+    ctx.fillText('β', P.x + Math.cos(aM2) * rr * 1.95, P.y + Math.sin(aM2) * rr * 1.95);
+    ctx.restore();
+
+    // 入射点 O
+    let sx = s[0], sy = s[1];
+    if (sy < 0) { sx = -sx; sy = -sy; }
+    drawLabelPill('O', P.x + sx * R * 0.14 - n[0] * R * 0.12, P.y + sy * R * 0.14 - n[1] * R * 0.12, COLORS.ink1, '700 ' + fs + 'px "Microsoft YaHei",sans-serif');
+  }
+
+  /* ---------- HUD 与状态文案 ---------- */
+  function hintFor(n) {
+    if (!isFinite(n)) return '已逼近理想圆弧！圆面上每一点的切线，相当于该处的一面「小平面镜」。';
+    if (n < 10) return '边数较少：各段小平面镜与圆切线夹角较大，反射光偏离明显。';
+    if (n < 30) return '边数增多：折线逐步贴合圆弧，反射光线趋近真实曲面镜。';
+    if (n < 100) return '折线已接近平滑圆弧，每段小平面镜方向基本等于该点切线方向。';
+    return '顶点已非常密集，再加一步即可切换为光滑圆弧曲面镜。';
+  }
+
+  function refreshHint() {
     const sel = state.selected;
-    const dim = (i) => state.rayAlpha * (sel >= 0 && i !== sel ? 0.2 : 1);
-
-    rays.forEach((ray,i) => {
-      const a = dim(i);
-      const isSel = (i === sel);
-      const wIn  = isSel ? 3.0 : 2.1;
-      const wRef = isSel ? 3.2 : 2.3;
-      const arr  = isSel ? 11 : 9;
-      // ——入射光线（水平，向右）——
-      const lenIn = Math.max(0, ray.P.x - 12);
-      drawRayLine(12, ray.P.y, ray.P.x, ray.P.y, "rgba(110,200,255,1)", wIn, a);
-      drawArrow(12 + lenIn*0.55, ray.P.y, 0, arr, "rgba(170,224,255,1)", a);
-      drawDots(12, ray.P.y, ray.P.x, ray.P.y, "rgba(140,210,255,1)", a, state.flowPhase);
-      // ——反射光线——
-      const end = rayEnd(ray);
-      const lenRef = Math.hypot(end.x-ray.P.x, end.y-ray.P.y);
-      drawRayLine(ray.P.x, ray.P.y, end.x, end.y, "rgba(255,184,77,1)", wRef, a);
-      const tArrow = Math.min(lenRef*0.34, 210);
-      drawArrow(ray.P.x + ray.r[0]*tArrow, ray.P.y + ray.r[1]*tArrow,
-                Math.atan2(ray.r[1], ray.r[0]), arr, "rgba(255,214,150,1)", a);
-      drawDots(ray.P.x, ray.P.y, end.x, end.y, "rgba(255,205,130,1)", a, state.flowPhase);
-    });
-    rays.forEach((ray,i) => {
-      const a = dim(i);
-      const isSel = (i === sel);
-      // 小镜片（弦）高亮：选中的光线改由"镜面线"呈现（见标注）
-      if (isSel) { /* 跳过 */ }
-      else if (ray.seg) {
-        drawSeg(ray.seg.A, ray.seg.B, "rgba(255,224,102,1)", 5.5, a, true);
-      } else {
-        const L = R*0.10;
-        drawSeg(
-          { x: ray.P.x - ray.s[0]*L, y: ray.P.y - ray.s[1]*L },
-          { x: ray.P.x + ray.s[0]*L, y: ray.P.y + ray.s[1]*L },
-          "rgba(255,224,102,1)", 5.5, a, true);
+    if (sel >= 0) {
+      const rays = getRays();
+      if (rays[sel]) {
+        const idl = idealReflect(rays[sel]);
+        const deg = Math.round(rays[sel].angleDeg);
+        let msg = '课本 P52 标注：入射点 O、法线 ON、入射角 α = 反射角 β = ' + deg + '°';
+        if (idl.diffDeg > 1) msg += '（灰虚线为理想圆弧反射，偏差约 ' + Math.round(idl.diffDeg) + '°）';
+        hintText.textContent = msg + '。';
+        return;
       }
-      // 该点的切线（青，虚线）——选中的光线不画（由镜面线代替）
-      if (!isSel) {
-        const TL = R*0.16;
-        const tx = -ray.rad[1], ty = ray.rad[0];
-        drawDashed(
-          { x: ray.P.x - tx*TL, y: ray.P.y - ty*TL },
-          { x: ray.P.x + tx*TL, y: ray.P.y + ty*TL },
-          "rgba(45,212,191,0.95)", 2, a, [6,6]);
-      }
-      // 光斑
-      drawSpot(ray.P, a * (isSel?1:0.85));
+    }
+    hintText.textContent = hintFor(N_SEQ[state.step]);
+  }
+
+  function updateHud() {
+    const n = N_SEQ[state.step];
+    const isEnd = state.step >= N_SEQ.length - 1;
+    nVal.textContent = isFinite(n) ? String(n) : '∞';
+    progFill.style.width = (state.step / (N_SEQ.length - 1) * 100) + '%';
+    btnAdd.textContent = isEnd ? '↺ 重新演示' : '＋ 增加边数';
+    btnMinus.disabled = state.step <= 0;
+    nextHint.textContent = isEnd
+      ? '当前为最终圆弧形态'
+      : '下一步：n = ' + (isFinite(N_SEQ[state.step + 1]) ? N_SEQ[state.step + 1] : '∞（圆）');
+    refreshHint();
+  }
+
+  function updatePauseBtn() {
+    btnPause.classList.toggle('on', state.paused);
+    btnPause.textContent = state.paused ? '▶ 继续流动' : '⏸ 暂停 · 标注光路';
+  }
+
+  function morphFromCurrent() {
+    if (!lastShape) return;
+    state.morph = { from: Float64Array.from(lastShape), t0: performance.now(), dur: MORPH_DUR };
+  }
+
+  function afterShapeChange() {
+    if (!state.paused) state.selected = -1;
+    morphFromCurrent();
+    updateHud();
+  }
+
+  function advance() {
+    const last = N_SEQ.length - 1;
+    state.step = state.step >= last ? 0 : state.step + 1;
+    afterShapeChange();
+  }
+
+  function back() {
+    if (state.step <= 0) return;
+    state.step -= 1;
+    afterShapeChange();
+  }
+
+  function reset() {
+    state.step = 0;
+    state.selected = -1;
+    state.paused = false;
+    updatePauseBtn();
+    afterShapeChange();
+  }
+
+  function togglePause() {
+    state.paused = !state.paused;
+    if (state.paused && state.selected < 0) state.selected = 0;
+    updatePauseBtn();
+    refreshHint();
+  }
+
+  function setSide(s) {
+    if (state.side === s) return;
+    state.side = s;
+    state.morph = null;
+    rayCache = null;
+    if (!state.paused) state.selected = -1;
+    state.rayAlpha = 0;
+    document.querySelectorAll('#segSideTop button, #segSideEmbed button').forEach((b) => {
+      b.classList.toggle('on', b.dataset.side === s);
     });
-
-    /* 6) 选中光线：按课本 P52 图 2-33 完整标注 */
-    if (sel >= 0 && rays[sel]) drawAnnotated(rays[sel]);
-  }
-}
-
-function drawAnnotated(ray) {
-  // 按课本 P52 图 2-33（信息快递）：完整标注一条光路的各个物理量
-  const { P, n, r, s } = ray;
-  const R = layout.R;
-  const fs = Math.max(14, Math.round(R*0.054));       // 常规标注字号
-  const fsBig = Math.max(20, Math.round(R*0.086));    // α / β 字号
-
-  /* 1) 镜面线：这一小段被看作"小平面镜"（沿弦方向延长） */
-  const ML = R*0.42;
-  drawSeg(
-    { x: P.x - s[0]*ML, y: P.y - s[1]*ML },
-    { x: P.x + s[0]*ML, y: P.y + s[1]*ML },
-    "rgba(236,243,255,0.98)", 5.5, 1, true);
-
-  /* 2) 理想曲面反射（淡化白虚线，作对比） */
-  const idl = idealReflect(ray);
-  if (idl.diffDeg > 1) {
-    const e2 = edgePoint(P, idl.dir);
-    drawDashed(P, e2, "rgba(232,238,248,0.40)", 1.6, 1, [4,7]);
+    updateHud();
   }
 
-  /* 3) 法线（虚线）+ N */
-  const NL = R*0.80;
-  const Nend = { x: P.x + n[0]*NL, y: P.y + n[1]*NL };
-  drawDashed(P, Nend, "rgba(228,236,252,0.96)", 2.2, 1, [7,7]);
-  // 标注偏移方向：选"背离反射光"的一侧
-  const dot1 = r[0]*(-n[1]) + r[1]*n[0];
-  const px = dot1 < 0 ? -n[1] : n[1];
-  const py = dot1 < 0 ?  n[0] : -n[0];
-  // "法线"二字 + "N"
-  ctx.save();
-  ctx.font = "700 " + fs + "px 'Microsoft YaHei',sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 7;
-  ctx.fillStyle = "rgba(232,240,252,0.98)";
-  ctx.fillText("法线",
-    P.x + n[0]*NL*0.55 + px*fs*1.85,
-    P.y + n[1]*NL*0.55 + py*fs*1.85);
-  ctx.fillText("N", Nend.x + px*fs*1.1, Nend.y + py*fs*1.1);
-  ctx.restore();
-
-  /* 4) "入射光线"、"反射光线"文字 */
-  ctx.save();
-  ctx.font = "700 " + fs + "px 'Microsoft YaHei',sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 7;
-  ctx.fillStyle = "rgba(170,224,255,0.98)";
-  {
-    const tx = Math.min(Math.max(P.x - R*1.18, 66), W-66);
-    let ty = P.y - fs*1.5;
-    if (ty < 26) ty = P.y + fs*1.8;
-    ctx.fillText("入射光线", tx, ty);
+  function distSeg(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1;
+    const L2 = dx * dx + dy * dy;
+    if (L2 < 1e-9) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L2));
+    return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
   }
-  // ——"反射光线"（沿反射方向旋转放置，沿线放远一些避开中心区）——
-  const end = rayEnd(ray);
-  const lenRef = Math.hypot(end.x-P.x, end.y-P.y);
-  const tB = Math.min(R*0.92, lenRef*0.55);
-  let bx = P.x + r[0]*tB, by = P.y + r[1]*tB;
-  let qx = -r[1], qy = r[0];
-  if (qy > 0) { qx = -qx; qy = -qy; }   // 偏移取"屏幕上方"一侧
-  bx += qx*fs*2.05; by += qy*fs*2.05;
-  bx = Math.min(Math.max(bx, 62), W-62);
-  by = Math.min(Math.max(by, 24), H-24);
-  let ang = Math.atan2(r[1], r[0]);
-  if (ang > Math.PI/2 || ang < -Math.PI/2) ang += Math.PI;   // 文字不颠倒
-  ctx.translate(bx, by); ctx.rotate(ang);
-  ctx.fillStyle = "rgba(255,214,150,0.98)";
-  ctx.fillText("反射光线", 0, 0);
-  ctx.restore();
 
-  /* 5) 入射角弧 α、反射角弧 β */
-  const rr = R*0.30;
-  const aIn = Math.PI;                       // 入射光反向 (-1,0)
-  const aN  = Math.atan2(n[1], n[0]);
-  const d1  = wrapPi(aN - aIn);
-  const aR  = Math.atan2(r[1], r[0]);
-  const d2  = wrapPi(aN - aR);
-  ctx.save();
-  ctx.strokeStyle = "rgba(251,113,133,0.95)";
-  ctx.lineWidth = 2.8; ctx.lineCap = "round";
-  ctx.beginPath(); ctx.arc(P.x, P.y, rr, aIn, aIn+d1, d1 < 0); ctx.stroke();
-  ctx.beginPath(); ctx.arc(P.x, P.y, rr, aR,  aR+d2,  d2 < 0); ctx.stroke();
-  ctx.restore();
-  // α、β 文字（错开半径，避免小角度时相互重叠）
-  ctx.save();
-  ctx.font = "800 " + fsBig + "px 'Microsoft YaHei',sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 8;
-  ctx.fillStyle = "rgba(255,228,236,0.98)";
-  const aM1 = aIn + d1/2, aM2 = aR + d2/2;
-  ctx.fillText("α", P.x + Math.cos(aM1)*rr*1.62, P.y + Math.sin(aM1)*rr*1.62);
-  ctx.fillText("β", P.x + Math.cos(aM2)*rr*2.02, P.y + Math.sin(aM2)*rr*2.02);
-  ctx.restore();
-
-  /* 6) 入射点 O */
-  ctx.save();
-  ctx.fillStyle = "rgba(255,255,255,0.98)";
-  ctx.beginPath(); ctx.arc(P.x, P.y, 4.2, 0, Math.PI*2); ctx.fill();
-  let sx = s[0], sy = s[1];
-  if (sy < 0) { sx = -sx; sy = -sy; }        // 沿镜面取"屏幕向下"的方向
-  ctx.font = "800 " + Math.round(fs*1.15) + "px 'Microsoft YaHei',sans-serif";
-  ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 7;
-  ctx.fillStyle = "rgba(255,255,255,0.98)";
-  ctx.fillText("O", P.x + sx*R*0.155 - n[0]*R*0.13, P.y + sy*R*0.155 - n[1]*R*0.13);
-  ctx.restore();
-}
-
-/* ================= HUD ================= */
-function hintFor(n) {
-  if (!isFinite(n)) return "🎉 现在它就是圆了！——圆面上每一点的切线，就是那个点的「小平面镜」。";
-  if (n < 10)  return "边还很少：每段「小平面镜」与圆的切线差别大，反射方向偏差明显。";
-  if (n < 30)  return "边数增加：折线渐渐贴合圆弧，反射光也越来越接近真实曲面镜。";
-  if (n < 100) return "几乎看不出棱角了！小平面镜的方向 ≈ 切线方向。";
-  return "顶点密得看不出来了：再加一步，它就正式「变成圆」！";
-}
-
-function refreshHint() {
-  const sel = state.selected;
-  if (sel >= 0) {
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left, my = e.clientY - rect.top;
     const rays = getRays();
-    if (rays[sel]) {
-      const idl = idealReflect(rays[sel]);
-      const deg = Math.round(rays[sel].angleDeg);
-      let msg = "已按课本 P52 图标注：入射点 O、法线 ON（虚线）、入射光线、反射光线，入射角 α = 反射角 β = " + deg + "°。";
-      if (idl.diffDeg > 1) {
-        msg += " 白虚线为光滑曲面时的反射方向（相差约 " + Math.round(idl.diffDeg) + "°）。";
-      }
-      msg += " 点击其他光线可换一条标注。";
-      hintText.textContent = msg;
+    let best = 24, hit = -1;
+    rays.forEach((ray, i) => {
+      const end = edgePoint(ray.P, ray.r);
+      const d = Math.min(
+        distSeg(mx, my, 16, ray.P.y, ray.P.x, ray.P.y),
+        distSeg(mx, my, ray.P.x, ray.P.y, end.x, end.y)
+      );
+      if (d < best) { best = d; hit = i; }
+    });
+    if (hit >= 0) {
+      state.selected = state.selected === hit ? -1 : hit;
+      refreshHint();
+    } else if (state.paused) {
+      state.selected = -1;
+      refreshHint();
+    } else {
+      advance();
+    }
+  });
+
+  btnAdd.addEventListener('click', advance);
+  btnMinus.addEventListener('click', back);
+  btnPause.addEventListener('click', togglePause);
+  document.getElementById('btnResetTop').addEventListener('click', reset);
+  document.getElementById('btnResetCtl').addEventListener('click', reset);
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+  document.querySelectorAll('#segSideTop button, #segSideEmbed button').forEach((b) => {
+    b.addEventListener('click', () => setSide(b.dataset.side));
+  });
+  document.querySelectorAll('#segSideTop button, #segSideEmbed button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.side === state.side);
+  });
+
+  /* ---------- 键盘与外壳桥接 ---------- */
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+
+    if (embedded && window.parent && window.parent !== window) {
+      if (e.code === 'ArrowLeft') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: -1 }, '*'); return; }
+      if (e.code === 'ArrowRight') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:nav', dir: 1 }, '*'); return; }
+      if (e.key === 'f' || e.key === 'F') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:focus' }, '*'); return; }
+      if (e.key === 'h' || e.key === 'H') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:home' }, '*'); return; }
+      if (e.key === 't' || e.key === 'T') { e.preventDefault(); window.parent.postMessage({ type: 'gewu:toc' }, '*'); return; }
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      document.getElementById('btnFull').click();
       return;
     }
-  }
-  hintText.textContent = hintFor(N_SEQ[state.step]);
-}
 
-function updateHud() {
-  const n = N_SEQ[state.step];
-  const isEnd = state.step >= N_SEQ.length - 1;
-  nVal.textContent = isFinite(n) ? n : "∞";
-  progFill.style.width = (state.step/(N_SEQ.length-1)*100) + "%";
-  btnAdd.querySelector(".big").textContent = isEnd ? "↺ 重新演示" : "＋ 增加边数";
-  nextHint.textContent = isEnd ? "已到达最终形态（圆）" :
-    "下一步：n = " + (isFinite(N_SEQ[state.step+1]) ? N_SEQ[state.step+1] : "∞（圆）");
-  refreshHint();
-}
+    if (e.key === ' ' || e.key === 'PageDown' || e.key === '+' || e.key === '=') { e.preventDefault(); advance(); }
+    else if (e.key === 'PageUp' || e.key === '-') { e.preventDefault(); back(); }
+    else if (e.key === 'p' || e.key === 'P') togglePause();
+    else if (e.key === '0' || e.key === 'r' || e.key === 'R') reset();
+    else if (e.key === 'Escape') { state.selected = -1; refreshHint(); }
+  });
 
-/* ================= 交互 ================= */
-function updatePauseBtn() {
-  btnPause.classList.toggle("on", state.paused);
-  btnPause.querySelector(".big").textContent = state.paused ? "▶ 继续演示" : "⏸ 暂停 · 标注光路";
-  btnPause.querySelector(".small").textContent = state.paused ? "再按一次恢复光线流动" : "按课本 P52「信息快递」图标注";
-}
-function togglePause() {
-  state.paused = !state.paused;
-  if (state.paused && state.selected < 0) {
-    state.selected = 0;    // 自动选取镜面上靠边的一条光路（最上方）
+  /* ---------- 生命周期（不可见停帧） ---------- */
+  function tick(t) {
+    if (!state.visible) { rafId = 0; return; }
+    draw(t);
+    rafId = requestAnimationFrame(tick);
   }
+  function startLoop() {
+    if (!rafId && state.visible) rafId = requestAnimationFrame(tick);
+  }
+  function stopLoop() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    state.lastNow = 0;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    state.visible = !document.hidden;
+    if (state.visible) startLoop();
+    else stopLoop();
+  });
+  window.addEventListener('pagehide', stopLoop);
+
+  resize();
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
+  window.addEventListener('resize', resize);
+  updateHud();
   updatePauseBtn();
-  refreshHint();
-}
-function morphFromCurrent() {
-  if (!lastShape) return;
-  state.morph = { from: Float64Array.from(lastShape), t0: performance.now(), dur: MORPH_DUR };
-}
-function afterShapeChange() {
-  // 非暂停时改变形状清空选中；暂停时保留标注（便于定格讲解）
-  if (!state.paused) state.selected = -1;
-  morphFromCurrent();
-  updateHud();
-}
-function advance() {
-  const last = N_SEQ.length - 1;
-  state.step = state.step >= last ? 0 : state.step + 1;
-  afterShapeChange();
-}
-function back() {
-  if (state.step <= 0) return;
-  state.step -= 1;
-  afterShapeChange();
-}
-function reset() {
-  state.step = 0;
-  afterShapeChange();
-}
-function setSide(s) {
-  if (state.side === s) return;
-  state.side = s;
-  state.morph = null;
-  rayCache = null;
-  if (!state.paused) state.selected = -1;
-  state.rayAlpha = 0;
-  document.querySelectorAll("#segSide button").forEach(b => {
-    b.classList.toggle("on", b.dataset.side === s);
-  });
-  updateHud();
-}
-
-function distSeg(px,py,x1,y1,x2,y2) {
-  const dx = x2-x1, dy = y2-y1;
-  const L2 = dx*dx + dy*dy;
-  if (L2 < 1e-9) return Math.hypot(px-x1, py-y1);
-  let t = ((px-x1)*dx + (py-y1)*dy) / L2;
-  t = Math.max(0, Math.min(1, t));
-  return Math.hypot(px-(x1+t*dx), py-(y1+t*dy));
-}
-
-canvas.addEventListener("pointerdown", (e) => {
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  const rays = getRays();
-  let best = 22, hit = -1;
-  rays.forEach((ray,i) => {
-    const end = rayEnd(ray);
-    const d = Math.min(
-      distSeg(mx,my, 12, ray.P.y, ray.P.x, ray.P.y),
-      distSeg(mx,my, ray.P.x, ray.P.y, end.x, end.y)
-    );
-    if (d < best) { best = d; hit = i; }
-  });
-  if (hit >= 0) {
-    state.selected = (state.selected === hit) ? -1 : hit;
-    refreshHint();
-  } else if (state.paused) {
-    state.selected = -1;    // 暂停时点击空白 = 收起标注
-    refreshHint();
-  } else {
-    advance();
-  }
-});
-
-btnAdd.addEventListener("click", advance);
-btnMinus.addEventListener("click", back);
-btnPause.addEventListener("click", togglePause);
-document.getElementById("btnReset").addEventListener("click", reset);
-document.getElementById("btnFull").addEventListener("click", () => {
-  if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-  else document.exitFullscreen && document.exitFullscreen();
-});
-document.querySelectorAll("#segSide button").forEach(b => {
-  b.addEventListener("click", () => setSide(b.dataset.side));
-});
-
-window.addEventListener("keydown", (e) => {
-  const k = e.key;
-  if (k === " " || k === "ArrowRight" || k === "PageDown" || k === "Enter") { e.preventDefault(); advance(); }
-  else if (k === "ArrowLeft" || k === "PageUp" || k === "Backspace") { e.preventDefault(); back(); }
-  else if (k === "p" || k === "P") togglePause();
-  else if (k === "t" || k === "T") setSide(state.side === "convex" ? "concave" : "convex");
-  else if (k === "r" || k === "R") reset();
-  else if (k === "Escape") { state.selected = -1; refreshHint(); }
-});
-
-/* ================= 启动 ================= */
-resize();
-if (window.ResizeObserver) new ResizeObserver(resize).observe(wrap);
-window.addEventListener("resize", resize);
-updateHud();
-updatePauseBtn();
-requestAnimationFrame(function loop(t) {
-  draw(t);
-  requestAnimationFrame(loop);
-});
-
+  startLoop();
 })();
 </script>
 </body>

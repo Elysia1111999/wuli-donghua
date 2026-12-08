@@ -1403,11 +1403,30 @@ kbd{
 
  </div>
 </div>
+<div id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
+ <div class="modal-card">
+  <div class="modal-head">
+   <h3 id="shortcutModalTitle">快捷键说明</h3>
+   <button type="button" class="modal-close" id="shortcutModalClose" aria-label="关闭">✕</button>
+  </div>
+  <table class="kbd-list">
+   <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>上一个 / 下一个演示</td></tr>
+   <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>触发当前演示内主动作</td></tr>
+   <tr><td><kbd>F</kbd></td><td>切换专注授课模式与全屏</td></tr>
+   <tr><td><kbd>Esc</kbd></td><td>退出专注 / 关闭面板 / 清空搜索</td></tr>
+   <tr><td><kbd>/</kbd></td><td>首页搜索或目录过滤</td></tr>
+   <tr><td><kbd>T</kbd></td><td>展开 / 收起左侧目录</td></tr>
+   <tr><td><kbd>H</kbd></td><td>返回总目录首页</td></tr>
+   <tr><td><kbd>?</kbd></td><td>打开 / 关闭本说明面板</td></tr>
+  </table>
+ </div>
+</div>
+<div id="toastHint" role="status" aria-live="polite">← → 切换 · F 专注</div>
 <script>
 
 'use strict';
 /* ================= 全局路由：目录 / 切换 / 主循环 ================= */
-const META = [{"key":"speed","n":1,"title":"速度与匀速直线运动","group":"一、机械运动","desc":"v = s / t；s–t 与 v–t 图像；平均速度 = 总路程 ÷ 总时间","section":"speed"},{"key":"sound","n":2,"title":"声音的产生与特性","group":"二、声现象","desc":"声音由振动产生；频率→音调、振幅→响度、波形→音色","section":"sound"},{"key":"fusion","n":3,"title":"物态变化：熔化与凝固","group":"三、物态变化","desc":"晶体有固定熔点，熔化吸热温度不变；非晶体没有","section":"fusion"},{"key":"reflect","n":4,"title":"光的反射","group":"四、光现象","desc":"反射角 = 入射角；三线共面；光路可逆","section":"reflect"},{"key":"refract","n":5,"title":"光的折射","group":"四、光现象","desc":"折射规律与全反射；临界角随介质而变（钻石≈24°）","section":"refract"},{"key":"mirror","n":6,"title":"平面镜成像","group":"四、光现象","desc":"成虚像；像距 = 物距；等效替代法","section":"mirror"},{"key":"lens1","n":7,"title":"凸透镜成像（三条特殊光线）","group":"五、透镜及其应用","desc":"u、v、f 决定像的大小正倒虚实；照相机/投影仪/放大镜","section":"lens1"},{"key":"lens2","n":8,"title":"凸透镜成像（遮住半个透镜）","group":"五、透镜及其应用","desc":"遮一半透镜像仍完整但变暗；巩固 u>2f / u=2f / f<u<2f / u<f","section":"lens2"},{"key":"newton","n":9,"title":"牛顿第一定律 · 二力平衡","group":"六、运动和力","desc":"阻力越小滑得越远→牛一（推理得出）；二力平衡四条件","section":"newton"},{"key":"friction","n":10,"title":"摩擦力","group":"六、运动和力","desc":"静摩擦随拉力变；滑动摩擦 f = μN，与接触面积无关","section":"friction"},{"key":"pressure","n":11,"title":"压强","group":"七、压强与浮力","desc":"固体 p = F/S；液体 p = ρgh，同深度各方向相等","section":"pressure"},{"key":"buoy","n":12,"title":"浮力与阿基米德原理","group":"七、压强与浮力","desc":"F浮 = G排 = ρ液gV排；称重法测浮力；与浸没深度无关","section":"buoy"},{"key":"lever","n":13,"title":"杠杆与滑轮","group":"八、简单机械与机械能","desc":"F₁L₁ = F₂L₂；三类杠杆；滑轮组 F=G/n、s=nh，不省功","section":"lever"},{"key":"energy","n":14,"title":"机械能转化","group":"八、简单机械与机械能","desc":"动能势能相互转化；只有重力弹力做功时机械能守恒","section":"energy"},{"key":"diffuse","n":15,"title":"分子热运动与扩散","group":"九、内能 · 分子热运动","desc":"温度越高分子运动越剧烈，扩散越快","section":"diffuse"},{"key":"charge","n":16,"title":"摩擦起电","group":"十、电流和电路","desc":"摩擦起电是电子转移；同种相斥、异种相吸","section":"circstage","circ":0},{"key":"current","n":17,"title":"电流是怎么形成的","group":"十、电流和电路","desc":"金属导电靠自由电子；电流方向与电子移动方向相反","section":"circstage","circ":1},{"key":"circuit","n":18,"title":"电路的组成与电路图","group":"十、电流和电路","desc":"电路四组成：电源、用电器、开关、导线","section":"circstage","circ":2},{"key":"states","n":19,"title":"通路、断路、短路","group":"十、电流和电路","desc":"短路电流过大会烧坏电源和导线","section":"circstage","circ":3},{"key":"series","n":20,"title":"串联与并联","group":"十、电流和电路","desc":"串联一条路互相影响；并联多条路互不影响","section":"circstage","circ":4},{"key":"ammeter","n":21,"title":"电流表的使用","group":"十、电流和电路","desc":"电流表串联、正进负出；并联会短路烧表","section":"circstage","circ":5},{"key":"irule","n":22,"title":"串并联电路的电流规律","group":"十、电流和电路","desc":"串联 I 处处相等；并联 I干 = 各支路之和","section":"circstage","circ":6},{"key":"voltage","n":23,"title":"电压","group":"十一、电压与电阻","desc":"电压是形成电流的原因（水压类比）","section":"circstage","circ":7},{"key":"resist","n":24,"title":"电阻与影响因素","group":"十一、电压与电阻","desc":"电阻与材料、长度、横截面积有关（控制变量）","section":"circstage","circ":8},{"key":"ohm","n":25,"title":"欧姆定律","group":"十二、欧姆定律","desc":"I = U/R；R 一定 I∝U；U 一定 I∝1/R","section":"circstage","circ":9},{"key":"power","n":26,"title":"电功率","group":"十三、电功率与焦耳定律","desc":"P = UI；亮度由实际功率决定；串并联亮暗规律","section":"power"},{"key":"joule","n":27,"title":"焦耳定律","group":"十三、电功率与焦耳定律","desc":"Q = I²Rt；探究热量与电阻、电流的关系","section":"joule"},{"key":"house","n":28,"title":"家庭电路与安全用电","group":"十四、生活用电","desc":"火线零线地线；保险装置；漏电保护器 30mA","section":"house"},{"key":"magnet","n":29,"title":"电生磁与电磁铁","group":"十五、电与磁","desc":"奥斯特实验；右手螺旋定则；电磁铁三因素","section":"magnet"},{"key":"induction","n":30,"title":"电磁感应 · 发电机 · 电动机","group":"十五、电与磁","desc":"电磁感应→发电机；通电受力→电动机；换向器/滑环","section":"induction"},{"key":"mwpoly","n":31,"title":"曲面镜：多边形逼近圆","group":"十六、自研演示 · 苏科版","desc":"凸/凹面镜的每段切线都是一面小平面镜；边数越多越逼近球面，解释球面镜为何不成完美像点","section":"mwpoly"},{"key":"mwrefract","n":32,"title":"光的折射（可逆 · 临界角 · 量角器）","group":"十六、自研演示 · 苏科版","desc":"入射光 360° 旋转，量角器读折射角，一键光路反向，水中超临界角显示全反射","section":"mwrefract"},{"key":"mwlens3d","n":33,"title":"凸透镜成像 · 3D 光路演示","group":"十六、自研演示 · 苏科版","desc":"拖器材、平行光测焦距、撤屏看虚像，带记录表与 u v f 大读数","section":"mwlens3d"},{"key":"mwmulti","n":34,"title":"凸透镜成像 · 多组物像光路图","group":"十六、自研演示 · 苏科版","desc":"按区间配色画出 u>2f、u=2f、f<u<2f、u<f 四种情形的物像对应","section":"mwmulti"},{"key":"mweye","n":35,"title":"眼睛的调焦与视力矫正","group":"十六、自研演示 · 苏科版","desc":"真实数据模型：眼轴 24 mm、调节幅度 12 D、近视 −3.00 D、镜眼距 12 mm，戴镜前后对比","section":"mweye"},{"key":"mwcool","n":36,"title":"热水冷却图像与体温计","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.1 物质的三态 温度的测量","desc":"7支温度计四步生成T-t平滑曲线与加冷水突变；体温计8×缩口未甩模拟；液/气自制温度计同屏对比","section":"mwcool"},{"key":"mwevap","n":37,"title":"蒸发吸热与影响因素","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.2 汽化和液化","desc":"干/湿/扇风四支温度计实时曲线破除扇风降温误区；甲乙丙丁控制变量实验室与非法组合预警","section":"mwevap"},{"key":"mwthermo","n":38,"title":"温度计原理·视线误差与零下读数","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.1 物质的三态 温度的测量","desc":"碰底/碰壁/未浸没规范判错；白板拖拽眼睛实时看俯视偏大、仰视偏小；精讲1原题 -6℃ 与随机零上零下读数闯关","section":"mwthermo"}];
+const META = [{"key":"speed","n":1,"title":"速度与匀速直线运动","group":"一、机械运动","desc":"v = s / t；s–t 与 v–t 图像；平均速度 = 总路程 ÷ 总时间","section":"speed"},{"key":"sound","n":2,"title":"声音的产生与特性","group":"二、声现象","desc":"声音由振动产生；频率→音调、振幅→响度、波形→音色","section":"sound"},{"key":"fusion","n":3,"title":"物态变化：熔化与凝固","group":"三、物态变化","desc":"晶体有固定熔点，熔化吸热温度不变；非晶体没有","section":"fusion"},{"key":"reflect","n":4,"title":"光的反射","group":"四、光现象","desc":"反射角 = 入射角；三线共面；光路可逆","section":"reflect"},{"key":"refract","n":5,"title":"光的折射","group":"四、光现象","desc":"折射规律与全反射；临界角随介质而变（钻石≈24°）","section":"refract"},{"key":"mirror","n":6,"title":"平面镜成像","group":"四、光现象","desc":"成虚像；像距 = 物距；等效替代法","section":"mirror"},{"key":"lens1","n":7,"title":"凸透镜成像（三条特殊光线）","group":"五、透镜及其应用","desc":"u、v、f 决定像的大小正倒虚实；照相机/投影仪/放大镜","section":"lens1"},{"key":"lens2","n":8,"title":"凸透镜成像（遮住半个透镜）","group":"五、透镜及其应用","desc":"遮一半透镜像仍完整但变暗；巩固 u>2f / u=2f / f<u<2f / u<f","section":"lens2"},{"key":"newton","n":9,"title":"牛顿第一定律 · 二力平衡","group":"六、运动和力","desc":"阻力越小滑得越远→牛一（推理得出）；二力平衡四条件","section":"newton"},{"key":"friction","n":10,"title":"摩擦力","group":"六、运动和力","desc":"静摩擦随拉力变；滑动摩擦 f = μN，与接触面积无关","section":"friction"},{"key":"pressure","n":11,"title":"压强","group":"七、压强与浮力","desc":"固体 p = F/S；液体 p = ρgh，同深度各方向相等","section":"pressure"},{"key":"buoy","n":12,"title":"浮力与阿基米德原理","group":"七、压强与浮力","desc":"F浮 = G排 = ρ液gV排；称重法测浮力；与浸没深度无关","section":"buoy"},{"key":"lever","n":13,"title":"杠杆与滑轮","group":"八、简单机械与机械能","desc":"F₁L₁ = F₂L₂；三类杠杆；滑轮组 F=G/n、s=nh，不省功","section":"lever"},{"key":"energy","n":14,"title":"机械能转化","group":"八、简单机械与机械能","desc":"动能势能相互转化；只有重力弹力做功时机械能守恒","section":"energy"},{"key":"diffuse","n":15,"title":"分子热运动与扩散","group":"九、内能 · 分子热运动","desc":"温度越高分子运动越剧烈，扩散越快","section":"diffuse"},{"key":"charge","n":16,"title":"摩擦起电","group":"十、电流和电路","desc":"摩擦起电是电子转移；同种相斥、异种相吸","section":"circstage","circ":0},{"key":"current","n":17,"title":"电流是怎么形成的","group":"十、电流和电路","desc":"金属导电靠自由电子；电流方向与电子移动方向相反","section":"circstage","circ":1},{"key":"circuit","n":18,"title":"电路的组成与电路图","group":"十、电流和电路","desc":"电路四组成：电源、用电器、开关、导线","section":"circstage","circ":2},{"key":"states","n":19,"title":"通路、断路、短路","group":"十、电流和电路","desc":"短路电流过大会烧坏电源和导线","section":"circstage","circ":3},{"key":"series","n":20,"title":"串联与并联","group":"十、电流和电路","desc":"串联一条路互相影响；并联多条路互不影响","section":"circstage","circ":4},{"key":"ammeter","n":21,"title":"电流表的使用","group":"十、电流和电路","desc":"电流表串联、正进负出；并联会短路烧表","section":"circstage","circ":5},{"key":"irule","n":22,"title":"串并联电路的电流规律","group":"十、电流和电路","desc":"串联 I 处处相等；并联 I干 = 各支路之和","section":"circstage","circ":6},{"key":"voltage","n":23,"title":"电压","group":"十一、电压与电阻","desc":"电压是形成电流的原因（水压类比）","section":"circstage","circ":7},{"key":"resist","n":24,"title":"电阻与影响因素","group":"十一、电压与电阻","desc":"电阻与材料、长度、横截面积有关（控制变量）","section":"circstage","circ":8},{"key":"ohm","n":25,"title":"欧姆定律","group":"十二、欧姆定律","desc":"I = U/R；R 一定 I∝U；U 一定 I∝1/R","section":"circstage","circ":9},{"key":"power","n":26,"title":"电功率","group":"十三、电功率与焦耳定律","desc":"P = UI；亮度由实际功率决定；串并联亮暗规律","section":"power"},{"key":"joule","n":27,"title":"焦耳定律","group":"十三、电功率与焦耳定律","desc":"Q = I²Rt；探究热量与电阻、电流的关系","section":"joule"},{"key":"house","n":28,"title":"家庭电路与安全用电","group":"十四、生活用电","desc":"火线零线地线；保险装置；漏电保护器 30mA","section":"house"},{"key":"magnet","n":29,"title":"电生磁与电磁铁","group":"十五、电与磁","desc":"奥斯特实验；右手螺旋定则；电磁铁三因素","section":"magnet"},{"key":"induction","n":30,"title":"电磁感应 · 发电机 · 电动机","group":"十五、电与磁","desc":"电磁感应→发电机；通电受力→电动机；换向器/滑环","section":"induction"},{"key":"mwpoly","n":31,"title":"曲面镜：多边形逼近圆","group":"十六、自研演示 · 苏科版","desc":"凸/凹面镜的每段切线都是一面小平面镜；边数越多越逼近球面，解释球面镜为何不成完美像点","section":"mwpoly","topic":"light","src":"custom","sk":"八上 · 3.4 平面镜（曲面镜延伸）"},{"key":"mwrefract","n":32,"title":"光的折射（可逆 · 临界角 · 量角器）","group":"十六、自研演示 · 苏科版","desc":"入射光 360° 旋转，量角器读折射角，一键光路反向，水中超临界角显示全反射","section":"mwrefract","topic":"light","src":"custom","sk":"八上 · 3.1 光的折射"},{"key":"mwlens3d","n":33,"title":"凸透镜成像 · 3D 光路演示","group":"十六、自研演示 · 苏科版","desc":"拖器材、平行光测焦距、撤屏看虚像，带记录表与 u v f 大读数","section":"mwlens3d","topic":"light","src":"custom","sk":"八上 · 3.3 凸透镜成像"},{"key":"mwmulti","n":34,"title":"凸透镜成像 · 多组物像光路图","group":"十六、自研演示 · 苏科版","desc":"按区间配色画出 u>2f、u=2f、f<u<2f、u<f 四种情形的物像对应","section":"mwmulti","topic":"light","src":"custom","sk":"八上 · 3.3 凸透镜成像"},{"key":"mweye","n":35,"title":"眼睛的调焦与视力矫正","group":"十六、自研演示 · 苏科版","desc":"真实数据模型：眼轴 24 mm、调节幅度 12 D、近视 −3.00 D、镜眼距 12 mm，戴镜前后对比","section":"mweye","topic":"light","src":"custom","sk":"八上 · 3.4 透镜的应用"},{"key":"mwcool","n":36,"title":"热水冷却图像与体温计","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.1 物质的三态 温度的测量","desc":"7支温度计四步生成T-t平滑曲线与加冷水突变；体温计8×缩口未甩模拟；液/气自制温度计同屏对比","section":"mwcool"},{"key":"mwevap","n":37,"title":"蒸发吸热与影响因素","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.2 汽化和液化","desc":"干/湿/扇风四支温度计实时曲线破除扇风降温误区；甲乙丙丁控制变量实验室与非法组合预警","section":"mwevap"},{"key":"mwthermo","n":38,"title":"温度计原理·视线误差与零下读数","group":"十六、自研演示 · 苏科版","topic":"heat","src":"custom","sk":"八上 · 4.1 物质的三态 温度的测量","desc":"碰底/碰壁/未浸没规范判错；白板拖拽眼睛实时看俯视偏大、仰视偏小；精讲1原题 -6℃ 与随机零上零下读数闯关","section":"mwthermo"}];
 const TOPICS = [
   { id:'motion', label:'运动' },
   { id:'sound',  label:'声' },
@@ -1845,9 +1864,9 @@ function next(){
   if (i >= 0 && i < META.length - 1) show(META[i + 1].key);
 }
 
-let lastT = performance.now();
+let lastT = performance.now() / 1000;
 function loop(ms){
-  const t = ms / 1000, dt = Math.min(0.05, t - lastT);
+  const t = ms / 1000, dt = Math.max(0, Math.min(0.05, t - lastT));
   lastT = t;
   const h = curKey ? handlers[curKey] : null;
   if (h && h.run) { try { h.run(t, dt); } catch (e) {} }
@@ -1863,7 +1882,6 @@ function toggleModal(open){
 
 function start(){
   if (started) return;
-  started = true;
 
   // Bind TOC interactions (delegated)
   const tocList = document.getElementById('tocList');
@@ -2030,10 +2048,14 @@ function start(){
   document.querySelectorAll('.demo-a .goal').forEach(g => g.addEventListener('click', () => g.classList.toggle('expand')));
 
   // Help modal
-  document.getElementById('homeHelpBtn').onclick = () => toggleModal(true);
-  document.getElementById('tocHelpBtn').onclick = () => toggleModal(true);
-  document.getElementById('shortcutModalClose').onclick = () => toggleModal(false);
-  document.getElementById('shortcutModal').addEventListener('click', e => {
+  const hb = document.getElementById('homeHelpBtn');
+  if (hb) hb.onclick = () => toggleModal(true);
+  const thb = document.getElementById('tocHelpBtn');
+  if (thb) thb.onclick = () => toggleModal(true);
+  const smc = document.getElementById('shortcutModalClose');
+  if (smc) smc.onclick = () => toggleModal(false);
+  const sm = document.getElementById('shortcutModal');
+  if (sm) sm.addEventListener('click', e => {
     if (e.target.id === 'shortcutModal') toggleModal(false);
   });
 
@@ -2098,6 +2120,7 @@ function start(){
   }
 
   syncSearchButtons();
+  started = true;
   requestAnimationFrame(loop);
   let init = (location.hash || '').replace('#', '');
   if (!metaOf(init) && init !== 'home' && init !== 'about') init = 'home';
@@ -2109,12 +2132,12 @@ function start(){
 'use strict';
 
 const $=s=>document.querySelector(s);
-const FONT='"Microsoft YaHei","微软雅黑","PingFang SC","Noto Sans CJK SC",sans-serif';
+const FONT='"Microsoft YaHei","微软雅黑",system-ui,sans-serif';
 const D2R=Math.PI/180, demos={};
 function setup(cv,W,H){const d=Math.min(window.devicePixelRatio||1,2);cv.width=W*d;cv.height=H*d;cv.style.maxWidth=W+'px';const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return c;}
 function ptr(cv,e,W,H){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function setHTML(el,h){if(el._h!==h){el._h=h;el.innerHTML=h;}}
-function tx(c,s,x,y,o){o=o||{};c.save();c.fillStyle=o.col||'#1f2937';c.font=(o.b?'bold ':'')+(o.size||14)+'px '+FONT;c.textAlign=o.al||'left';c.textBaseline=o.bl||'alphabetic';c.fillText(s,x,y);c.restore();}
+function tx(c,s,x,y,o){o=o||{};c.save();c.fillStyle=o.col||'#1C1F24';c.font=(o.b?'bold ':'')+Math.max(13,o.size||14)+'px '+FONT;c.textAlign=o.al||'left';c.textBaseline=o.bl||'alphabetic';c.fillText(s,x,y);c.restore();}
 function ln(c,x1,y1,x2,y2,col,w,dash,al){c.save();c.strokeStyle=col;c.lineWidth=w||2;c.setLineDash(dash||[]);if(al!=null)c.globalAlpha=al;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
 function ah(c,x1,y1,x2,y2,col,sz){sz=sz||10;const a=Math.atan2(y2-y1,x2-x1);c.save();c.fillStyle=col;c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-sz*Math.cos(a-0.4),y2-sz*Math.sin(a-0.4));c.lineTo(x2-sz*Math.cos(a+0.4),y2-sz*Math.sin(a+0.4));c.closePath();c.fill();c.restore();}
 function poly(c,pts,fill,stroke,lw){c.save();c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||2;c.stroke();}c.restore();}
@@ -2139,31 +2162,31 @@ setHTML(out,h);}
 $('#b13n').onclick=()=>{ri.value=0;upd();};
 upd();
 demos.d13={draw(t){
-c.fillStyle='#f8fafc';c.fillRect(0,0,W,H);
+c.fillStyle='#FFFFFF';c.fillRect(0,0,W,H);
 const i=s.i*D2R,Lr=250,sx=O.x-Lr*Math.sin(i),sy=O.y-Lr*Math.cos(i),rx=O.x+Lr*Math.sin(i);
-c.fillStyle='#cbd5e1';c.fillRect(80,O.y,740,10);
-c.strokeStyle='#94a3b8';c.lineWidth=2;c.beginPath();for(let x=92;x<820;x+=14){c.moveTo(x,O.y+10);c.lineTo(x-9,O.y+22);}c.stroke();
-tx(c,'平面镜',90,O.y-8,{col:'#475569',b:1});
+c.fillStyle='#D6D4CC';c.fillRect(80,O.y,740,10);
+c.strokeStyle='#B4B1A6';c.lineWidth=2;c.beginPath();for(let x=92;x<820;x+=14){c.moveTo(x,O.y+10);c.lineTo(x-9,O.y+22);}c.stroke();
+tx(c,'平面镜',90,O.y-8,{col:'#4A4F57',b:1});
 const fr=s.fold*D2R,cf=Math.cos(fr),sf=Math.sin(fr),wF=280*cf,dy=98*sf;
 poly(c,[[170,95],[450,95],[450,O.y],[170,O.y]],'rgba(147,197,253,.35)','#60a5fa');
-poly(c,[[450,95],[450+wF,95-dy],[450+wF,O.y-dy],[450,O.y]],s.fold>0?'rgba(253,186,116,.45)':'rgba(134,239,172,.35)',s.fold>0?'#f97316':'#22c55e');
-tx(c,'纸板 E',185,118,{col:'#2563eb',b:1});
-tx(c,'纸板 F'+(s.fold>0?'（已向后折）':''),470,118-dy*0.15,{col:s.fold>0?'#c2410c':'#15803d',b:1});
-ln(c,O.x,O.y,O.x,95,'#334155',1.5,[6,5]);tx(c,'法线 N',O.x-8,88,{col:'#334155',al:'right'});
+poly(c,[[450,95],[450+wF,95-dy],[450+wF,O.y-dy],[450,O.y]],s.fold>0?'rgba(253,186,116,.45)':'rgba(134,239,172,.35)',s.fold>0?'#C2410C':'#22c55e');
+tx(c,'纸板 E',185,118,{col:'#1D5FA6',b:1});
+tx(c,'纸板 F'+(s.fold>0?'（已向后折）':''),470,118-dy*0.15,{col:s.fold>0?'#C2410C':'#15803D',b:1});
+ln(c,O.x,O.y,O.x,95,'#6B6F76',1.5,[6,5]);tx(c,'法线 N',O.x-8,88,{col:'#6B6F76',al:'right'});
 // 入射光线
-ln(c,sx,sy,O.x,O.y,'#dc2626',3);
-tx(c,'入射光线',sx-6,sy-10,{col:'#dc2626',b:1,al:'center'});
+ln(c,sx,sy,O.x,O.y,'#C92A2A',3);
+tx(c,'入射光线',sx-6,sy-10,{col:'#C92A2A',b:1,al:'center'});
 const showR=s.fold<2;
-if(showR){ln(c,O.x,O.y,rx,sy,'#16a34a',3);tx(c,'反射光线',rx+6,sy-10,{col:'#16a34a',b:1,al:'center'});}
-else{ln(c,O.x,O.y,rx,sy,'#9ca3af',2,[6,5]);tx(c,'光仍沿原平面反射，F板已折开，板上看不到',O.x,H-22,{col:'#6b7280',al:'center'});}
+if(showR){ln(c,O.x,O.y,rx,sy,'#0C8599',3);tx(c,'反射光线',rx+6,sy-10,{col:'#0C8599',b:1,al:'center'});}
+else{ln(c,O.x,O.y,rx,sy,'#B4B1A6',2,[6,5]);tx(c,'光仍沿原平面反射，F板已折开，板上看不到',O.x,H-22,{col:'#6B6F76',al:'center'});}
 if(!s.rev){dots(c,sx,sy,O.x,O.y,t,'#fde047');if(showR)dots(c,O.x,O.y,rx,sy,t,'#fde047');}
 else{dots(c,O.x,O.y,sx,sy,t,'#fde047');if(showR)dots(c,rx,sy,O.x,O.y,t,'#fde047');}
 c.fillStyle='#fde047';c.strokeStyle='#92400e';c.lineWidth=2;c.beginPath();c.arc(s.rev?rx:sx,sy,8,0,7);if(!s.rev||showR){c.fill();c.stroke();}
-c.fillStyle='#111827';c.beginPath();c.arc(O.x,O.y,4,0,7);c.fill();
+c.fillStyle='#1C1F24';c.beginPath();c.arc(O.x,O.y,4,0,7);c.fill();
 if(s.i>0){
 const a1=-Math.PI/2-i,a2=-Math.PI/2,a3=-Math.PI/2+i;
-arcL(c,O.x,O.y,70,a1,a2,'#dc2626',2.5);lab(c,O.x,O.y,92,a1,a2,'i = '+s.i+'°','#dc2626');
-arcL(c,O.x,O.y,70,a2,a3,showR?'#16a34a':'#9ca3af',2.5,showR?null:[4,4]);lab(c,O.x,O.y,92,a2,a3,'r = '+s.i+'°',showR?'#16a34a':'#9ca3af');
+arcL(c,O.x,O.y,70,a1,a2,'#C92A2A',2.5);lab(c,O.x,O.y,92,a1,a2,'i = '+s.i+'°','#C92A2A');
+arcL(c,O.x,O.y,70,a2,a3,showR?'#0C8599':'#B4B1A6',2.5,showR?null:[4,4]);lab(c,O.x,O.y,92,a2,a3,'r = '+s.i+'°',showR?'#0C8599':'#B4B1A6');
 }
 }};
 })();
@@ -2185,28 +2208,28 @@ const tir=sinr>1+1e-9,graze=!tir&&sinr>1-1e-6;
 const r=tir?0:(graze?Math.PI/2:Math.asin(sinr));
 c.fillStyle='#e0f2fe';c.fillRect(0,0,W,O.y);c.fillStyle=BG[mat];c.fillRect(0,O.y,W,H-O.y);
 ln(c,0,O.y,W,O.y,'#0f172a',2);
-tx(c,'空气  n = 1.00',14,26,{col:'#0369a1',b:1});tx(c,NM[mat]+'  n = '+n.toFixed(2),14,H-14,{col:'#334155',b:1});
-ln(c,O.x,20,O.x,H-20,'#334155',1.5,[6,5]);tx(c,'法线',O.x+6,30,{col:'#334155'});
+tx(c,'空气  n = 1.00',14,26,{col:'#0369a1',b:1});tx(c,NM[mat]+'  n = '+n.toFixed(2),14,H-14,{col:'#6B6F76',b:1});
+ln(c,O.x,20,O.x,H-20,'#6B6F76',1.5,[6,5]);tx(c,'法线',O.x+6,30,{col:'#6B6F76'});
 const Lr=190,sg=din?-1:1; // 入射侧：上(-1)/下(+1)
 const sx=O.x-Lr*Math.sin(i),sy=O.y+sg*Lr*Math.cos(i),rfx=O.x+Lr*Math.sin(i);
 const tx2=O.x+Lr*Math.sin(r),ty2=O.y-sg*Lr*Math.cos(r);
 // 反射
-ln(c,O.x,O.y,rfx,sy,'#2563eb',tir?3.5:2,null,tir?1:0.35);
+ln(c,O.x,O.y,rfx,sy,'#1D5FA6',tir?3.5:2,null,tir?1:0.35);
 // 折射
-if(!tir)ln(c,O.x,O.y,tx2,ty2,'#16a34a',3.5);
-ln(c,sx,sy,O.x,O.y,'#dc2626',3.5);
+if(!tir)ln(c,O.x,O.y,tx2,ty2,'#15803D',3.5);
+ln(c,sx,sy,O.x,O.y,'#C92A2A',3.5);
 dots(c,sx,sy,O.x,O.y,t,'#fde047');
 if(!tir)dots(c,O.x,O.y,tx2,ty2,t,'#fde047');
 else dots(c,O.x,O.y,rfx,sy,t,'#fde047');
-tx(c,'入射光线',sx-4,sy+(din?-12:20),{col:'#dc2626',b:1,al:'center'});
-if(tir)tx(c,'反射光线（全反射）',rfx+4,sy+(din?-12:20),{col:'#2563eb',b:1,al:'center'});
-else tx(c,'折射光线',tx2+4,ty2+(din?20:-12),{col:'#16a34a',b:1,al:'center'});
-c.fillStyle='#111827';c.beginPath();c.arc(O.x,O.y,4,0,7);c.fill();
+tx(c,'入射光线',sx-4,sy+(din?-12:20),{col:'#C92A2A',b:1,al:'center'});
+if(tir)tx(c,'反射光线（全反射）',rfx+4,sy+(din?-12:20),{col:'#1D5FA6',b:1,al:'center'});
+else tx(c,'折射光线',tx2+4,ty2+(din?20:-12),{col:'#15803D',b:1,al:'center'});
+c.fillStyle='#1C1F24';c.beginPath();c.arc(O.x,O.y,4,0,7);c.fill();
 // 角度弧
 const b1=din?-Math.PI/2:Math.PI/2,b2=-b1;
 const aI=b1+(din?-i:i);
-arcL(c,O.x,O.y,60,aI,b1,'#dc2626',2.5);lab(c,O.x,O.y,82,aI,b1,'i','#dc2626');
-if(!tir){const aT=b2+(din?-r:r);arcL(c,O.x,O.y,60,b2,aT,'#16a34a',2.5);lab(c,O.x,O.y,82,b2,aT,'r','#16a34a');}
+arcL(c,O.x,O.y,60,aI,b1,'#C92A2A',2.5);lab(c,O.x,O.y,82,aI,b1,'i','#C92A2A');
+if(!tir){const aT=b2+(din?-r:r);arcL(c,O.x,O.y,60,b2,aT,'#15803D',2.5);lab(c,O.x,O.y,82,b2,aT,'r','#15803D');}
 // 读数
 let h='入射角 <b>i = '+a.toFixed(1)+'°</b>';
 if(!tir&&!graze)h+='，折射角 <b>r = '+(r/D2R).toFixed(1)+'°</b>，'+(r<i?'折射角 &lt; 入射角：光线<b>靠近法线</b>':(r>i?'折射角 &gt; 入射角：光线<b>远离法线</b>':'垂直界面入射，方向不变'));
@@ -2237,20 +2260,20 @@ demos.d15={draw(t){
 const x=MX-st.d*PX,xi=2*MX-x,fy=BASE-CH-15;
 $('#v15x').textContent=st.d.toFixed(1)+' cm';
 c.fillStyle='#fff';c.fillRect(0,0,W,H);
-c.fillStyle='#f1f5f9';c.fillRect(MX+5,0,W-MX-5,H);tx(c,'镜后（虚像所在）',MX+16,30,{col:'#94a3b8'});tx(c,'镜前（物体所在）',MX-16,30,{col:'#94a3b8',al:'right'});
+c.fillStyle='#f1f5f9';c.fillRect(MX+5,0,W-MX-5,H);tx(c,'镜后（虚像所在）',MX+16,30,{col:'#B4B1A6'});tx(c,'镜前（物体所在）',MX-16,30,{col:'#B4B1A6',al:'right'});
 ln(c,0,BASE,W,BASE,'#64748b',2);
-c.fillStyle='#cbd5e1';c.fillRect(MX-4,50,8,350);c.strokeStyle='#94a3b8';c.lineWidth=2;c.beginPath();for(let y=60;y<400;y+=14){c.moveTo(MX+4,y);c.lineTo(MX+13,y+9);}c.stroke();tx(c,'平面镜',MX,44,{col:'#475569',b:1,al:'center'});
+c.fillStyle='#D6D4CC';c.fillRect(MX-4,50,8,350);c.strokeStyle='#B4B1A6';c.lineWidth=2;c.beginPath();for(let y=60;y<400;y+=14){c.moveTo(MX+4,y);c.lineTo(MX+13,y+9);}c.stroke();tx(c,'平面镜',MX,44,{col:'#4A4F57',b:1,al:'center'});
 if(rs.checked)candle(xi,1,false,t);
 candle(xi,rs.checked?0.55:0.45,true,t);
 candle(x,1,true,t);
-tx(c,'物',x,BASE+22,{col:'#b45309',b:1,al:'center'});tx(c,'像（虚像）',xi,BASE+22,{col:'#6b7280',b:1,al:'center'});
+tx(c,'物',x,BASE+22,{col:'#b45309',b:1,al:'center'});tx(c,'像（虚像）',xi,BASE+22,{col:'#6B6F76',b:1,al:'center'});
 // 眼睛
-c.fillStyle='#fff';c.strokeStyle='#111827';c.lineWidth=2;c.beginPath();c.ellipse(E.x,E.y,20,11,0,0,7);c.fill();c.stroke();c.fillStyle='#111827';c.beginPath();c.arc(E.x+6,E.y,5,0,7);c.fill();tx(c,'眼睛',E.x,E.y+30,{al:'center',col:'#475569'});
+c.fillStyle='#fff';c.strokeStyle='#1C1F24';c.lineWidth=2;c.beginPath();c.ellipse(E.x,E.y,20,11,0,0,7);c.fill();c.stroke();c.fillStyle='#1C1F24';c.beginPath();c.arc(E.x+6,E.y,5,0,7);c.fill();tx(c,'眼睛',E.x,E.y+30,{al:'center',col:'#4A4F57'});
 // 对称线
-ln(c,x,fy,xi,fy,'#94a3b8',1.2,[5,5]);
+ln(c,x,fy,xi,fy,'#B4B1A6',1.2,[5,5]);
 c.strokeStyle='#64748b';c.lineWidth=1.2;c.beginPath();c.moveTo(MX-9,fy);c.lineTo(MX-9,fy-9);c.lineTo(MX,fy-9);c.stroke();
 ln(c,(x+MX)/2,fy-6,(x+MX)/2,fy+6,'#64748b',2);ln(c,(xi+MX)/2,fy-6,(xi+MX)/2,fy+6,'#64748b',2);
-tx(c,'u = '+st.d.toFixed(1)+' cm',(x+MX)/2,fy-14,{al:'center',col:'#b45309',b:1});tx(c,'v = '+st.d.toFixed(1)+' cm',(xi+MX)/2,fy-14,{al:'center',col:'#6b7280',b:1});
+tx(c,'u = '+st.d.toFixed(1)+' cm',(x+MX)/2,fy-14,{al:'center',col:'#b45309',b:1});tx(c,'v = '+st.d.toFixed(1)+' cm',(xi+MX)/2,fy-14,{al:'center',col:'#6B6F76',b:1});
 if(rr.checked){
 const yH=E.y+(fy-E.y)*(MX-E.x)/(xi-E.x);
 ln(c,x,fy,MX,yH,'#ea580c',2.4);ln(c,MX,yH,E.x+18,E.y,'#ea580c',2.4);ln(c,MX,yH,xi,fy,'#ea580c',1.6,[6,5]);
@@ -2260,8 +2283,8 @@ ln(c,x,fy,MX,y2,'#f59e0b',1.8,null,0.8);
 const kk=Math.min((MX-20)/(xi-MX),(H-8-y2)/Math.max(1,y2-fy));
 const ex=MX-(xi-MX)*kk,ey=y2+(y2-fy)*kk;
 ln(c,MX,y2,ex,ey,'#f59e0b',1.8,null,0.8);ln(c,MX,y2,xi,fy,'#f59e0b',1.4,[6,5],0.8);
-c.fillStyle='#111827';c.beginPath();c.arc(MX,yH,3.5,0,7);c.fill();c.beginPath();c.arc(MX,y2,3.5,0,7);c.fill();
-tx(c,'虚线：反射光线的反向延长线',xi,fy-120,{col:'#c2410c',al:'center'});
+c.fillStyle='#1C1F24';c.beginPath();c.arc(MX,yH,3.5,0,7);c.fill();c.beginPath();c.arc(MX,y2,3.5,0,7);c.fill();
+tx(c,'虚线：反射光线的反向延长线',xi,fy-120,{col:'#C2410C',al:'center'});
 }
 setHTML(out,'物距 <b>u = '+st.d.toFixed(1)+' cm</b>，像距 <b>v = '+st.d.toFixed(1)+' cm</b> → <b>像和物到镜面的距离相等</b>；像与物大小相等、左右相反，连线垂直于镜面；因为是反射光线的反向延长线相交而成，所以是<b>虚像</b>（光屏接不到）。'+(rs.checked?'<br>镜后的蜡烛与像完全重合——等效替代法确定像的位置。':''));
 }};
@@ -2289,14 +2312,14 @@ demos.d16={draw(t){
 const u=st.u,f=st.f,fs=f*S,xo=LX-u*S,Py=AY-HP;
 $('#v16u').textContent=u.toFixed(1)+' cm';$('#v16f').textContent=f+' cm';
 c.fillStyle='#fff';c.fillRect(0,0,W,H);
-ln(c,10,AY,W-10,AY,'#475569',1.5);
+ln(c,10,AY,W-10,AY,'#4A4F57',1.5);
 // 焦点
 [[-2,'2F'],[-1,'F'],[1,'F'],[2,'2F']].forEach(a=>{const x=LX+a[0]*fs;if(x>8&&x<W-8){c.fillStyle='#0f172a';c.beginPath();c.arc(x,AY,4,0,7);c.fill();tx(c,a[1],x,AY+20,{al:'center',col:'#0f172a',b:1});}});
 // 透镜
-c.beginPath();c.moveTo(LX,70);c.quadraticCurveTo(LX+34,AY,LX,430);c.quadraticCurveTo(LX-34,AY,LX,70);c.fillStyle='rgba(125,211,252,.55)';c.fill();c.strokeStyle='#0284c7';c.lineWidth=2;c.stroke();
-ah(c,LX,100,LX,68,'#0284c7',9);ah(c,LX,400,LX,432,'#0284c7',9);
+c.beginPath();c.moveTo(LX,70);c.quadraticCurveTo(LX+34,AY,LX,430);c.quadraticCurveTo(LX-34,AY,LX,70);c.fillStyle='rgba(125,211,252,.55)';c.fill();c.strokeStyle='#0C8599';c.lineWidth=2;c.stroke();
+ah(c,LX,100,LX,68,'#0C8599',9);ah(c,LX,400,LX,432,'#0C8599',9);
 // 物
-ln(c,xo,AY,xo,Py,'#dc2626',4);ah(c,xo,Py+14,xo,Py,'#dc2626',12);tx(c,'物',xo,AY+34,{al:'center',col:'#dc2626',b:1});
+ln(c,xo,AY,xo,Py,'#C92A2A',4);ah(c,xo,Py+14,xo,Py,'#C92A2A',12);tx(c,'物',xo,AY+34,{al:'center',col:'#C92A2A',b:1});
 // 像
 const noImg=Math.abs(u-f)<0.15;
 let v=noImg?Infinity:u*f/(u-f);
@@ -2306,12 +2329,12 @@ const virt=!noImg&&v<0;
 // 三条光线
 const slA=HP/fs,yA=x=>Py+slA*(x-LX);
 const rays=[];
-rays.push({col:'#dc2626',pts:[[xo,Py],[LX,Py],[W-5,yA(W-5)]],hit:[LX,Py]});
+rays.push({col:'#C92A2A',pts:[[xo,Py],[LX,Py],[W-5,yA(W-5)]],hit:[LX,Py]});
 const slB=(AY-Py)/(LX-xo),yB=x=>Py+slB*(x-xo);
-rays.push({col:'#16a34a',pts:[[xo,Py],[LX,AY],[W-5,yB(W-5)]],hit:[LX,AY]});
+rays.push({col:'#15803D',pts:[[xo,Py],[LX,AY],[W-5,yB(W-5)]],hit:[LX,AY]});
 const yl=Py+HP*u/(u-f||1e-9);
 const cOK=!noImg&&yl>72&&yl<428;
-if(cOK)rays.push({col:'#2563eb',pts:[[xo,Py],[LX,yl],[W-5,yl]],hit:[LX,yl]});
+if(cOK)rays.push({col:'#1D5FA6',pts:[[xo,Py],[LX,yl],[W-5,yl]],hit:[LX,yl]});
 rays.forEach(r=>{c.save();c.strokeStyle=r.col;c.lineWidth=2;c.beginPath();c.moveTo(r.pts[0][0],r.pts[0][1]);for(let k=1;k<r.pts.length;k++)c.lineTo(r.pts[k][0],r.pts[k][1]);c.stroke();c.restore();});
 if(virt&&vis){c.save();c.setLineDash([6,5]);c.lineWidth=1.6;
 rays.forEach(r=>{c.strokeStyle=r.col;c.beginPath();c.moveTo(r.hit[0],r.hit[1]);c.lineTo(xi,yi);c.stroke();});c.restore();}
@@ -2320,7 +2343,7 @@ if(!virt){c.fillStyle='rgba(148,163,184,.25)';c.fillRect(xi-3,110,6,300);tx(c,'�
 else{c.save();c.setLineDash([6,4]);ln(c,xi,AY,xi,yi,'#7c3aed',3);c.restore();ah(c,xi,yi+14,xi,yi,'#7c3aed',12);tx(c,'虚像',xi-8,yi-6,{col:'#7c3aed',b:1,al:'right'});}
 }
 // 图例
-tx(c,'平行光→过焦点',16,28,{col:'#dc2626',b:1,size:13});tx(c,'过光心→不偏折',16,48,{col:'#16a34a',b:1,size:13});tx(c,cOK?'过焦点→平行光':'过焦点光线射不到透镜',16,68,{col:'#2563eb',b:1,size:13});
+tx(c,'平行光→过焦点',16,28,{col:'#C92A2A',b:1,size:13});tx(c,'过光心→不偏折',16,48,{col:'#15803D',b:1,size:13});tx(c,cOK?'过焦点→平行光':'过焦点光线射不到透镜',16,68,{col:'#1D5FA6',b:1,size:13});
 const k=cls(u,f);
 document.querySelectorAll('#t16 tr[data-k]').forEach(r=>r.classList.toggle('hl',r.dataset.k===k));
 let h='物距 <b>u = '+u.toFixed(1)+' cm</b>，焦距 f = '+f+' cm（2f = '+(2*f)+' cm）<br>';
@@ -2366,19 +2389,19 @@ deg=Math.min(100,(rr+bl)/N*100);
 if(open){tOpen+=dt;if(!rec&&deg>=50){rec=true;if(valid){res.unshift({T:T0,t:tOpen});res.length=Math.min(res.length,4);}}}
 c.fillStyle='#fff';c.fillRect(0,0,W,H);
 const hue=210-210*Tc/100;c.fillStyle='hsl('+hue+',70%,94%)';c.fillRect(BX,BY,BW,BH);
-c.strokeStyle='#334155';c.lineWidth=3;c.strokeRect(BX,BY,BW,BH);
-if(!open){c.fillStyle='#475569';c.fillRect(MID-3,BY,6,BH);tx(c,'隔板',MID,BY-8,{al:'center',col:'#475569',b:1});}
+c.strokeStyle='#6B6F76';c.lineWidth=3;c.strokeRect(BX,BY,BW,BH);
+if(!open){c.fillStyle='#4A4F57';c.fillRect(MID-3,BY,6,BH);tx(c,'隔板',MID,BY-8,{al:'center',col:'#4A4F57',b:1});}
 for(const p of ps){c.fillStyle=p.side===0?'#ef4444':'#3b82f6';c.beginPath();c.arc(p.x,p.y,R,0,7);c.fill();}
 // 温度计
-const tx0=62,ty0=BY+20,th=260;c.fillStyle='#fff';c.strokeStyle='#334155';c.lineWidth=2;c.fillRect(tx0-7,ty0,14,th);c.strokeRect(tx0-7,ty0,14,th);
+const tx0=62,ty0=BY+20,th=260;c.fillStyle='#fff';c.strokeStyle='#6B6F76';c.lineWidth=2;c.fillRect(tx0-7,ty0,14,th);c.strokeRect(tx0-7,ty0,14,th);
 c.fillStyle='#ef4444';const fh=th*Tc/100;c.fillRect(tx0-4,ty0+th-fh,8,fh);c.beginPath();c.arc(tx0,ty0+th+10,12,0,7);c.fill();c.stroke();
-for(let k=0;k<=100;k+=25){const y=ty0+th-th*k/100;ln(c,tx0+7,y,tx0+14,y,'#334155',1.5);tx(c,k+'',tx0+18,y+4,{size:11,col:'#64748b'});}
+for(let k=0;k<=100;k+=25){const y=ty0+th-th*k/100;ln(c,tx0+7,y,tx0+14,y,'#6B6F76',1.5);tx(c,k+'',tx0+18,y+4,{size:11,col:'#64748b'});}
 tx(c,Tc+' ℃',tx0,ty0-8,{al:'center',b:1,col:'#b91c1c'});
 // 混合度
 const by=388;tx(c,'混合程度',BX,by+4,{b:1});c.fillStyle='#e2e8f0';c.fillRect(BX+70,by-10,BW-70-90,16);c.fillStyle='#8b5cf6';c.fillRect(BX+70,by-10,(BW-70-90)*deg/100,16);
 tx(c,deg.toFixed(0)+'%',BX+BW-80,by+4,{b:1});
-tx(c,open?'已扩散 '+tOpen.toFixed(1)+' s':'隔板未抽掉',BX,by+32,{col:'#475569'});
-tx(c,'红色分子进入右半部分：'+rr+' 个　蓝色进入左半部分：'+bl+' 个',BX+130,by+32,{col:'#475569'});
+tx(c,open?'已扩散 '+tOpen.toFixed(1)+' s':'隔板未抽掉',BX,by+32,{col:'#4A4F57'});
+tx(c,'红色分子进入右半部分：'+rr+' 个　蓝色进入左半部分：'+bl+' 个',BX+130,by+32,{col:'#4A4F57'});
 let h='温度越高，分子无规则运动越剧烈，扩散越快。';
 if(res.length){h+='<br>混合到 50% 的用时：'+res.map(r=>'<b>'+r.T+' ℃ → '+r.t.toFixed(1)+' s</b>').join('　');}
 else h+='<br>抽掉隔板，等混合程度到 50% 会记录一次用时；换个温度再来一次做对比。';
@@ -2414,7 +2437,7 @@ const X0=440,X1=870,Y0=420,Y1=60,TMAX=110,TT=14;
 const gx=t=>X0+t/TT*(X1-X0),gy=T=>Y0-T/TMAX*(Y0-Y1);
 function tube(x0,pts,fcFn,Tcur,isCry,t){
 // 试管
-c.save();c.fillStyle='rgba(255,255,255,.7)';c.strokeStyle='#475569';c.lineWidth=3;c.beginPath();c.moveTo(x0,165);c.lineTo(x0,315);c.arc(x0+50,315,50,Math.PI,0,true);c.lineTo(x0+100,165);c.fill();c.stroke();c.restore();
+c.save();c.fillStyle='rgba(255,255,255,.7)';c.strokeStyle='#4A4F57';c.lineWidth=3;c.beginPath();c.moveTo(x0,165);c.lineTo(x0,315);c.arc(x0+50,315,50,Math.PI,0,true);c.lineTo(x0+100,165);c.fill();c.stroke();c.restore();
 const fc=fcFn,fa=smooth(40,90,Tcur);
 for(const p of pts){let ox,oy,col;
 if(isCry){const liq=p.rk<fc;const A=liq?5+Math.max(0,Tcur-48)/12:0.8+Math.max(0,Tcur-10)/40;
@@ -2433,27 +2456,27 @@ c.fillStyle='#fff';c.fillRect(0,0,W,H);
 c.fillStyle=mode==='heat'?'rgba(254,215,170,.55)':'rgba(186,230,253,.7)';c.fillRect(32,160,316,218);
 c.strokeStyle='#64748b';c.lineWidth=3;c.beginPath();c.moveTo(30,130);c.lineTo(30,380);c.lineTo(350,380);c.lineTo(350,130);c.stroke();
 tx(c,mode==='heat'?'热水浴加热':'冷水浴冷却',190,150,{al:'center',col:'#64748b',b:1});
-if(run||true){if(mode==='heat'){const fl=run?1+0.15*Math.sin(t*16):0.5;for(let k=0;k<5;k++){const x=90+k*55;c.fillStyle='#f97316';c.beginPath();c.moveTo(x-12,425);c.quadraticCurveTo(x,385-18*fl,x+12,425);c.fill();c.fillStyle='#fde047';c.beginPath();c.moveTo(x-6,425);c.quadraticCurveTo(x,402-8*fl,x+6,425);c.fill();}}
-else{for(let k=0;k<4;k++){c.fillStyle='rgba(125,211,252,.85)';c.fillRect(75+k*62,392,38,30);c.strokeStyle='#0284c7';c.lineWidth=1.5;c.strokeRect(75+k*62,392,38,30);}tx(c,'冰块',190,440,{al:'center',col:'#0369a1'});}}
+if(run||true){if(mode==='heat'){const fl=run?1+0.15*Math.sin(t*16):0.5;for(let k=0;k<5;k++){const x=90+k*55;c.fillStyle='#C2410C';c.beginPath();c.moveTo(x-12,425);c.quadraticCurveTo(x,385-18*fl,x+12,425);c.fill();c.fillStyle='#fde047';c.beginPath();c.moveTo(x-6,425);c.quadraticCurveTo(x,402-8*fl,x+6,425);c.fill();}}
+else{for(let k=0;k<4;k++){c.fillStyle='rgba(125,211,252,.85)';c.fillRect(75+k*62,392,38,30);c.strokeStyle='#0C8599';c.lineWidth=1.5;c.strokeRect(75+k*62,392,38,30);}tx(c,'冰块',190,440,{al:'center',col:'#0369a1'});}}
 tube(60,pc,fc,Tcr,true,t);tube(200,pa,0,Tam,false,t);
-tx(c,'晶体（海波）',110,128,{al:'center',b:1,col:'#1d4ed8'});tx(c,'非晶体（石蜡）',250,128,{al:'center',b:1,col:'#c2410c'});
-tx(c,Tcr.toFixed(1)+' ℃',110,182,{al:'center',b:1,size:16,col:'#1d4ed8'});tx(c,Tam.toFixed(1)+' ℃',250,182,{al:'center',b:1,size:16,col:'#c2410c'});
+tx(c,'晶体（海波）',110,128,{al:'center',b:1,col:'#1d4ed8'});tx(c,'非晶体（石蜡）',250,128,{al:'center',b:1,col:'#C2410C'});
+tx(c,Tcr.toFixed(1)+' ℃',110,182,{al:'center',b:1,size:16,col:'#1d4ed8'});tx(c,Tam.toFixed(1)+' ℃',250,182,{al:'center',b:1,size:16,col:'#C2410C'});
 const stC=fc<=0?'固态':(fc>=1?'液态':'固液共存'),fa=smooth(40,90,Tam),stA=fa<0.08?'固态':(fa>0.92?'液态':'变软（固液之间）');
-tx(c,stC,110,462,{al:'center',b:1,col:'#1d4ed8'});tx(c,stA,250,462,{al:'center',b:1,col:'#c2410c'});
+tx(c,stC,110,462,{al:'center',b:1,col:'#1d4ed8'});tx(c,stA,250,462,{al:'center',b:1,col:'#C2410C'});
 // 图表
 c.strokeStyle='#e5e7eb';c.lineWidth=1;for(let T=0;T<=100;T+=20){ln(c,X0,gy(T),X1,gy(T),'#e5e7eb',1);tx(c,T+'',X0-8,gy(T)+4,{al:'right',size:12,col:'#64748b'});}
 for(let k=0;k<=TT;k+=2){ln(c,gx(k),Y0,gx(k),Y1,'#f1f5f9',1);tx(c,k+'',gx(k),Y0+16,{al:'center',size:12,col:'#64748b'});}
-ln(c,X0,Y0,X1,Y0,'#334155',2);ln(c,X0,Y0,X0,Y1-6,'#334155',2);
-tx(c,'时间 t / min',X1,Y0+36,{al:'right',col:'#334155'});tx(c,'温度 T / ℃',X0-34,Y1-14,{col:'#334155'});
+ln(c,X0,Y0,X1,Y0,'#6B6F76',2);ln(c,X0,Y0,X0,Y1-6,'#6B6F76',2);
+tx(c,'时间 t / min',X1,Y0+36,{al:'right',col:'#6B6F76'});tx(c,'温度 T / ℃',X0-34,Y1-14,{col:'#6B6F76'});
 tx(c,mode==='heat'?'熔化曲线':'凝固曲线',X0+110,Y1-14,{b:1,size:16});
-if(hist.some(p=>p.pl)){ln(c,X0,gy(48),X1,gy(48),'#93c5fd',1.5,[6,5]);tx(c,(mode==='heat'?'熔点 ':'凝固点 ')+'48 ℃',X1,gy(48)-6,{al:'right',col:'#2563eb',size:13});}
+if(hist.some(p=>p.pl)){ln(c,X0,gy(48),X1,gy(48),'#93c5fd',1.5,[6,5]);tx(c,(mode==='heat'?'熔点 ':'凝固点 ')+'48 ℃',X1,gy(48)-6,{al:'right',col:'#1D5FA6',size:13});}
 const pl=(key,col)=>{c.save();c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='round';c.beginPath();hist.forEach((p,i)=>i?c.lineTo(gx(p.t),gy(p[key])):c.moveTo(gx(p.t),gy(p[key])));c.stroke();c.restore();};
-pl('a','#ea580c');pl('c','#2563eb');
+pl('a','#ea580c');pl('c','#1D5FA6');
 // 平台高亮
-c.save();c.strokeStyle='#dc2626';c.lineWidth=5;c.beginPath();let on=false;hist.forEach(p=>{if(p.pl){on?c.lineTo(gx(p.t),gy(p.c)):c.moveTo(gx(p.t),gy(p.c));on=true;}else on=false;});c.stroke();c.restore();
+c.save();c.strokeStyle='#C92A2A';c.lineWidth=5;c.beginPath();let on=false;hist.forEach(p=>{if(p.pl){on?c.lineTo(gx(p.t),gy(p.c)):c.moveTo(gx(p.t),gy(p.c));on=true;}else on=false;});c.stroke();c.restore();
 const last=hist[hist.length-1];
-c.fillStyle='#2563eb';c.beginPath();c.arc(gx(last.t),gy(last.c),5,0,7);c.fill();c.fillStyle='#ea580c';c.beginPath();c.arc(gx(last.t),gy(last.a),5,0,7);c.fill();
-tx(c,'● 晶体',X1-150,Y1+6,{col:'#2563eb',b:1});tx(c,'● 非晶体',X1-80,Y1+6,{col:'#ea580c',b:1});
+c.fillStyle='#1D5FA6';c.beginPath();c.arc(gx(last.t),gy(last.c),5,0,7);c.fill();c.fillStyle='#ea580c';c.beginPath();c.arc(gx(last.t),gy(last.a),5,0,7);c.fill();
+tx(c,'● 晶体',X1-150,Y1+6,{col:'#1D5FA6',b:1});tx(c,'● 非晶体',X1-80,Y1+6,{col:'#ea580c',b:1});
 let h='时间 <b>'+tm.toFixed(1)+' min</b>　晶体 <b>'+Tcr.toFixed(1)+' ℃（'+stC+'）</b>　非晶体 <b>'+Tam.toFixed(1)+' ℃（'+stA+'）</b>';
 if(fc>0&&fc<1)h+='<br>晶体正在'+(mode==='heat'?'熔化：持续吸热，温度保持在熔点 48 ℃ 不变（红色水平段）':'凝固：持续放热，温度保持在凝固点 48 ℃ 不变（红色水平段）');
 else h+='<br>晶体有固定的熔点；非晶体没有固定熔点，边'+(mode==='heat'?'吸热边升温，逐渐变软变稀':'放热边降温，逐渐变硬')+'。';
@@ -2484,7 +2507,7 @@ function upd(){st.f=+rf.value;st.A=+ra.value;st.tm=sm.value;calcPeak();applyAudi
 demos.d19={draw(t){
 const f=st.f,A=st.A;
 c.fillStyle='#fff';c.fillRect(0,0,W,H);
-c.fillStyle='#f8fafc';c.fillRect(0,0,W,238);ln(c,0,238,W,238,'#e5e7eb',1);
+c.fillStyle='#FFFFFF';c.fillRect(0,0,W,238);ln(c,0,238,W,238,'#e5e7eb',1);
 // 声波
 c.save();c.beginPath();c.rect(0,0,W,238);c.clip();
 const cx=110,wy=130,lam=Math.max(12,Math.min(300,340/f*60)),Rmax=800;
@@ -2492,20 +2515,20 @@ for(let r=((t*140)%lam);r<Rmax;r+=lam){const al=Math.max(0,A*0.85*(1-r/Rmax));c.
 c.restore();
 // 音叉
 const vf=3+5*(f-100)/1100,ph=2*Math.PI*vf*t,d=A*12*Math.sin(ph);
-c.save();c.strokeStyle='#475569';c.lineWidth=7;c.lineCap='round';
+c.save();c.strokeStyle='#4A4F57';c.lineWidth=7;c.lineCap='round';
 c.beginPath();c.moveTo(cx-14-d,70);c.lineTo(cx-14,190);c.arc(cx,190,14,Math.PI,0,true);c.lineTo(cx+14+d,70);c.stroke();
 c.beginPath();c.moveTo(cx,204);c.lineTo(cx,228);c.stroke();c.restore();
 // 乒乓球
 const th=A*0.6*Math.abs(Math.sin(ph/2)),px=cx+22,py=8,Lb=98,bx=px+Lb*Math.sin(th),by=py+Lb*Math.cos(th);
-ln(c,px,py,bx,by,'#94a3b8',1.2);c.fillStyle='#fff';c.strokeStyle='#f97316';c.lineWidth=2;c.beginPath();c.arc(bx,by,8,0,7);c.fill();c.stroke();
-tx(c,'乒乓球',cx+62,34,{size:12,col:'#c2410c'});tx(c,'音叉',cx+30,222,{col:'#475569',b:1,size:13});
+ln(c,px,py,bx,by,'#B4B1A6',1.2);c.fillStyle='#fff';c.strokeStyle='#C2410C';c.lineWidth=2;c.beginPath();c.arc(bx,by,8,0,7);c.fill();c.stroke();
+tx(c,'乒乓球',cx+62,34,{size:12,col:'#C2410C'});tx(c,'音叉',cx+30,222,{col:'#4A4F57',b:1,size:13});
 tx(c,'声波向外传播（示意，频率越高波长越短）',W-16,24,{al:'right',col:'#64748b',size:13});
 // 示波器
 const x0=40,x1=860,yc=372,hh=88,TW=0.01;
 c.fillStyle='#0f172a';c.fillRect(x0,yc-hh-12,x1-x0,2*hh+24);
 c.strokeStyle='#1e3a5f';c.lineWidth=1;for(let k=0;k<=10;k++){const x=x0+(x1-x0)*k/10;ln(c,x,yc-hh-12,x,yc+hh+12,'#1e3a5f',1);}
 for(let k=-2;k<=2;k++)ln(c,x0,yc+k*hh/2,x1,yc+k*hh/2,k===0?'#3b5b8a':'#1e3a5f',1);
-tx(c,'波形（横轴 10 ms；每格 1 ms）',x0,yc-hh-20,{col:'#475569',size:13});/* title above scope */
+tx(c,'波形（横轴 10 ms；每格 1 ms）',x0,yc-hh-20,{col:'#4A4F57',size:13});/* title above scope */
 const t0=(t*0.0004);const hv=HARM[st.tm];
 const path=(fn,col,w,dash)=>{c.save();c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.beginPath();for(let px2=0;px2<=x1-x0;px2+=2){const tt=px2/(x1-x0)*TW+t0,y=yc-fn(tt)*hh;px2?c.lineTo(x0+px2,y):c.moveTo(x0+px2,y);}c.stroke();c.restore();};
 if(st.tm!=='fork')path(tt=>A*Math.sin(2*Math.PI*f*tt),'rgba(148,163,184,.8)',1.5,[5,5]);
@@ -2535,7 +2558,7 @@ APP.attach('sound',  {run:(t,dt)=>demos.d19.draw(t,dt),leave:()=>{try{window.snd
 'use strict';
 /* ===================== 公共函数 ===================== */
 const TAU=Math.PI*2, PI=Math.PI;
-const FONT='"Microsoft YaHei","微软雅黑","PingFang SC","Noto Sans SC",sans-serif';
+const FONT='"Microsoft YaHei","微软雅黑",system-ui,sans-serif';
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2549,11 +2572,11 @@ function setupCanvas(id,w,h){
   c.width=w*dpr;c.height=h*dpr;c.style.aspectRatio=w+'/'+h;
   const ctx=c.getContext('2d');
   const S={c,ctx,W:w,H:h,dpr};
-  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
+  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
   S.pos=e=>{const r=c.getBoundingClientRect(),p=(e.touches&&e.touches[0])||e;return [(p.clientX-r.left)*w/r.width,(p.clientY-r.top)*h/r.height];};
   return S;
 }
-function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+(o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#2b3445';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
+function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+Math.max(13,o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#1C1F24';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
 function poly(ctx,pts,color,w,dash){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
 function rrect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function circ(ctx,x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}}
@@ -2616,7 +2639,7 @@ demos.d1={frame(dt){
   // 绳与测力计
   const bodyTop=yTop-210,bodyBot=yTop-90;
   ctx.strokeStyle='#4a5568';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,bodyBot);ctx.lineTo(cx,yTop);ctx.stroke();
-  ctx.fillStyle=o.col;ctx.strokeStyle='#2b3445';ctx.lineWidth=2;rrect(ctx,ox,yTop,70,70,4);ctx.fill();ctx.stroke();
+  ctx.fillStyle=o.col;ctx.strokeStyle='#1C1F24';ctx.lineWidth=2;rrect(ctx,ox,yTop,70,70,4);ctx.fill();ctx.stroke();
   if(ob==='wood'){ctx.strokeStyle='rgba(120,80,30,0.35)';ctx.lineWidth=1.5;for(let k=1;k<4;k++){ctx.beginPath();ctx.moveTo(ox+4,yTop+k*17);ctx.lineTo(ox+66,yTop+k*17);ctx.stroke();}}
   txt(ctx,o.n,cx,yTop+40,{a:'center',s:14,w:'bold',c:'#fff'});
   // 水面之下的物体略带蓝色
@@ -2633,32 +2656,32 @@ demos.d1={frame(dt){
   const ax=cr+64,aw=110,ab=540,at=440;
   ctx.fillStyle=wc;ctx.fillRect(ax-aw/2+1,ab-coll-2,aw-2,coll+2);
   ctx.strokeStyle='#7d8aa3';ctx.lineWidth=3.5;ctx.beginPath();ctx.moveTo(ax-aw/2,at);ctx.lineTo(ax-aw/2,ab);ctx.lineTo(ax+aw/2,ab);ctx.lineTo(ax+aw/2,at);ctx.stroke();
-  txt(ctx,'接水杯（排开的水）',ax,at-8,{a:'center',s:12,c:'#6b7690'});
-  txt(ctx,'溢水杯',cl+8,cb-8,{s:12,c:'#6b7690'});
+  txt(ctx,'接水杯（排开的水）',ax,at-8,{a:'center',s:12,c:'#4A4F57'});
+  txt(ctx,'溢水杯',cl+8,cb-8,{s:12,c:'#4A4F57'});
   // 弹簧测力计
-  ctx.fillStyle='#fff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;rrect(ctx,cx-20,bodyTop,40,bodyBot-bodyTop,6);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;rrect(ctx,cx-20,bodyTop,40,bodyBot-bodyTop,6);ctx.fill();ctx.stroke();
   ctx.strokeStyle='#4a5568';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,bodyTop);ctx.lineTo(cx,bodyTop-18);ctx.stroke();ctx.beginPath();ctx.arc(cx,bodyTop-24,6,0,TAU);ctx.stroke();
-  for(let k=0;k<=10;k++){const y=bodyTop+14+k/10*92;ctx.strokeStyle='#8a94a6';ctx.lineWidth=k%5===0?2:1;ctx.beginPath();ctx.moveTo(cx-20,y);ctx.lineTo(cx-(k%5===0?8:13),y);ctx.stroke();if(k%2===0)txt(ctx,String(k),cx-24,y+4,{a:'right',s:10,c:'#6b7690'});}
+  for(let k=0;k<=10;k++){const y=bodyTop+14+k/10*92;ctx.strokeStyle='#6B6F76';ctx.lineWidth=k%5===0?2:1;ctx.beginPath();ctx.moveTo(cx-20,y);ctx.lineTo(cx-(k%5===0?8:13),y);ctx.stroke();if(k%2===0)txt(ctx,String(k),cx-24,y+4,{a:'right',s:10,c:'#4A4F57'});}
   const py=bodyTop+14+read/10*92;
-  ctx.strokeStyle='#e5483b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,py);ctx.lineTo(cx+16,py);ctx.stroke();
-  txt(ctx,fmt(read,2)+' N',cx+30,py+4,{s:14,w:'bold',c:'#e5483b'});
-  txt(ctx,'N',cx+8,bodyTop+10,{s:10,c:'#6b7690'});
-  if(floating)txt(ctx,'漂浮：绳子松弛',cx+30,yTop-6,{s:12,c:'#e5873b',w:'bold'});
+  ctx.strokeStyle='#C92A2A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx-16,py);ctx.lineTo(cx+16,py);ctx.stroke();
+  txt(ctx,fmt(read,2)+' N',cx+30,py+4,{s:14,w:'bold',c:'#C92A2A'});
+  txt(ctx,'N',cx+8,bodyTop+10,{s:10,c:'#4A4F57'});
+  if(floating)txt(ctx,'漂浮：绳子松弛',cx+30,yTop-6,{s:12,c:'#C2410C',w:'bold'});
   // ---- 右侧条形图 ----
-  ctx.fillStyle='#fff';rrect(ctx,590,24,290,330,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'各力的大小（N）',606,48,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,590,24,290,330,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'各力的大小（N）',606,48,{s:13,c:'#4A4F57'});
   const base=322,hmax=220,sc=hmax/10;
   ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(606,base);ctx.lineTo(866,base);ctx.stroke();
-  const bars=[['物重 G',G,'#7d8696'],['浮力 F浮',F,'#2f6fe4'],['示数 F示',read,'#e5483b'],['排水重 G排',P.Gp,'#2e9d68']];
-  bars.forEach((b,i)=>{const x=618+i*64,h=b[1]*sc;ctx.fillStyle=b[2];ctx.fillRect(x,base-h,42,h);txt(ctx,fmt(b[1],2),x+21,base-h-6,{a:'center',s:12,w:'bold',c:'#2b3445'});txt(ctx,b[0],x+21,base+16,{a:'center',s:11,c:'#6b7690'});});
+  const bars=[['物重 G',G,'#7d8696'],['浮力 F浮',F,'#1D5FA6'],['示数 F示',read,'#C92A2A'],['排水重 G排',P.Gp,'#15803D']];
+  bars.forEach((b,i)=>{const x=618+i*64,h=b[1]*sc;ctx.fillStyle=b[2];ctx.fillRect(x,base-h,42,h);txt(ctx,fmt(b[1],2),x+21,base-h-6,{a:'center',s:12,w:'bold',c:'#1C1F24'});txt(ctx,b[0],x+21,base+16,{a:'center',s:11,c:'#4A4F57'});});
   // ---- 公式 ----
-  ctx.fillStyle='#fff';rrect(ctx,590,368,290,176,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.stroke();
+  ctx.fillStyle='#fff';rrect(ctx,590,368,290,176,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.stroke();
   const lines=[
-    ['称重法：F浮 = G − F示',fmt(G,2)+' − '+fmt(read,2)+' = '+fmt(F,2)+' N','#2f6fe4'],
-    ['原理：F浮 = ρ液·g·V排',fmt(l.rho,1)+'×10×'+fmt(f*100,0)+'cm³ = '+fmt(F,2)+' N','#2f6fe4'],
-    ['排开的水重：G排',fmt(P.Gp,2)+' N','#2e9d68']];
-  lines.forEach((r,i)=>{txt(ctx,r[0],606,396+i*40,{s:12,c:'#6b7690'});txt(ctx,r[1],606,414+i*40,{s:14,w:'bold',c:r[2]});});
-  txt(ctx,'F浮 = G排',730,530,{a:'center',s:16,w:'bold',c:'#2e9d68'});txt(ctx,'（收集杯水量跟随当前排开的水）',730,545,{a:'center',s:10,c:'#8a94a6'});
+    ['称重法：F浮 = G − F示',fmt(G,2)+' − '+fmt(read,2)+' = '+fmt(F,2)+' N','#1D5FA6'],
+    ['原理：F浮 = ρ液·g·V排',fmt(l.rho,1)+'×10×'+fmt(f*100,0)+'cm³ = '+fmt(F,2)+' N','#1D5FA6'],
+    ['排开的水重：G排',fmt(P.Gp,2)+' N','#15803D']];
+  lines.forEach((r,i)=>{txt(ctx,r[0],606,396+i*40,{s:12,c:'#4A4F57'});txt(ctx,r[1],606,414+i*40,{s:14,w:'bold',c:r[2]});});
+  txt(ctx,'F浮 = G排',730,530,{a:'center',s:16,w:'bold',c:'#15803D'});txt(ctx,'（收集杯水量跟随当前排开的水）',730,545,{a:'center',s:10,c:'#6B6F76'});
   // ---- 讲解 ----
   let h;
   if(floating)h='<b>ρ物 &lt; ρ液，物体漂浮</b>：F浮 = G，测力计示数为 0。此时 V排 = G/(ρ液g)，只有一部分在水下。';
@@ -2690,30 +2713,30 @@ function leverMode(dt){
   const c=Math.cos(th),s=Math.sin(th);
   txt(ctx,'杠杆平衡条件：动力 × 动力臂 = 阻力 × 阻力臂',30,36,{w:'bold',s:15});
   // 支点
-  ctx.fillStyle='#8a94a6';ctx.beginPath();ctx.moveTo(px,py+6);ctx.lineTo(px-26,py+62);ctx.lineTo(px+26,py+62);ctx.closePath();ctx.fill();
-  txt(ctx,'支点 O',px,py+82,{a:'center',s:12,c:'#6b7690'});
+  ctx.fillStyle='#6B6F76';ctx.beginPath();ctx.moveTo(px,py+6);ctx.lineTo(px-26,py+62);ctx.lineTo(px+26,py+62);ctx.closePath();ctx.fill();
+  txt(ctx,'支点 O',px,py+82,{a:'center',s:12,c:'#4A4F57'});
   // 杆
   ctx.save();ctx.translate(px,py);ctx.rotate(th);
   ctx.fillStyle='#d9b27a';ctx.strokeStyle='#8a6a3a';ctx.lineWidth=2;rrect(ctx,-5.4*u,-8,10.8*u,16,3);ctx.fill();ctx.stroke();
-  for(let k=-5;k<=5;k++){if(!k)continue;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(k*u,-8);ctx.lineTo(k*u,-14);ctx.stroke();txt(ctx,String(Math.abs(k)),k*u,-18,{a:'center',s:11,c:'#6b7690'});}
+  for(let k=-5;k<=5;k++){if(!k)continue;ctx.strokeStyle='#8a6a3a';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(k*u,-8);ctx.lineTo(k*u,-14);ctx.stroke();txt(ctx,String(Math.abs(k)),k*u,-18,{a:'center',s:11,c:'#4A4F57'});}
   ctx.restore();
-  circ(ctx,px,py,6,'#fff','#2b3445',2);
+  circ(ctx,px,py,6,'#fff','#1C1F24',2);
   const hl=[px-L1*u*c,py-L1*u*s],hr=[px+L2*u*c,py+L2*u*s];
-  const bl=weightStack(hl[0],hl[1],F1,'#e5873b'),br=weightStack(hr[0],hr[1],F2,'#2f6fe4');
-  txt(ctx,'F₁ = '+F1+' N',hl[0],bl+18,{a:'center',s:13,w:'bold',c:'#e5873b'});txt(ctx,'F₂ = '+F2+' N',hr[0],br+18,{a:'center',s:13,w:'bold',c:'#2f6fe4'});
+  const bl=weightStack(hl[0],hl[1],F1,'#C2410C'),br=weightStack(hr[0],hr[1],F2,'#1D5FA6');
+  txt(ctx,'F₁ = '+F1+' N',hl[0],bl+18,{a:'center',s:13,w:'bold',c:'#C2410C'});txt(ctx,'F₂ = '+F2+' N',hr[0],br+18,{a:'center',s:13,w:'bold',c:'#1D5FA6'});
   // 力臂标注
   const yb=470;ctx.setLineDash([4,4]);ctx.strokeStyle='#b9bfcc';ctx.lineWidth=1.2;
   [hl,hr].forEach(h=>{ctx.beginPath();ctx.moveTo(h[0],Math.max(h[1],bl,br)>yb?h[1]:Math.max(bl,br)+30);ctx.lineTo(h[0],yb);ctx.stroke();});
   ctx.beginPath();ctx.moveTo(px,py+62);ctx.lineTo(px,yb);ctx.stroke();ctx.setLineDash([]);
-  arrow(ctx,px-6,yb,hl[0]+4,yb,'#e5873b',2,8);arrow(ctx,px+6,yb,hr[0]-4,yb,'#2f6fe4',2,8);
-  txt(ctx,'L₁ = '+L1+' 格',(px+hl[0])/2,yb+18,{a:'center',s:13,w:'bold',c:'#e5873b'});txt(ctx,'L₂ = '+L2+' 格',(px+hr[0])/2,yb+18,{a:'center',s:13,w:'bold',c:'#2f6fe4'});
+  arrow(ctx,px-6,yb,hl[0]+4,yb,'#C2410C',2,8);arrow(ctx,px+6,yb,hr[0]-4,yb,'#1D5FA6',2,8);
+  txt(ctx,'L₁ = '+L1+' 格',(px+hl[0])/2,yb+18,{a:'center',s:13,w:'bold',c:'#C2410C'});txt(ctx,'L₂ = '+L2+' 格',(px+hr[0])/2,yb+18,{a:'center',s:13,w:'bold',c:'#1D5FA6'});
   // 比较
   const a=F1*L1,b=F2*L2,cmp=a===b?'＝':a>b?'＞':'＜';
-  ctx.fillStyle='#fff';rrect(ctx,230,56,440,64,10);ctx.fill();ctx.strokeStyle=a===b?'#2e9d68':'#dfe3ea';ctx.lineWidth=2;ctx.stroke();
-  txt(ctx,'F₁×L₁ = '+F1+'×'+L1+' = '+a,300,96,{a:'center',s:16,w:'bold',c:'#e5873b'});
-  txt(ctx,cmp,450,98,{a:'center',s:26,w:'bold',c:a===b?'#2e9d68':'#e5483b'});
-  txt(ctx,'F₂×L₂ = '+F2+'×'+L2+' = '+b,600,96,{a:'center',s:16,w:'bold',c:'#2f6fe4'});
-  txt(ctx,a===b?'杠杆平衡':a>b?'左端下沉':'右端下沉',450,134,{a:'center',s:14,w:'bold',c:a===b?'#2e9d68':'#e5483b'});
+  ctx.fillStyle='#fff';rrect(ctx,230,56,440,64,10);ctx.fill();ctx.strokeStyle=a===b?'#15803D':'#D6D4CC';ctx.lineWidth=2;ctx.stroke();
+  txt(ctx,'F₁×L₁ = '+F1+'×'+L1+' = '+a,300,96,{a:'center',s:16,w:'bold',c:'#C2410C'});
+  txt(ctx,cmp,450,98,{a:'center',s:26,w:'bold',c:a===b?'#15803D':'#C92A2A'});
+  txt(ctx,'F₂×L₂ = '+F2+'×'+L2+' = '+b,600,96,{a:'center',s:16,w:'bold',c:'#1D5FA6'});
+  txt(ctx,a===b?'杠杆平衡':a>b?'左端下沉':'右端下沉',450,134,{a:'center',s:14,w:'bold',c:a===b?'#15803D':'#C92A2A'});
   setNote('f2-note',a===b?'<b>F₁L₁ = F₂L₂，杠杆平衡。</b><br>力臂是支点到<b>力的作用线</b>的垂直距离。试着改一个量，再调另一个量让它重新平衡。':'F₁L₁ '+(a>b?'&gt;':'&lt;')+' F₂L₂，'+(a>b?'左':'右')+'端下沉。<br>想让它平衡：'+(a>b?'增大 F₂ 或 L₂，或减小 F₁ 或 L₁。':'增大 F₁ 或 L₁，或减小 F₂ 或 L₂。'));
 }
 const KD={pry:{f:2,xl:0,xe:10,eff:'down',name:'撬棒（省力杠杆）',ex:'撬棒、羊角锤、扳手、独轮车'},tweezer:{f:0,xl:10,xe:3,eff:'up',name:'镊子（费力杠杆）',ex:'镊子、钓鱼竿、筷子、船桨'},balance:{f:5,xl:0,xe:10,eff:'down',name:'天平（等臂杠杆）',ex:'天平、跷跷板、定滑轮'}};
@@ -2722,39 +2745,39 @@ function kindMode(dt){
   const a=0.11*Math.sin(t*1.6),c=Math.cos(a),s=Math.sin(a);
   txt(ctx,k.name,30,36,{w:'bold',s:15});
   const P=x=>[fx+(x-k.f)*u*c,y0+(x-k.f)*u*s];
-  ctx.fillStyle='#8a94a6';ctx.beginPath();ctx.moveTo(fx,y0+6);ctx.lineTo(fx-24,y0+58);ctx.lineTo(fx+24,y0+58);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#6B6F76';ctx.beginPath();ctx.moveTo(fx,y0+6);ctx.lineTo(fx-24,y0+58);ctx.lineTo(fx+24,y0+58);ctx.closePath();ctx.fill();
   ctx.save();ctx.translate(fx,y0);ctx.rotate(a);ctx.fillStyle='#d9b27a';ctx.strokeStyle='#8a6a3a';ctx.lineWidth=2;rrect(ctx,(0-k.f)*u-10,-8,10*u+20,16,3);ctx.fill();ctx.stroke();ctx.restore();
-  circ(ctx,fx,y0,6,'#fff','#2b3445',2);txt(ctx,'支点 O',fx,y0+78,{a:'center',s:12,c:'#6b7690'});
+  circ(ctx,fx,y0,6,'#fff','#1C1F24',2);txt(ctx,'支点 O',fx,y0+78,{a:'center',s:12,c:'#4A4F57'});
   const pl=P(k.xl),pe=P(k.xe);
   // 阻力
-  const gl=60;arrow(ctx,pl[0],pl[1]+4,pl[0],pl[1]+4+gl,'#2b3445',4,12);txt(ctx,'阻力 G=10N',pl[0],pl[1]+gl+26,{a:'center',s:13,w:'bold',c:'#2b3445'});
+  const gl=60;arrow(ctx,pl[0],pl[1]+4,pl[0],pl[1]+4+gl,'#1C1F24',4,12);txt(ctx,'阻力 G=10N',pl[0],pl[1]+gl+26,{a:'center',s:13,w:'bold',c:'#1C1F24'});
   // 动力
   const fl=clamp(F*3.2,14,150);
-  if(k.eff==='down'){arrow(ctx,pe[0],pe[1]+4,pe[0],pe[1]+4+fl,'#2f6fe4',4,12);txt(ctx,'动力 F='+fmt(F,1)+'N',pe[0],pe[1]+fl+26,{a:'center',s:13,w:'bold',c:'#2f6fe4'});}
-  else{arrow(ctx,pe[0],pe[1]+4+fl,pe[0],pe[1]+4,'#2f6fe4',4,12);txt(ctx,'动力 F='+fmt(F,1)+'N',pe[0],pe[1]+fl+26,{a:'center',s:13,w:'bold',c:'#2f6fe4'});}
+  if(k.eff==='down'){arrow(ctx,pe[0],pe[1]+4,pe[0],pe[1]+4+fl,'#1D5FA6',4,12);txt(ctx,'动力 F='+fmt(F,1)+'N',pe[0],pe[1]+fl+26,{a:'center',s:13,w:'bold',c:'#1D5FA6'});}
+  else{arrow(ctx,pe[0],pe[1]+4+fl,pe[0],pe[1]+4,'#1D5FA6',4,12);txt(ctx,'动力 F='+fmt(F,1)+'N',pe[0],pe[1]+fl+26,{a:'center',s:13,w:'bold',c:'#1D5FA6'});}
   // 力臂
   const yb=470;ctx.setLineDash([4,4]);ctx.strokeStyle='#b9bfcc';ctx.lineWidth=1.2;[pl,pe].forEach(p=>{ctx.beginPath();ctx.moveTo(p[0],p[1]+8);ctx.lineTo(p[0],yb);ctx.stroke();});ctx.beginPath();ctx.moveTo(fx,y0+58);ctx.lineTo(fx,yb);ctx.stroke();ctx.setLineDash([]);
   const dim=(x1,x2,lab,col)=>{if(Math.abs(x2-x1)<8)return;arrow(ctx,x1,yb,x2,yb,col,2,8);arrow(ctx,x2,yb,x1,yb,col,2,8);txt(ctx,lab,(x1+x2)/2,yb+18,{a:'center',s:13,w:'bold',c:col});};
-  dim(fx,pe[0],'动力臂 l₁='+l1+' 格','#2f6fe4');
-  const yb2=498;ctx.setLineDash([]);if(Math.abs(pl[0]-fx)>8){arrow(ctx,fx,yb2,pl[0],yb2,'#2b3445',2,8);arrow(ctx,pl[0],yb2,fx,yb2,'#2b3445',2,8);txt(ctx,'阻力臂 l₂='+l2+' 格',(fx+pl[0])/2,yb2+17,{a:'center',s:13,w:'bold',c:'#2b3445'});}
+  dim(fx,pe[0],'动力臂 l₁='+l1+' 格','#1D5FA6');
+  const yb2=498;ctx.setLineDash([]);if(Math.abs(pl[0]-fx)>8){arrow(ctx,fx,yb2,pl[0],yb2,'#1C1F24',2,8);arrow(ctx,pl[0],yb2,fx,yb2,'#1C1F24',2,8);txt(ctx,'阻力臂 l₂='+l2+' 格',(fx+pl[0])/2,yb2+17,{a:'center',s:13,w:'bold',c:'#1C1F24'});}
   // 数据
-  ctx.fillStyle='#fff';rrect(ctx,560,56,320,120,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'F = G × l₂ / l₁ = 10 × '+l2+' / '+l1+' = '+fmt(F,2)+' N',576,86,{s:14,w:'bold',c:'#2b3445'});
-  txt(ctx,F<G-0.01?'F < G：省力，但动力移动的距离更大':F>G+0.01?'F > G：费力，但动力移动的距离更小':'F = G：不省力也不费力',576,112,{s:13,c:F<G-0.01?'#2e9d68':F>G+0.01?'#e5483b':'#6b7690',w:'bold'});
-  txt(ctx,'动力端移动 : 阻力端移动 = l₁ : l₂ = '+l1+' : '+l2,576,138,{s:13,c:'#2b3445'});
-  txt(ctx,'例：'+k.ex,576,162,{s:12,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,560,56,320,120,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'F = G × l₂ / l₁ = 10 × '+l2+' / '+l1+' = '+fmt(F,2)+' N',576,86,{s:14,w:'bold',c:'#1C1F24'});
+  txt(ctx,F<G-0.01?'F < G：省力，但动力移动的距离更大':F>G+0.01?'F > G：费力，但动力移动的距离更小':'F = G：不省力也不费力',576,112,{s:13,c:F<G-0.01?'#15803D':F>G+0.01?'#C92A2A':'#4A4F57',w:'bold'});
+  txt(ctx,'动力端移动 : 阻力端移动 = l₁ : l₂ = '+l1+' : '+l2,576,138,{s:13,c:'#1C1F24'});
+  txt(ctx,'例：'+k.ex,576,162,{s:12,c:'#4A4F57'});
   setNote('f2-note',F<G-0.01?'<b>动力臂 &gt; 阻力臂</b>：省力杠杆，<b>省力但费距离</b>。':F>G+0.01?'<b>动力臂 &lt; 阻力臂</b>：费力杠杆，<b>费力但省距离</b>（用手少动一点，末端动得多）。':'<b>动力臂 = 阻力臂</b>：等臂杠杆，不省力也不省距离。');
 }
 function pulleyMode(dt){
   const G=10,hmax=50,h=hmax*(0.5-0.5*Math.cos(t*1.1));
   txt(ctx,'滑轮组：承担物重的绳子段数 n = '+n,30,36,{w:'bold',s:15});
   // 天花板
-  ctx.fillStyle='#b9bfcc';ctx.fillRect(220,70,520,14);for(let x=224;x<740;x+=18){ctx.strokeStyle='#8a94a6';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(x-8,60);ctx.stroke();}
+  ctx.fillStyle='#b9bfcc';ctx.fillRect(220,70,520,14);for(let x=224;x<740;x+=18){ctx.strokeStyle='#6B6F76';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,70);ctx.lineTo(x-8,60);ctx.stroke();}
   const ym=300-h,x0=340,w=190;
   const xs=[];for(let i=0;i<n;i++)xs.push(n===1?x0+w/2:x0+20+i*((w-40)/(n-1)));
   // 动滑轮块
   const nb=Math.floor(n/2),nt=Math.ceil(n/2);
-  ctx.fillStyle='#e8ecf4';ctx.strokeStyle='#4a5568';ctx.lineWidth=2;
+  ctx.fillStyle='#EEEDE8';ctx.strokeStyle='#4a5568';ctx.lineWidth=2;
   if(n>1){rrect(ctx,x0,ym,w,26,5);ctx.fill();ctx.stroke();}
   // 绳子
   ctx.strokeStyle='#8a6a3a';ctx.lineWidth=3;
@@ -2767,21 +2790,21 @@ function pulleyMode(dt){
   if(n>1)for(let i=0;i<nb;i++){const x=x0+40+i*((w-80)/Math.max(1,nb-1))+(nb===1?(w-80)/2:0);circ(ctx,x,ym+13,10,'#fff','#4a5568',2);circ(ctx,x,ym+13,3,'#4a5568');}
   // 重物
   const lx=x0+w/2;ctx.strokeStyle='#4a5568';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(lx,n>1?ym+26:ym+26);ctx.lineTo(lx,ym+60);ctx.stroke();
-  ctx.fillStyle='#7d8696';ctx.strokeStyle='#2b3445';ctx.lineWidth=2;rrect(ctx,lx-45,ym+60,90,64,5);ctx.fill();ctx.stroke();txt(ctx,'G = '+G+' N',lx,ym+98,{a:'center',s:15,w:'bold',c:'#fff'});
+  ctx.fillStyle='#7d8696';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2;rrect(ctx,lx-45,ym+60,90,64,5);ctx.fill();ctx.stroke();txt(ctx,'G = '+G+' N',lx,ym+98,{a:'center',s:15,w:'bold',c:'#fff'});
   // 测力计 + 拉力
   const F=G/n;
-  ctx.fillStyle='#fff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2;rrect(ctx,fe-18,fy,36,52,6);ctx.fill();ctx.stroke();txt(ctx,fmt(F,1),fe,fy+30,{a:'center',s:13,w:'bold',c:'#e5483b'});
-  arrow(ctx,fe,fy+56,fe,fy+56+40,'#2f6fe4',4,12);txt(ctx,'拉力 F',fe+24,fy+90,{s:13,w:'bold',c:'#2f6fe4'});
+  ctx.fillStyle='#fff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2;rrect(ctx,fe-18,fy,36,52,6);ctx.fill();ctx.stroke();txt(ctx,fmt(F,1),fe,fy+30,{a:'center',s:13,w:'bold',c:'#C92A2A'});
+  arrow(ctx,fe,fy+56,fe,fy+56+40,'#1D5FA6',4,12);txt(ctx,'拉力 F',fe+24,fy+90,{s:13,w:'bold',c:'#1D5FA6'});
   // 标尺：高度
-  arrow(ctx,x0-40,ym+124,x0-40,ym+124-Math.max(h,2),'#2e9d68',3,9);
+  arrow(ctx,x0-40,ym+124,x0-40,ym+124-Math.max(h,2),'#15803D',3,9);
   // 数据
-  ctx.fillStyle='#fff';rrect(ctx,30,56,250,150,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff';rrect(ctx,30,56,250,150,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
   const hc=h/5,sc=n*hc;
-  txt(ctx,'F = G / n = '+G+' / '+n+' = '+fmt(F,2)+' N',44,84,{s:14,w:'bold',c:'#2f6fe4'});
-  txt(ctx,'物体上升  h = '+fmt(hc,1)+' cm',44,112,{s:13,c:'#2e9d68',w:'bold'});
-  txt(ctx,'绳子自由端  s = n·h = '+fmt(sc,1)+' cm',44,136,{s:13,c:'#2f6fe4',w:'bold'});
-  txt(ctx,'拉力做功 F·s = '+fmt(F*sc/100,3)+' J',44,168,{s:13,c:'#2b3445'});
-  txt(ctx,'克服物重 G·h = '+fmt(G*hc/100,3)+' J',44,188,{s:13,c:'#2b3445'});
+  txt(ctx,'F = G / n = '+G+' / '+n+' = '+fmt(F,2)+' N',44,84,{s:14,w:'bold',c:'#1D5FA6'});
+  txt(ctx,'物体上升  h = '+fmt(hc,1)+' cm',44,112,{s:13,c:'#15803D',w:'bold'});
+  txt(ctx,'绳子自由端  s = n·h = '+fmt(sc,1)+' cm',44,136,{s:13,c:'#1D5FA6',w:'bold'});
+  txt(ctx,'拉力做功 F·s = '+fmt(F*sc/100,3)+' J',44,168,{s:13,c:'#1C1F24'});
+  txt(ctx,'克服物重 G·h = '+fmt(G*hc/100,3)+' J',44,188,{s:13,c:'#1C1F24'});
   setNote('f2-note','<b>n 段绳子承担物重</b>：F = G/n（忽略动滑轮重和摩擦），绳端要拉动 s = nh。<br><b>省力必然费距离，使用任何机械都不省功。</b>'+(n===1?'<br>n=1 就是定滑轮：不省力，只改变力的方向。':''));
 }
 demos.d2={frame(dt){
@@ -2809,10 +2832,10 @@ function candle(x,yb,yt,col,alpha,flame){
   ctx.restore();
 }
 function lens(){
-  ctx.fillStyle='rgba(120,180,240,0.35)';ctx.strokeStyle='#2f6fe4';ctx.lineWidth=2.5;
+  ctx.fillStyle='rgba(120,180,240,0.35)';ctx.strokeStyle='#1D5FA6';ctx.lineWidth=2.5;
   ctx.beginPath();ctx.moveTo(LX,AX-120);ctx.quadraticCurveTo(LX+26,AX,LX,AX+120);ctx.quadraticCurveTo(LX-26,AX,LX,AX-120);ctx.fill();ctx.stroke();
-  arrow(ctx,LX,AX-120,LX,AX-132,'#2f6fe4',2.5,9);arrow(ctx,LX,AX+120,LX,AX+132,'#2f6fe4',2.5,9);
-  if(cover){ctx.fillStyle='rgba(90,98,115,0.85)';ctx.fillRect(LX-18,AX,36,128);txt(ctx,'遮挡',LX+26,AX+70,{s:12,c:'#6b7690'});}
+  arrow(ctx,LX,AX-120,LX,AX-132,'#1D5FA6',2.5,9);arrow(ctx,LX,AX+120,LX,AX+132,'#1D5FA6',2.5,9);
+  if(cover){ctx.fillStyle='rgba(90,98,115,0.85)';ctx.fillRect(LX-18,AX,36,128);txt(ctx,'遮挡',LX+26,AX+70,{s:12,c:'#4A4F57'});}
 }
 function ray(pts,col,dash,alpha){ctx.save();ctx.globalAlpha=alpha==null?1:alpha;poly(ctx,pts,col,2,dash);ctx.restore();}
 
@@ -2825,23 +2848,23 @@ demos.d3={frame(dt){
   txt(ctx,'光具座（1 格 = 5 cm）',30,36,{w:'bold',s:15});
   ctx.save();ctx.beginPath();ctx.rect(0,52,900,360);ctx.clip();
   // 光轴与刻度
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(20,AX);ctx.lineTo(880,AX);ctx.stroke();ctx.setLineDash([]);
-  [[-2,'2F'],[-1,'F'],[1,'F'],[2,'2F']].forEach(p=>{const x=LX+p[0]*fp;circ(ctx,x,AX,4,'#e5483b');txt(ctx,p[1],x,AX+20,{a:'center',s:13,w:'bold',c:'#e5483b'});});
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.setLineDash([8,5]);ctx.beginPath();ctx.moveTo(20,AX);ctx.lineTo(880,AX);ctx.stroke();ctx.setLineDash([]);
+  [[-2,'2F'],[-1,'F'],[1,'F'],[2,'2F']].forEach(p=>{const x=LX+p[0]*fp;circ(ctx,x,AX,4,'#C92A2A');txt(ctx,p[1],x,AX+20,{a:'center',s:13,w:'bold',c:'#C92A2A'});});
   lens();
   // 物
   const xo=LX-up,yo=AX-H;
-  candle(xo,AX,yo,'#f3e3b3',1,'#ffb21a');txt(ctx,'物',xo,AX+38,{a:'center',s:13,c:'#6b7690'});
+  candle(xo,AX,yo,'#f3e3b3',1,'#ffb21a');txt(ctx,'物',xo,AX+38,{a:'center',s:13,c:'#4A4F57'});
   // 三条光线
   const lensTop=yo; // ray1 水平到透镜
   const y3=near?0:H*fp/(fp-up);   // 相对光轴，向上为正
   const L=860;
   // 光线 1：平行 → 过焦点
   const sl1=(AX-yo)/fp;          // 过右焦点的斜率（canvas：y 随 x）
-  ray([[xo,yo],[LX,yo]],'#e5873b');
-  ray([[LX,yo],[L,yo+(L-LX)*sl1]],'#e5873b');
+  ray([[xo,yo],[LX,yo]],'#C2410C');
+  ray([[LX,yo],[L,yo+(L-LX)*sl1]],'#C2410C');
   // 光线 2：过光心
   const sl2=(AX-yo)/up;
-  ray([[xo,yo],[L,yo+(L-xo)*sl2]],'#2e9d68');
+  ray([[xo,yo],[L,yo+(L-xo)*sl2]],'#15803D');
   // 光线 3：过（或指向）物方焦点 → 平行
   if(!near&&Math.abs(y3)<215){
     const yl=AX-y3;
@@ -2850,7 +2873,7 @@ demos.d3={frame(dt){
   }
   // 虚像反向延长
   if(virt){const vx=LX-v*PX,vy=AX-H*m;
-    ray([[LX,yo],[vx,vy]],'#e5873b',[4,4],0.8);ray([[LX,AX-y3],[vx,vy]],'#7a4fd6',[4,4],0.8);ray([[xo,yo],[vx,vy]],'#2e9d68',[4,4],0.8);}
+    ray([[LX,yo],[vx,vy]],'#C2410C',[4,4],0.8);ray([[LX,AX-y3],[vx,vy]],'#7a4fd6',[4,4],0.8);ray([[xo,yo],[vx,vy]],'#15803D',[4,4],0.8);}
   lens();
   // 像
   const alpha=cover?0.45:1;
@@ -2858,23 +2881,23 @@ demos.d3={frame(dt){
     const xi=LX+v*PX,ye=AX+H*m;
     ctx.fillStyle='rgba(255,255,255,0.7)';ctx.fillRect(xi-1.5,AX-135,3,270);ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1;ctx.strokeRect(xi-1.5,AX-135,3,270);
     candle(xi,AX,ye,'#c4a8f0',alpha,'#ffb21a');txt(ctx,'像（光屏上）',xi,AX+(ye>AX?Math.min(ye-AX+32,150):38),{a:'center',s:13,c:'#7a4fd6',w:'bold'});
-  }else if(real){txt(ctx,'像在光具座之外（太远）',700,AX-150,{a:'center',s:13,c:'#e5483b',w:'bold'});}
+  }else if(real){txt(ctx,'像在光具座之外（太远）',700,AX-150,{a:'center',s:13,c:'#C92A2A',w:'bold'});}
   else if(virt){const vx=LX-v*PX,vy=AX-H*m;
     if(vx>10)candle(vx,AX,vy,'#c4a8f0',0.65*alpha,'#ffb21a');
     if(vx>10)txt(ctx,'虚像（光屏接不到）',vx,AX+58,{a:'center',s:13,c:'#7a4fd6',w:'bold'});}
-  else txt(ctx,'u = f：折射光线平行射出，不成像',680,AX-120,{a:'center',s:14,c:'#e5483b',w:'bold'});
+  else txt(ctx,'u = f：折射光线平行射出，不成像',680,AX-120,{a:'center',s:14,c:'#C92A2A',w:'bold'});
   ctx.restore();
   // 数据条
-  ctx.fillStyle='#fff';rrect(ctx,20,420,300,124,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'f = '+f+' cm   u = '+fmt(u,1)+' cm   '+(near?'u ≈ f':(u/f).toFixed(2)+' f'),34,446,{s:13,w:'bold',c:'#2b3445'});
-  txt(ctx,'像距 v = '+(near?'∞':(virt?'−':'')+fmt(v,1)+' cm'),34,472,{s:13,c:'#2b3445'});
-  txt(ctx,'放大率 |v/u| = '+(near?'—':fmt(Math.abs(m),2)),34,496,{s:13,c:'#2b3445'});
-  txt(ctx,'1/u + 1/v = 1/f',34,524,{s:12,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,20,420,300,124,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'f = '+f+' cm   u = '+fmt(u,1)+' cm   '+(near?'u ≈ f':(u/f).toFixed(2)+' f'),34,446,{s:13,w:'bold',c:'#1C1F24'});
+  txt(ctx,'像距 v = '+(near?'∞':(virt?'−':'')+fmt(v,1)+' cm'),34,472,{s:13,c:'#1C1F24'});
+  txt(ctx,'放大率 |v/u| = '+(near?'—':fmt(Math.abs(m),2)),34,496,{s:13,c:'#1C1F24'});
+  txt(ctx,'1/u + 1/v = 1/f',34,524,{s:12,c:'#4A4F57'});
   // 三区卡片
   const zone=near?-1:u>2*f+0.2?0:u>2*f-0.2?1:u>f?2:3;
   const cards=[['u > 2f','倒立·缩小·实像','照相机'],['u = 2f','倒立·等大·实像','测焦距'],['f < u < 2f','倒立·放大·实像','投影仪'],['u < f','正立·放大·虚像','放大镜']];
-  cards.forEach((c,i)=>{const x=340+i*136;ctx.fillStyle=zone===i?'#e8f0ff':'#fff';rrect(ctx,x,420,128,124,10);ctx.fill();ctx.strokeStyle=zone===i?'#2f6fe4':'#dfe3ea';ctx.lineWidth=zone===i?3:1.5;ctx.stroke();
-    txt(ctx,c[0],x+64,448,{a:'center',s:14,w:'bold',c:zone===i?'#1b49a8':'#2b3445'});txt(ctx,c[1],x+64,480,{a:'center',s:12,c:'#2b3445'});txt(ctx,c[2],x+64,516,{a:'center',s:15,w:'bold',c:zone===i?'#2f6fe4':'#6b7690'});});
+  cards.forEach((c,i)=>{const x=340+i*136;ctx.fillStyle=zone===i?'#e8f0ff':'#fff';rrect(ctx,x,420,128,124,10);ctx.fill();ctx.strokeStyle=zone===i?'#1D5FA6':'#D6D4CC';ctx.lineWidth=zone===i?3:1.5;ctx.stroke();
+    txt(ctx,c[0],x+64,448,{a:'center',s:14,w:'bold',c:zone===i?'#1b49a8':'#1C1F24'});txt(ctx,c[1],x+64,480,{a:'center',s:12,c:'#1C1F24'});txt(ctx,c[2],x+64,516,{a:'center',s:15,w:'bold',c:zone===i?'#1D5FA6':'#4A4F57'});});
   // 讲解
   let h;
   if(near)h='<b>u = f</b>：从焦点发出的光，经透镜后变成平行光，<b>不成像</b>。这是实像和虚像的分界点。';
@@ -2901,7 +2924,7 @@ APP.attach('lens2',{run:(t,dt)=>demos.d3.frame(dt)});
 'use strict';
 /* ===================== 公共函数 ===================== */
 const TAU=Math.PI*2, PI=Math.PI;
-const FONT='"Microsoft YaHei","微软雅黑","PingFang SC","Noto Sans SC",sans-serif';
+const FONT='"Microsoft YaHei","微软雅黑",system-ui,sans-serif';
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -2915,11 +2938,11 @@ function setupCanvas(id,w,h){
   c.width=w*dpr;c.height=h*dpr;c.style.aspectRatio=w+'/'+h;
   const ctx=c.getContext('2d');
   const S={c,ctx,W:w,H:h,dpr};
-  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
+  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
   S.pos=e=>{const r=c.getBoundingClientRect(),p=(e.touches&&e.touches[0])||e;return [(p.clientX-r.left)*w/r.width,(p.clientY-r.top)*h/r.height];};
   return S;
 }
-function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+(o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#2b3445';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
+function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+Math.max(13,o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#1C1F24';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
 function poly(ctx,pts,color,w,dash){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
 function rrect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function circ(ctx,x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}}
@@ -2960,19 +2983,19 @@ const sB=tt=>vB*tt;
 const vAt=tt=>mode==='varied'?acc*tt:vA;
 
 function car(x,y,col){
-  ctx.fillStyle=col;ctx.strokeStyle='#2b3445';ctx.lineWidth=2;rrect(ctx,x-24,y-24,48,20,5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=col;ctx.strokeStyle='#1C1F24';ctx.lineWidth=2;rrect(ctx,x-24,y-24,48,20,5);ctx.fill();ctx.stroke();
   ctx.fillStyle='rgba(255,255,255,0.75)';ctx.fillRect(x-4,y-21,12,8);
-  circ(ctx,x-14,y-3,6,'#2b3445');circ(ctx,x+14,y-3,6,'#2b3445');
+  circ(ctx,x-14,y-3,6,'#1C1F24');circ(ctx,x+14,y-3,6,'#1C1F24');
 }
 function graph(x,y,w,h,xmax,ymax,xl,yl,title,drawFn){
-  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,title,x+14,y+22,{s:13,c:'#6b7690',w:'bold'});
+  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,title,x+14,y+22,{s:13,c:'#4A4F57',w:'bold'});
   const gx=x+42,gy=y+h-34,gw=w-62,gh=h-90;
-  ctx.strokeStyle='#eef1f6';ctx.lineWidth=1;
-  for(let k=1;k<=4;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/4);ctx.lineTo(gx+gw,gy-k*gh/4);ctx.stroke();txt(ctx,String(Math.round(ymax*k/4)),gx-6,gy-k*gh/4+4,{a:'right',s:10,c:'#8a94a6'});}
-  for(let k=0;k<=4;k++)txt(ctx,String(Math.round(xmax*k/4)),gx+k*gw/4,gy+14,{a:'center',s:10,c:'#8a94a6'});
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh-4);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw+4,gy);ctx.stroke();
-  txt(ctx,xl,gx+gw,gy+28,{a:'right',s:11,c:'#6b7690'});txt(ctx,yl,gx+4,gy-gh-8,{s:11,c:'#6b7690'});
+  ctx.strokeStyle='#E7E6E0';ctx.lineWidth=1;
+  for(let k=1;k<=4;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/4);ctx.lineTo(gx+gw,gy-k*gh/4);ctx.stroke();txt(ctx,String(Math.round(ymax*k/4)),gx-6,gy-k*gh/4+4,{a:'right',s:10,c:'#6B6F76'});}
+  for(let k=0;k<=4;k++)txt(ctx,String(Math.round(xmax*k/4)),gx+k*gw/4,gy+14,{a:'center',s:10,c:'#6B6F76'});
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh-4);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw+4,gy);ctx.stroke();
+  txt(ctx,xl,gx+gw,gy+28,{a:'right',s:11,c:'#4A4F57'});txt(ctx,yl,gx+4,gy-gh-8,{s:11,c:'#4A4F57'});
   drawFn((tt,val)=>[gx+tt/xmax*gw,gy-clamp(val/ymax,0,1.05)*gh]);
 }
 function curve(P,f,t1,col,w){const pts=[];for(let k=0;k<=Math.max(2,Math.round(t1*20));k++){const tt=Math.min(t1,k/20);pts.push(P(tt,f(tt)));}if(pts.length>1)poly(ctx,pts,col,w||2.8);const e=pts[pts.length-1];circ(ctx,e[0],e[1],4.5,col);}
@@ -2984,45 +3007,45 @@ demos.d1={frame(dt){
   txt(ctx,'直线公路（单位：m）',30,36,{w:'bold',s:15});
   // 标尺
   const laneA=mode==='compare'?170:215,laneB=260;
-  ctx.fillStyle='#e8ecf4';ctx.fillRect(X0-20,laneA+2,560,26);if(mode==='compare')ctx.fillRect(X0-20,laneB+2,560,26);
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;
+  ctx.fillStyle='#EEEDE8';ctx.fillRect(X0-20,laneA+2,560,26);if(mode==='compare')ctx.fillRect(X0-20,laneB+2,560,26);
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;
   const rulerY=mode==='compare'?338:272;
   ctx.beginPath();ctx.moveTo(X0,rulerY);ctx.lineTo(X0+500,rulerY);ctx.stroke();
-  for(let m=0;m<=120;m+=10){const x=X0+m*PXM;ctx.beginPath();ctx.moveTo(x,rulerY);ctx.lineTo(x,rulerY+8);ctx.stroke();txt(ctx,String(m),x,rulerY+22,{a:'center',s:11,c:'#6b7690'});}
+  for(let m=0;m<=120;m+=10){const x=X0+m*PXM;ctx.beginPath();ctx.moveTo(x,rulerY);ctx.lineTo(x,rulerY+8);ctx.stroke();txt(ctx,String(m),x,rulerY+22,{a:'center',s:11,c:'#4A4F57'});}
   // 频闪：每 1 s 的位置
   const strobe=(f,y,col)=>{for(let k=0;k<=Math.floor(t);k++){const s=f(k);if(s>120)break;const x=X0+s*PXM;ctx.fillStyle=col;ctx.globalAlpha=0.55;ctx.fillRect(x-1.5,y+4,3,22);ctx.globalAlpha=1;if(k>0||true)txt(ctx,k+'s',x,y+44-(y===laneB?-0:0)+(mode==='compare'?(y===laneB?24:0):0),{a:'center',s:10,c:col});}};
-  strobe(sA,laneA,'#e5483b');if(mode==='compare')strobe(sB,laneB,'#2f6fe4');
+  strobe(sA,laneA,'#C92A2A');if(mode==='compare')strobe(sB,laneB,'#1D5FA6');
   // 小车
-  const xA=X0+Math.min(sA(t),120)*PXM;car(xA,laneA+26,'#e5483b');
-  if(mode==='compare'){const xB=X0+Math.min(sB(t),120)*PXM;car(xB,laneB+26,'#2f6fe4');txt(ctx,'甲',xA,laneA-4,{a:'center',s:13,w:'bold',c:'#e5483b'});txt(ctx,'乙',xB,laneB-4,{a:'center',s:13,w:'bold',c:'#2f6fe4'});}
+  const xA=X0+Math.min(sA(t),120)*PXM;car(xA,laneA+26,'#C92A2A');
+  if(mode==='compare'){const xB=X0+Math.min(sB(t),120)*PXM;car(xB,laneB+26,'#1D5FA6');txt(ctx,'甲',xA,laneA-4,{a:'center',s:13,w:'bold',c:'#C92A2A'});txt(ctx,'乙',xB,laneB-4,{a:'center',s:13,w:'bold',c:'#1D5FA6'});}
   // 计时
-  ctx.fillStyle='#fff';rrect(ctx,20,350,560,190,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'t = '+fmt(t,1)+' s',40,386,{s:20,w:'bold',c:'#2b3445'});
+  ctx.fillStyle='#fff';rrect(ctx,20,350,560,190,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'t = '+fmt(t,1)+' s',40,386,{s:20,w:'bold',c:'#1C1F24'});
   const s1=Math.min(sA(t),120);
   if(mode==='uniform'){
-    txt(ctx,'s = vt = '+vA+' × '+fmt(t,1)+' = '+fmt(s1,1)+' m',40,420,{s:15,c:'#e5483b',w:'bold'});
-    txt(ctx,'v = s / t = '+fmt(s1,1)+' / '+fmt(t,1)+' = '+(t>0.05?fmt(s1/t,1):'—')+' m/s',40,450,{s:15,c:'#2b3445'});
-    txt(ctx,'每 1 s 通过的路程都是 '+vA+' m',40,480,{s:14,c:'#6b7690'});
-    txt(ctx,'匀速直线运动：速度大小和方向都不变',40,510,{s:14,c:'#2e9d68',w:'bold'});
+    txt(ctx,'s = vt = '+vA+' × '+fmt(t,1)+' = '+fmt(s1,1)+' m',40,420,{s:15,c:'#C92A2A',w:'bold'});
+    txt(ctx,'v = s / t = '+fmt(s1,1)+' / '+fmt(t,1)+' = '+(t>0.05?fmt(s1/t,1):'—')+' m/s',40,450,{s:15,c:'#1C1F24'});
+    txt(ctx,'每 1 s 通过的路程都是 '+vA+' m',40,480,{s:14,c:'#4A4F57'});
+    txt(ctx,'匀速直线运动：速度大小和方向都不变',40,510,{s:14,c:'#15803D',w:'bold'});
   }else if(mode==='compare'){
     const s2=Math.min(sB(t),120);
-    txt(ctx,'甲：'+vA+' m/s     s甲 = '+fmt(s1,1)+' m',40,420,{s:15,c:'#e5483b',w:'bold'});
-    txt(ctx,'乙：'+vB+' m/s     s乙 = '+fmt(s2,1)+' m',40,450,{s:15,c:'#2f6fe4',w:'bold'});
-    txt(ctx,'相同时间内，通过路程长的运动得快',40,482,{s:14,c:'#6b7690'});
-    txt(ctx,vA===vB?'两车一样快':(vA>vB?'甲':'乙')+'更快：s–t 图像更陡',40,512,{s:14,c:'#2e9d68',w:'bold'});
+    txt(ctx,'甲：'+vA+' m/s     s甲 = '+fmt(s1,1)+' m',40,420,{s:15,c:'#C92A2A',w:'bold'});
+    txt(ctx,'乙：'+vB+' m/s     s乙 = '+fmt(s2,1)+' m',40,450,{s:15,c:'#1D5FA6',w:'bold'});
+    txt(ctx,'相同时间内，通过路程长的运动得快',40,482,{s:14,c:'#4A4F57'});
+    txt(ctx,vA===vB?'两车一样快':(vA>vB?'甲':'乙')+'更快：s–t 图像更陡',40,512,{s:14,c:'#15803D',w:'bold'});
   }else{
     const v=acc*t;
-    txt(ctx,'瞬时速度 v = at = '+fmt(v,1)+' m/s',40,420,{s:15,c:'#e5483b',w:'bold'});
-    txt(ctx,'平均速度 v̄ = s / t = '+fmt(s1,1)+' / '+fmt(t,1)+' = '+(t>0.05?fmt(s1/t,1):'—')+' m/s',40,450,{s:15,c:'#2b3445'});
-    txt(ctx,'每 1 s 通过的路程越来越大 → 变速运动',40,482,{s:14,c:'#6b7690'});
-    txt(ctx,'平均速度 = 总路程 ÷ 总时间，不是速度的平均值',40,512,{s:13,c:'#2e9d68',w:'bold'});
+    txt(ctx,'瞬时速度 v = at = '+fmt(v,1)+' m/s',40,420,{s:15,c:'#C92A2A',w:'bold'});
+    txt(ctx,'平均速度 v̄ = s / t = '+fmt(s1,1)+' / '+fmt(t,1)+' = '+(t>0.05?fmt(s1/t,1):'—')+' m/s',40,450,{s:15,c:'#1C1F24'});
+    txt(ctx,'每 1 s 通过的路程越来越大 → 变速运动',40,482,{s:14,c:'#4A4F57'});
+    txt(ctx,'平均速度 = 总路程 ÷ 总时间，不是速度的平均值',40,512,{s:13,c:'#15803D',w:'bold'});
   }
   // 图像
   const vmax=mode==='varied'?Math.max(12,Math.ceil(acc*12/4)*4):12;
   graph(600,24,284,252,TMAX,120,'t/s','s/m','s–t 图像',P=>{
-    curve(P,sA,t,'#e5483b');if(mode==='compare')curve(P,sB,t,'#2f6fe4');});
+    curve(P,sA,t,'#C92A2A');if(mode==='compare')curve(P,sB,t,'#1D5FA6');});
   graph(600,292,284,252,TMAX,vmax,'t/s','v/(m/s)','v–t 图像',P=>{
-    curve(P,vAt,t,'#e5483b');if(mode==='compare')curve(P,()=>vB,t,'#2f6fe4');});
+    curve(P,vAt,t,'#C92A2A');if(mode==='compare')curve(P,()=>vB,t,'#1D5FA6');});
   // 讲解
   let h;
   if(mode==='uniform')h='<b>匀速直线运动</b>：s–t 图像是一条<b>过原点的直线</b>，v–t 图像是一条<b>水平线</b>。直线越陡，速度越大。';
@@ -3036,7 +3059,7 @@ demos.d1={frame(dt){
 (function(){
 const S=setupCanvas('cF32',900,560),ctx=S.ctx;
 let mode='newton',surf='towel',t=0;
-const SU={towel:{n:'毛巾',mu:0.5,col:'#c98b8b'},cotton:{n:'棉布',mu:0.25,col:'#a9b7d6'},wood:{n:'木板',mu:0.1,col:'#d9b27a'},smooth:{n:'理想光滑',mu:0,col:'#e8ecf4'}};
+const SU={towel:{n:'毛巾',mu:0.5,col:'#c98b8b'},cotton:{n:'棉布',mu:0.25,col:'#a9b7d6'},wood:{n:'木板',mu:0.1,col:'#d9b27a'},smooth:{n:'理想光滑',mu:0,col:'#EEEDE8'}};
 const rec={};
 const car={x:0,y:0,v:0,st:'idle',s:0};     // s: 沿斜面距离
 const HX=270,HY=300,RAMPX=70,RAMPY=140,G=600,DEC=2160;
@@ -3071,31 +3094,31 @@ function newtonFrame(dt){
   ctx.fillStyle=su.col;ctx.fillRect(HX,HY+14,880-HX,16);
   if(surf==='towel'){ctx.strokeStyle='#a56a6a';ctx.lineWidth=2;for(let x=HX+4;x<880;x+=7){ctx.beginPath();ctx.moveTo(x,HY+14);ctx.lineTo(x+2,HY+8);ctx.stroke();}}
   else if(surf==='cotton'){ctx.strokeStyle='#7c8db3';ctx.lineWidth=1.5;for(let x=HX+4;x<880;x+=12){ctx.beginPath();ctx.moveTo(x,HY+14);ctx.lineTo(x+3,HY+10);ctx.stroke();}}
-  ctx.fillStyle='#8a94a6';ctx.fillRect(HX,HY+30,610,6);
-  txt(ctx,su.n+'（阻力'+(surf==='towel'?'最大':surf==='cotton'?'较大':surf==='wood'?'较小':'为零')+'）',880,HY+84,{a:'right',s:13,c:'#6b7690'});
+  ctx.fillStyle='#6B6F76';ctx.fillRect(HX,HY+30,610,6);
+  txt(ctx,su.n+'（阻力'+(surf==='towel'?'最大':surf==='cotton'?'较大':surf==='wood'?'较小':'为零')+'）',880,HY+84,{a:'right',s:13,c:'#4A4F57'});
   // 距离刻度
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1;for(let d=0;d<=600;d+=100){ctx.beginPath();ctx.moveTo(HX+d,HY+38);ctx.lineTo(HX+d,HY+46);ctx.stroke();txt(ctx,String(d/10)+' cm',HX+d,HY+60,{a:'center',s:10,c:'#8a94a6'});}
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1;for(let d=0;d<=600;d+=100){ctx.beginPath();ctx.moveTo(HX+d,HY+38);ctx.lineTo(HX+d,HY+46);ctx.stroke();txt(ctx,String(d/10)+' cm',HX+d,HY+60,{a:'center',s:10,c:'#6B6F76'});}
   // 小车
   const ph=Math.atan2(HY-RAMPY,HX-RAMPX);
   ctx.save();ctx.translate(car.x,car.y+8);ctx.rotate(car.st==='ramp'||car.st==='idle'?ph:0);
-  ctx.fillStyle='#2f6fe4';ctx.strokeStyle='#1b49a8';ctx.lineWidth=2;rrect(ctx,-22,-28,44,22,4);ctx.fill();ctx.stroke();circ(ctx,-12,-4,5.5,'#2b3445');circ(ctx,12,-4,5.5,'#2b3445');ctx.restore();
+  ctx.fillStyle='#1D5FA6';ctx.strokeStyle='#1b49a8';ctx.lineWidth=2;rrect(ctx,-22,-28,44,22,4);ctx.fill();ctx.stroke();circ(ctx,-12,-4,5.5,'#1C1F24');circ(ctx,12,-4,5.5,'#1C1F24');ctx.restore();
   // 停止标记
-  if(car.st==='done'&&isFinite(rec[surf]||Infinity)&&rec[surf]){const x=HX+rec[surf];ctx.strokeStyle='#e5483b';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,HY-40);ctx.lineTo(x,HY+14);ctx.stroke();ctx.setLineDash([]);txt(ctx,'停在这里：'+fmt(rec[surf]/10,0)+' cm',x,HY-48,{a:'center',s:13,w:'bold',c:'#e5483b'});}
-  if(su.mu===0&&car.st!=='idle'&&car.x>650)txt(ctx,'没有阻力：小车一直做匀速直线运动 →',700,HY-50,{a:'center',s:14,w:'bold',c:'#2e9d68'});
+  if(car.st==='done'&&isFinite(rec[surf]||Infinity)&&rec[surf]){const x=HX+rec[surf];ctx.strokeStyle='#C92A2A';ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(x,HY-40);ctx.lineTo(x,HY+14);ctx.stroke();ctx.setLineDash([]);txt(ctx,'停在这里：'+fmt(rec[surf]/10,0)+' cm',x,HY-48,{a:'center',s:13,w:'bold',c:'#C92A2A'});}
+  if(su.mu===0&&car.st!=='idle'&&car.x>650)txt(ctx,'没有阻力：小车一直做匀速直线运动 →',700,HY-50,{a:'center',s:14,w:'bold',c:'#15803D'});
   // 速度
-  if(car.st!=='idle'&&car.st!=='done')txt(ctx,'v = '+fmt(car.v/100,2)+' m/s',car.x,car.y-48,{a:'center',s:12,c:'#2b3445'});
+  if(car.st!=='idle'&&car.st!=='done')txt(ctx,'v = '+fmt(car.v/100,2)+' m/s',car.x,car.y-48,{a:'center',s:12,c:'#1C1F24'});
   // 记录图
-  ctx.fillStyle='#fff';rrect(ctx,20,396,860,150,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'滑行距离记录（cm）',36,420,{s:13,c:'#6b7690',w:'bold'});
+  ctx.fillStyle='#fff';rrect(ctx,20,396,860,150,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'滑行距离记录（cm）',36,420,{s:13,c:'#4A4F57',w:'bold'});
   ['towel','cotton','wood','smooth'].forEach((k,i)=>{
     const x=70+i*150,hmax=96,base=530,v=rec[k];
-    txt(ctx,SU[k].n,x+36,base+12,{a:'center',s:12,c:'#2b3445'});
-    ctx.fillStyle='#eef1f6';ctx.fillRect(x,base-hmax,72,hmax);
-    if(v!==undefined){const hh=isFinite(v)?Math.min(v/500,1)*hmax:hmax;ctx.fillStyle=SU[k].col;ctx.fillRect(x,base-hh,72,hh);txt(ctx,isFinite(v)?fmt(v/10,0):'∞',x+36,base-hh-5,{a:'center',s:13,w:'bold',c:'#2b3445'});}
-    else txt(ctx,'未测',x+36,base-40,{a:'center',s:12,c:'#8a94a6'});
+    txt(ctx,SU[k].n,x+36,base+12,{a:'center',s:12,c:'#1C1F24'});
+    ctx.fillStyle='#E7E6E0';ctx.fillRect(x,base-hmax,72,hmax);
+    if(v!==undefined){const hh=isFinite(v)?Math.min(v/500,1)*hmax:hmax;ctx.fillStyle=SU[k].col;ctx.fillRect(x,base-hh,72,hh);txt(ctx,isFinite(v)?fmt(v/10,0):'∞',x+36,base-hh-5,{a:'center',s:13,w:'bold',c:'#1C1F24'});}
+    else txt(ctx,'未测',x+36,base-40,{a:'center',s:12,c:'#6B6F76'});
   });
-  txt(ctx,'阻力越小 →',690,452,{s:14,c:'#6b7690'});arrow(ctx,690,470,850,470,'#2e9d68',3,10);
-  txt(ctx,'滑得越远 → 推理：阻力为零时',690,500,{s:13,c:'#2b3445'});txt(ctx,'永远匀速直线运动',690,522,{s:14,w:'bold',c:'#2e9d68'});
+  txt(ctx,'阻力越小 →',690,452,{s:14,c:'#4A4F57'});arrow(ctx,690,470,850,470,'#15803D',3,10);
+  txt(ctx,'滑得越远 → 推理：阻力为零时',690,500,{s:13,c:'#1C1F24'});txt(ctx,'永远匀速直线运动',690,522,{s:14,w:'bold',c:'#15803D'});
   const n=Object.keys(rec).length;
   setNote('g2-note',n<3?'<b>点“释放小车”</b>，换不同的水平面各做一次。<br>控制变量：<b>同一小车、同一高度</b>释放，到达水平面时速度相同。':'<b>阻力越小，小车速度减小得越慢，滑得越远。</b><br>推理：若阻力为零，速度不再减小，小车将一直<b>匀速直线运动</b>。<br><b>牛顿第一定律</b>：一切物体在没有受到力的作用时，总保持静止状态或匀速直线运动状态。<br>（它是推理得出的，不能用实验直接验证。）');
 }
@@ -3120,19 +3143,19 @@ function balanceFrame(dt){
   txt(ctx,'木块',0,6,{a:'center',s:15,w:'bold',c:'#6b4a1f'});ctx.restore();
   // 力
   const s=16;
-  arrowF(B.x-60,B.y,-F1*s,0,'#e5873b','F₁='+fmt(F1,1)+'N');
-  arrowF(B.x+60,B.y+foff,F2*s*Math.cos(a),-F2*s*Math.sin(a),'#2f6fe4','F₂='+fmt(F2,1)+'N');
+  arrowF(B.x-60,B.y,-F1*s,0,'#C2410C','F₁='+fmt(F1,1)+'N');
+  arrowF(B.x+60,B.y+foff,F2*s*Math.cos(a),-F2*s*Math.sin(a),'#1D5FA6','F₂='+fmt(F2,1)+'N');
   if(foff>0){ctx.setLineDash([3,3]);ctx.strokeStyle='#b9bfcc';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(B.x-60,B.y);ctx.lineTo(B.x+200,B.y);ctx.stroke();ctx.setLineDash([]);}
   // 重力与支持力（竖直平衡）
-  arrow(ctx,B.x-30,B.y+30,B.x-30,B.y+30+34,'#2b3445',3,9);arrow(ctx,B.x+30,B.y+30+34,B.x+30,B.y+30,'#2e9d68',3,9);
-  txt(ctx,'G',B.x-40,B.y+72,{a:'right',s:12,c:'#2b3445'});txt(ctx,'N',B.x+40,B.y+72,{s:12,c:'#2e9d68'});
+  arrow(ctx,B.x-30,B.y+30,B.x-30,B.y+30+34,'#1C1F24',3,9);arrow(ctx,B.x+30,B.y+30+34,B.x+30,B.y+30,'#15803D',3,9);
+  txt(ctx,'G',B.x-40,B.y+72,{a:'right',s:12,c:'#1C1F24'});txt(ctx,'N',B.x+40,B.y+72,{s:12,c:'#15803D'});
   // 条件表
-  ctx.fillStyle='#fff';rrect(ctx,20,392,860,152,10);ctx.fill();ctx.strokeStyle=eq?'#2e9d68':'#dfe3ea';ctx.lineWidth=eq?3:1.5;ctx.stroke();
-  txt(ctx,'二力平衡的四个条件',36,418,{s:13,w:'bold',c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,20,392,860,152,10);ctx.fill();ctx.strokeStyle=eq?'#15803D':'#D6D4CC';ctx.lineWidth=eq?3:1.5;ctx.stroke();
+  txt(ctx,'二力平衡的四个条件',36,418,{s:13,w:'bold',c:'#4A4F57'});
   const cond=[['作用在同一个物体上',true],['大小相等：F₁ = F₂',Math.abs(F1-F2)<0.01],['方向相反（在同一直线的两侧）',fang===0],['作用在同一条直线上',foff===0]];
-  cond.forEach((c,i)=>{const x=36+(i%2)*420,y=448+Math.floor(i/2)*34;circ(ctx,x+9,y-5,9,c[1]?'#2e9d68':'#e5483b');txt(ctx,c[1]?'✓':'✗',x+9,y,{a:'center',s:12,w:'bold',c:'#fff'});txt(ctx,c[0],x+26,y,{s:14,c:'#2b3445'});});
-  txt(ctx,eq?'四个条件都满足 → 二力平衡：木块保持静止（或匀速直线运动）':'合力不为零 → 运动状态改变',36,525,{s:15,w:'bold',c:eq?'#2e9d68':'#e5483b'});
-  txt(ctx,'v = ('+fmt(B.vx/k,1)+', '+fmt(-B.vy/k,1)+')',860,418,{a:'right',s:12,c:'#8a94a6'});
+  cond.forEach((c,i)=>{const x=36+(i%2)*420,y=448+Math.floor(i/2)*34;circ(ctx,x+9,y-5,9,c[1]?'#15803D':'#C92A2A');txt(ctx,c[1]?'✓':'✗',x+9,y,{a:'center',s:12,w:'bold',c:'#fff'});txt(ctx,c[0],x+26,y,{s:14,c:'#1C1F24'});});
+  txt(ctx,eq?'四个条件都满足 → 二力平衡：木块保持静止（或匀速直线运动）':'合力不为零 → 运动状态改变',36,525,{s:15,w:'bold',c:eq?'#15803D':'#C92A2A'});
+  txt(ctx,'v = ('+fmt(B.vx/k,1)+', '+fmt(-B.vy/k,1)+')',860,418,{a:'right',s:12,c:'#6B6F76'});
   setNote('g2-note',eq?'<b>平衡力</b>：木块受平衡力，运动状态不变。<br>改动任何一个条件，再点复位重来。':(Math.abs(F1-F2)>=0.01?'两力大小不等，合力向'+(F2*Math.cos(a)>F1?'右':'左')+'，木块<b>加速</b>。':'')+(fang!==0?'两个力不在同一直线上方向，木块会<b>向上</b>偏。':'')+(foff>0?'<br>作用线错开，木块会<b>转动</b>。':''));
 }
 demos.d2={frame(dt){t+=dt;if(mode==='newton')newtonFrame(dt);else balanceFrame(dt);}};
@@ -3166,7 +3189,7 @@ demos.d3={frame(dt){
   S.begin();
   txt(ctx,mode==='ramp'?'逐渐增大水平拉力，木块先不动，再滑动':'用弹簧测力计水平匀速拉木块：示数 = 滑动摩擦力',30,36,{w:'bold',s:15});
   // 桌面
-  const ty=360;ctx.fillStyle=SF[surf].col;ctx.fillRect(20,ty,560,14);ctx.fillStyle='#8a94a6';ctx.fillRect(20,ty+14,560,50);
+  const ty=360;ctx.fillStyle=SF[surf].col;ctx.fillRect(20,ty,560,14);ctx.fillStyle='#6B6F76';ctx.fillRect(20,ty+14,560,50);
   if(surf==='towel'){ctx.strokeStyle='#a56a6a';ctx.lineWidth=2;for(let xx=24;xx<580;xx+=7){ctx.beginPath();ctx.moveTo(xx,ty);ctx.lineTo(xx+2,ty-5);ctx.stroke();}}
   txt(ctx,SF[surf].n+'  μ = '+fmt(mu,2),30,ty+44,{s:13,c:'#fff',w:'bold'});
   // 木块
@@ -3174,47 +3197,47 @@ demos.d3={frame(dt){
   ctx.fillStyle='#d9b27a';ctx.strokeStyle='#8a6a3a';ctx.lineWidth=2.5;rrect(ctx,bx,by,bw,bh,5);ctx.fill();ctx.stroke();
   txt(ctx,'木块 2N',bx+bw/2,by+bh/2+5,{a:'center',s:13,w:'bold',c:'#6b4a1f'});
   for(let i=0;i<w;i++){ctx.fillStyle='#9aa3b2';ctx.strokeStyle='#4a5160';ctx.lineWidth=2;rrect(ctx,bx+bw/2-30,by-16*(i+1)-1,60,15,3);ctx.fill();ctx.stroke();txt(ctx,'1N',bx+bw/2,by-16*i-5,{a:'center',s:10,c:'#fff'});}
-  txt(ctx,'接触面积 '+(ori==='flat'?'大':'小'),bx+bw/2,ty+84,{a:'center',s:12,c:'#6b7690'});
+  txt(ctx,'接触面积 '+(ori==='flat'?'大':'小'),bx+bw/2,ty+84,{a:'center',s:12,c:'#4A4F57'});
   // 弹簧测力计
   const sx=bx+bw+10,sy=by+bh/2;ctx.strokeStyle='#4a5568';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(bx+bw,sy);ctx.lineTo(sx+10,sy);ctx.stroke();
-  const sl=110;ctx.fillStyle='#fff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;rrect(ctx,sx+10,sy-14,sl,28,6);ctx.fill();ctx.stroke();
-  for(let k=0;k<=10;k++){const xx=sx+18+k/10*(sl-16);ctx.strokeStyle='#8a94a6';ctx.lineWidth=k%5===0?2:1;ctx.beginPath();ctx.moveTo(xx,sy-14);ctx.lineTo(xx,sy-(k%5===0?4:8));ctx.stroke();if(k%2===0)txt(ctx,String(k),xx,sy+10,{a:'center',s:9,c:'#6b7690'});}
-  const px=sx+18+clamp(F,0,10)/10*(sl-16);ctx.strokeStyle='#e5483b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,sy-14);ctx.lineTo(px,sy+14);ctx.stroke();
+  const sl=110;ctx.fillStyle='#fff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;rrect(ctx,sx+10,sy-14,sl,28,6);ctx.fill();ctx.stroke();
+  for(let k=0;k<=10;k++){const xx=sx+18+k/10*(sl-16);ctx.strokeStyle='#6B6F76';ctx.lineWidth=k%5===0?2:1;ctx.beginPath();ctx.moveTo(xx,sy-14);ctx.lineTo(xx,sy-(k%5===0?4:8));ctx.stroke();if(k%2===0)txt(ctx,String(k),xx,sy+10,{a:'center',s:9,c:'#4A4F57'});}
+  const px=sx+18+clamp(F,0,10)/10*(sl-16);ctx.strokeStyle='#C92A2A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(px,sy-14);ctx.lineTo(px,sy+14);ctx.stroke();
   ctx.strokeStyle='#4a5568';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx+10+sl,sy);ctx.lineTo(sx+10+sl+30,sy);ctx.stroke();
-  arrow(ctx,sx+10+sl+10,sy-34,sx+10+sl+60,sy-34,'#2f6fe4',4,12);txt(ctx,'F = '+fmt(F,1)+' N',sx+10+sl+8,sy-44,{s:13,w:'bold',c:'#2f6fe4'});
+  arrow(ctx,sx+10+sl+10,sy-34,sx+10+sl+60,sy-34,'#1D5FA6',4,12);txt(ctx,'F = '+fmt(F,1)+' N',sx+10+sl+8,sy-44,{s:13,w:'bold',c:'#1D5FA6'});
   // 摩擦力箭头
-  if(f>0.02)arrow(ctx,bx,by+bh+0-6,bx-Math.min(f*18,110),by+bh-6,'#e5483b',4,12);
-  if(f>0.02){ctx.fillStyle='#fff';rrect(ctx,bx-86,by+bh+8,84,22,5);ctx.fill();txt(ctx,'f = '+fmt(f,2)+' N',bx-8,by+bh+24,{a:'right',s:13,w:'bold',c:'#e5483b'});}
+  if(f>0.02)arrow(ctx,bx,by+bh+0-6,bx-Math.min(f*18,110),by+bh-6,'#C92A2A',4,12);
+  if(f>0.02){ctx.fillStyle='#fff';rrect(ctx,bx-86,by+bh+8,84,22,5);ctx.fill();txt(ctx,'f = '+fmt(f,2)+' N',bx-8,by+bh+24,{a:'right',s:13,w:'bold',c:'#C92A2A'});}
   // 状态
   const stat=mode==='steady'?'匀速直线运动：F = f（二力平衡）':!slipped?(F<0.02?'静止':'静止：静摩擦 f = F'):'滑动：滑动摩擦 f = μN';
-  ctx.fillStyle='#fff';rrect(ctx,20,430,560,110,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,stat,36,458,{s:15,w:'bold',c:slipped||mode==='steady'?'#e5483b':'#2e9d68'});
-  txt(ctx,'压力 N = 木块 2N + 砝码 '+w+'N = '+N+' N',36,486,{s:13,c:'#2b3445'});
-  txt(ctx,'滑动摩擦力 f = μN = '+fmt(mu,2)+' × '+N+' = '+fmt(fk,2)+' N',36,510,{s:13,c:'#e5483b',w:'bold'});
-  txt(ctx,'最大静摩擦力 ≈ '+fmt(fs,2)+' N（略大于滑动摩擦力）',36,532,{s:12,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,20,430,560,110,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,stat,36,458,{s:15,w:'bold',c:slipped||mode==='steady'?'#C92A2A':'#15803D'});
+  txt(ctx,'压力 N = 木块 2N + 砝码 '+w+'N = '+N+' N',36,486,{s:13,c:'#1C1F24'});
+  txt(ctx,'滑动摩擦力 f = μN = '+fmt(mu,2)+' × '+N+' = '+fmt(fk,2)+' N',36,510,{s:13,c:'#C92A2A',w:'bold'});
+  txt(ctx,'最大静摩擦力 ≈ '+fmt(fs,2)+' N（略大于滑动摩擦力）',36,532,{s:12,c:'#4A4F57'});
   // 右侧图
-  ctx.fillStyle='#fff';rrect(ctx,600,24,280,520,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff';rrect(ctx,600,24,280,520,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
   if(mode==='ramp'){
-    txt(ctx,'拉力 F、摩擦力 f — 时间',616,48,{s:13,c:'#6b7690',w:'bold'});
+    txt(ctx,'拉力 F、摩擦力 f — 时间',616,48,{s:13,c:'#4A4F57',w:'bold'});
     const gx=640,gy=300,gw=220,gh=220,tm=10;
-    ctx.strokeStyle='#eef1f6';ctx.lineWidth=1;for(let k=1;k<=5;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/5);ctx.lineTo(gx+gw,gy-k*gh/5);ctx.stroke();txt(ctx,String(k*2),gx-6,gy-k*gh/5+4,{a:'right',s:10,c:'#8a94a6'});}
-    ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();txt(ctx,'t/s',gx+gw,gy+16,{a:'right',s:11,c:'#6b7690'});txt(ctx,'N',gx+6,gy-gh-4,{s:11,c:'#6b7690'});
+    ctx.strokeStyle='#E7E6E0';ctx.lineWidth=1;for(let k=1;k<=5;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/5);ctx.lineTo(gx+gw,gy-k*gh/5);ctx.stroke();txt(ctx,String(k*2),gx-6,gy-k*gh/5+4,{a:'right',s:10,c:'#6B6F76'});}
+    ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();txt(ctx,'t/s',gx+gw,gy+16,{a:'right',s:11,c:'#4A4F57'});txt(ctx,'N',gx+6,gy-gh-4,{s:11,c:'#4A4F57'});
     const P=(a,b)=>[gx+a/tm*gw,gy-b/10*gh];
-    if(hist.length>1){poly(ctx,hist.map(h=>P(h[0],h[1])),'#2f6fe4',2.5,[5,4]);poly(ctx,hist.map(h=>P(h[0],h[2])),'#e5483b',3);}
-    ctx.setLineDash([3,4]);ctx.strokeStyle='#e5483b';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy-fs/10*gh);ctx.lineTo(gx+gw,gy-fs/10*gh);ctx.stroke();ctx.setLineDash([]);
-    txt(ctx,'最大静摩擦力',gx+gw,gy-fs/10*gh-5,{a:'right',s:10,c:'#e5483b'});
-    txt(ctx,'蓝虚线：拉力 F    红实线：摩擦力 f',616,gy+44,{s:11,c:'#6b7690'});
-    txt(ctx,'红线先随 F 上升，',616,gy+70,{s:12,c:'#2b3445'});txt(ctx,'木块一滑动就下降到 μN',616,gy+90,{s:12,c:'#2b3445'});
+    if(hist.length>1){poly(ctx,hist.map(h=>P(h[0],h[1])),'#1D5FA6',2.5,[5,4]);poly(ctx,hist.map(h=>P(h[0],h[2])),'#C92A2A',3);}
+    ctx.setLineDash([3,4]);ctx.strokeStyle='#C92A2A';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy-fs/10*gh);ctx.lineTo(gx+gw,gy-fs/10*gh);ctx.stroke();ctx.setLineDash([]);
+    txt(ctx,'最大静摩擦力',gx+gw,gy-fs/10*gh-5,{a:'right',s:10,c:'#C92A2A'});
+    txt(ctx,'蓝虚线：拉力 F    红实线：摩擦力 f',616,gy+44,{s:11,c:'#4A4F57'});
+    txt(ctx,'红线先随 F 上升，',616,gy+70,{s:12,c:'#1C1F24'});txt(ctx,'木块一滑动就下降到 μN',616,gy+90,{s:12,c:'#1C1F24'});
   }else{
-    txt(ctx,'f – N 图像（f = μN）',616,48,{s:13,c:'#6b7690',w:'bold'});
+    txt(ctx,'f – N 图像（f = μN）',616,48,{s:13,c:'#4A4F57',w:'bold'});
     const gx=640,gy=300,gw=220,gh=220,Nm=6,fm=4;
-    ctx.strokeStyle='#eef1f6';ctx.lineWidth=1;for(let k=1;k<=4;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/4);ctx.lineTo(gx+gw,gy-k*gh/4);ctx.stroke();txt(ctx,String(k),gx-6,gy-k*gh/4+4,{a:'right',s:10,c:'#8a94a6'});}
-    for(let k=0;k<=6;k+=2)txt(ctx,String(k),gx+k/Nm*gw,gy+14,{a:'center',s:10,c:'#8a94a6'});
-    ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();txt(ctx,'N/N',gx+gw,gy+28,{a:'right',s:11,c:'#6b7690'});txt(ctx,'f/N',gx+6,gy-gh-4,{s:11,c:'#6b7690'});
-    Object.keys(SF).forEach(k=>{const m=SF[k].mu,cur=k===surf;poly(ctx,[[gx,gy],[gx+gw,gy-Math.min(m*Nm,fm)/fm*gh]],cur?'#e5483b':'#c8cfdb',cur?3.5:2);txt(ctx,SF[k].n,gx+gw-4,gy-Math.min(m*Nm,fm)/fm*gh+(k==='glass'?-4:-6),{a:'right',s:11,c:cur?'#e5483b':'#8a94a6'});});
-    circ(ctx,gx+N/Nm*gw,gy-fk/fm*gh,6,'#e5483b','#fff',2);
-    txt(ctx,'压力越大、接触面越粗糙，',616,gy+58,{s:12,c:'#2b3445'});txt(ctx,'滑动摩擦力越大',616,gy+78,{s:12,c:'#2b3445'});
-    txt(ctx,'与接触面积、速度无关',616,gy+104,{s:12,c:'#2e9d68',w:'bold'});
+    ctx.strokeStyle='#E7E6E0';ctx.lineWidth=1;for(let k=1;k<=4;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/4);ctx.lineTo(gx+gw,gy-k*gh/4);ctx.stroke();txt(ctx,String(k),gx-6,gy-k*gh/4+4,{a:'right',s:10,c:'#6B6F76'});}
+    for(let k=0;k<=6;k+=2)txt(ctx,String(k),gx+k/Nm*gw,gy+14,{a:'center',s:10,c:'#6B6F76'});
+    ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();txt(ctx,'N/N',gx+gw,gy+28,{a:'right',s:11,c:'#4A4F57'});txt(ctx,'f/N',gx+6,gy-gh-4,{s:11,c:'#4A4F57'});
+    Object.keys(SF).forEach(k=>{const m=SF[k].mu,cur=k===surf;poly(ctx,[[gx,gy],[gx+gw,gy-Math.min(m*Nm,fm)/fm*gh]],cur?'#C92A2A':'#c8cfdb',cur?3.5:2);txt(ctx,SF[k].n,gx+gw-4,gy-Math.min(m*Nm,fm)/fm*gh+(k==='glass'?-4:-6),{a:'right',s:11,c:cur?'#C92A2A':'#6B6F76'});});
+    circ(ctx,gx+N/Nm*gw,gy-fk/fm*gh,6,'#C92A2A','#fff',2);
+    txt(ctx,'压力越大、接触面越粗糙，',616,gy+58,{s:12,c:'#1C1F24'});txt(ctx,'滑动摩擦力越大',616,gy+78,{s:12,c:'#1C1F24'});
+    txt(ctx,'与接触面积、速度无关',616,gy+104,{s:12,c:'#15803D',w:'bold'});
   }
   let h;
   if(mode==='ramp')h=!slipped?'拉力小于最大静摩擦力时木块<b>不动</b>，此时<b>静摩擦力 f = F</b>（二力平衡）。':'拉力超过最大静摩擦力，木块<b>开始滑动</b>，摩擦力<b>突然减小</b>为滑动摩擦力 f = μN，木块加速。';
@@ -3240,27 +3263,27 @@ function solid(){
   ctx.fillStyle='rgba(201,161,63,0.5)';for(let i=0;i<30;i++){const x=70+(i*53)%460,y=top+40+((i*37)%44);if(y>top+d+8||x<xl-8||x>xr+8)ctx.fillRect(x,y,5,4);}
   txt(ctx,'海绵',70,top+80,{s:12,c:'#8a6a1f'});
   // 物块
-  const by=top+d-bh;ctx.fillStyle='#7d8696';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;rrect(ctx,xl,by,bw,bh,4);ctx.fill();ctx.stroke();
+  const by=top+d-bh;ctx.fillStyle='#7d8696';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;rrect(ctx,xl,by,bw,bh,4);ctx.fill();ctx.stroke();
   txt(ctx,'F = '+F+' N',cx,by+bh/2+5,{a:'center',s:14,w:'bold',c:'#fff'});
-  arrow(ctx,cx,by-70-F*0.6,cx,by-4,'#e5483b',5,14);txt(ctx,'压力 F',cx+14,by-30,{s:13,w:'bold',c:'#e5483b'});
+  arrow(ctx,cx,by-70-F*0.6,cx,by-4,'#C92A2A',5,14);txt(ctx,'压力 F',cx+14,by-30,{s:13,w:'bold',c:'#C92A2A'});
   // 受力面积
-  arrow(ctx,xl,top+d+16,xr,top+d+16,'#2f6fe4',2,8);arrow(ctx,xr,top+d+16,xl,top+d+16,'#2f6fe4',2,8);
-  txt(ctx,'受力面积 S = '+Sa+' cm²',cx,top+d+38,{a:'center',s:12,w:'bold',c:'#2f6fe4'});
-  txt(ctx,'凹陷深度',xr+24,top+d/2+5,{s:12,c:'#6b7690'});
-  ctx.strokeStyle='#6b7690';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xr+14,top);ctx.lineTo(xr+14,top+d);ctx.stroke();
+  arrow(ctx,xl,top+d+16,xr,top+d+16,'#1D5FA6',2,8);arrow(ctx,xr,top+d+16,xl,top+d+16,'#1D5FA6',2,8);
+  txt(ctx,'受力面积 S = '+Sa+' cm²',cx,top+d+38,{a:'center',s:12,w:'bold',c:'#1D5FA6'});
+  txt(ctx,'凹陷深度',xr+24,top+d/2+5,{s:12,c:'#4A4F57'});
+  ctx.strokeStyle='#4A4F57';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(xr+14,top);ctx.lineTo(xr+14,top+d);ctx.stroke();
   // 右侧
-  ctx.fillStyle='#fff';rrect(ctx,600,24,280,520,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'压强 p = F / S',616,50,{s:14,w:'bold',c:'#2b3445'});
-  txt(ctx,F+' N ÷ '+fmt(Sa*1e-4,4)+' m²',616,80,{s:13,c:'#6b7690'});
-  txt(ctx,fmt(p,0)+' Pa',616,118,{s:28,w:'bold',c:'#e5483b'});
+  ctx.fillStyle='#fff';rrect(ctx,600,24,280,520,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'压强 p = F / S',616,50,{s:14,w:'bold',c:'#1C1F24'});
+  txt(ctx,F+' N ÷ '+fmt(Sa*1e-4,4)+' m²',616,80,{s:13,c:'#4A4F57'});
+  txt(ctx,fmt(p,0)+' Pa',616,118,{s:28,w:'bold',c:'#C92A2A'});
   const bmax=60000,hh=Math.min(p/bmax,1)*230;
-  ctx.fillStyle='#eef1f6';ctx.fillRect(640,170,60,230);ctx.fillStyle=p>60000?'#e5483b':'#2f6fe4';ctx.fillRect(640,400-hh,60,hh);
-  txt(ctx,'压强大小',670,420,{a:'center',s:11,c:'#6b7690'});
+  ctx.fillStyle='#E7E6E0';ctx.fillRect(640,170,60,230);ctx.fillStyle=p>60000?'#C92A2A':'#1D5FA6';ctx.fillRect(640,400-hh,60,hh);
+  txt(ctx,'压强大小',670,420,{a:'center',s:11,c:'#4A4F57'});
   [['图钉尖',3e8],['菜刀刃',1e6],['书包带',1e4]].forEach((r,i)=>{});
-  txt(ctx,'增大压强：增大压力',720,200,{s:12,c:'#2b3445'});txt(ctx,'或减小受力面积',720,220,{s:12,c:'#2b3445'});
-  txt(ctx,'减小压强：减小压力',720,260,{s:12,c:'#2b3445'});txt(ctx,'或增大受力面积',720,280,{s:12,c:'#2b3445'});
-  txt(ctx,'例：图钉、刀刃',720,320,{s:12,c:'#6b7690'});txt(ctx,'书包带、坦克履带',720,340,{s:12,c:'#6b7690'});
-  txt(ctx,'1 Pa = 1 N/m²',616,470,{s:12,c:'#8a94a6'});txt(ctx,'S 要换算成 m²：1 cm² = 10⁻⁴ m²',616,490,{s:12,c:'#8a94a6'});
+  txt(ctx,'增大压强：增大压力',720,200,{s:12,c:'#1C1F24'});txt(ctx,'或减小受力面积',720,220,{s:12,c:'#1C1F24'});
+  txt(ctx,'减小压强：减小压力',720,260,{s:12,c:'#1C1F24'});txt(ctx,'或增大受力面积',720,280,{s:12,c:'#1C1F24'});
+  txt(ctx,'例：图钉、刀刃',720,320,{s:12,c:'#4A4F57'});txt(ctx,'书包带、坦克履带',720,340,{s:12,c:'#4A4F57'});
+  txt(ctx,'1 Pa = 1 N/m²',616,470,{s:12,c:'#6B6F76'});txt(ctx,'S 要换算成 m²：1 cm² = 10⁻⁴ m²',616,490,{s:12,c:'#6B6F76'});
   setNote('g4-note','<b>压力相同时，受力面积越小，压强越大</b>；受力面积相同时，压力越大，压强越大。<br>试试：F 不变，把 S 调小，海绵凹得更深。');
 }
 function liquidM(){
@@ -3272,35 +3295,35 @@ function liquidM(){
   ctx.strokeStyle='#4a90d9';ctx.lineWidth=2;ctx.beginPath();for(let x=tank.x;x<=tank.x+tank.w;x+=6){const y=top+Math.sin(x*0.07+t*2)*1.3;x===tank.x?ctx.moveTo(x,y):ctx.lineTo(x,y);}ctx.stroke();
   txt(ctx,l.n,tank.x+10,tank.y+tank.h-10,{s:13,c:'#4a5568',w:'bold'});
   // 深度标尺
-  ctx.strokeStyle='#6b7690';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(tank.x+tank.w+12,top);ctx.lineTo(tank.x+tank.w+12,top+30*SC);ctx.stroke();
-  for(let c=0;c<=30;c+=10){const y=top+c*SC;ctx.beginPath();ctx.moveTo(tank.x+tank.w+6,y);ctx.lineTo(tank.x+tank.w+18,y);ctx.stroke();txt(ctx,c+'cm',tank.x+tank.w+22,y+4,{s:10,c:'#6b7690'});}
+  ctx.strokeStyle='#4A4F57';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(tank.x+tank.w+12,top);ctx.lineTo(tank.x+tank.w+12,top+30*SC);ctx.stroke();
+  for(let c=0;c<=30;c+=10){const y=top+c*SC;ctx.beginPath();ctx.moveTo(tank.x+tank.w+6,y);ctx.lineTo(tank.x+tank.w+18,y);ctx.stroke();txt(ctx,c+'cm',tank.x+tank.w+22,y+4,{s:10,c:'#4A4F57'});}
   // 探头
   const px=230,py=top+hc*SC;
   ctx.strokeStyle='#4a5568';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,86);ctx.lineTo(480,86);ctx.lineTo(480,250);ctx.stroke();
-  ctx.fillStyle='#e8ecf4';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;ctx.save();ctx.translate(px,py);rrect(ctx,-14,-14,28,28,5);ctx.fill();ctx.stroke();
-  ctx.strokeStyle='#e5483b';ctx.lineWidth=5;ctx.beginPath();if(dir==='up'){ctx.moveTo(-12,-17);ctx.lineTo(12,-17);}else if(dir==='down'){ctx.moveTo(-12,17);ctx.lineTo(12,17);}else{ctx.moveTo(17,-12);ctx.lineTo(17,12);}ctx.stroke();ctx.restore();
-  txt(ctx,'探头（橡皮膜朝'+(dir==='up'?'上':dir==='down'?'下':'侧面')+'）',px+22,py+4,{s:12,c:'#2b3445',w:'bold'});
+  ctx.fillStyle='#EEEDE8';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;ctx.save();ctx.translate(px,py);rrect(ctx,-14,-14,28,28,5);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#C92A2A';ctx.lineWidth=5;ctx.beginPath();if(dir==='up'){ctx.moveTo(-12,-17);ctx.lineTo(12,-17);}else if(dir==='down'){ctx.moveTo(-12,17);ctx.lineTo(12,17);}else{ctx.moveTo(17,-12);ctx.lineTo(17,12);}ctx.stroke();ctx.restore();
+  txt(ctx,'探头（橡皮膜朝'+(dir==='up'?'上':dir==='down'?'下':'侧面')+'）',px+22,py+4,{s:12,c:'#1C1F24',w:'bold'});
   // 深度标注
-  ctx.setLineDash([4,3]);ctx.strokeStyle='#e5483b';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px-40,top);ctx.lineTo(px-40,py);ctx.stroke();ctx.setLineDash([]);
-  arrow(ctx,px-40,top+2,px-40,py,'#e5483b',2,8);txt(ctx,'h = '+hc+' cm',px-46,(top+py)/2+4,{a:'right',s:12,w:'bold',c:'#e5483b'});
+  ctx.setLineDash([4,3]);ctx.strokeStyle='#C92A2A';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px-40,top);ctx.lineTo(px-40,py);ctx.stroke();ctx.setLineDash([]);
+  arrow(ctx,px-40,top+2,px-40,py,'#C92A2A',2,8);txt(ctx,'h = '+hc+' cm',px-46,(top+py)/2+4,{a:'right',s:12,w:'bold',c:'#C92A2A'});
   // U 形管
   const ux=[470,530],y0=330,dh=Math.min(l.rho*hc*4,150);
   const uw='rgba(80,160,230,0.85)';
   ctx.fillStyle=uw;ctx.fillRect(ux[0]+3,y0+dh/2,8,140-dh/2);ctx.fillRect(ux[1]+3,y0-dh/2,8,140+dh/2);ctx.fillRect(ux[0]+3,y0+138,68,8);
   ctx.strokeStyle='#7d8aa3';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(ux[0],250);ctx.lineTo(ux[0],y0+150);ctx.lineTo(ux[1]+14,y0+150);ctx.lineTo(ux[1]+14,200);ctx.moveTo(ux[0]+14,250);ctx.lineTo(ux[0]+14,y0+134);ctx.lineTo(ux[1],y0+134);ctx.lineTo(ux[1],200);ctx.stroke();
-  ctx.setLineDash([4,3]);ctx.strokeStyle='#8a94a6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ux[0]-16,y0);ctx.lineTo(ux[1]+34,y0);ctx.stroke();ctx.setLineDash([]);
-  if(dh>2){arrow(ctx,ux[1]+30,y0,ux[1]+30,y0-dh/2,'#2e9d68',2,7);arrow(ctx,ux[1]+30,y0,ux[1]+30,y0+dh/2,'#2e9d68',2,7);}
-  txt(ctx,'液面差 Δh',ux[1]+40,y0+4,{s:12,c:'#2e9d68',w:'bold'});txt(ctx,'= '+fmt(dh/4,1)+' 格',ux[1]+40,y0+22,{s:12,c:'#2e9d68'});
-  txt(ctx,'U 形管压强计',(ux[0]+ux[1])/2+7,y0+180,{a:'center',s:12,c:'#6b7690'});
+  ctx.setLineDash([4,3]);ctx.strokeStyle='#6B6F76';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(ux[0]-16,y0);ctx.lineTo(ux[1]+34,y0);ctx.stroke();ctx.setLineDash([]);
+  if(dh>2){arrow(ctx,ux[1]+30,y0,ux[1]+30,y0-dh/2,'#15803D',2,7);arrow(ctx,ux[1]+30,y0,ux[1]+30,y0+dh/2,'#15803D',2,7);}
+  txt(ctx,'液面差 Δh',ux[1]+40,y0+4,{s:12,c:'#15803D',w:'bold'});txt(ctx,'= '+fmt(dh/4,1)+' 格',ux[1]+40,y0+22,{s:12,c:'#15803D'});
+  txt(ctx,'U 形管压强计',(ux[0]+ux[1])/2+7,y0+180,{a:'center',s:12,c:'#4A4F57'});
   // 右侧
-  ctx.fillStyle='#fff';rrect(ctx,660,24,220,520,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'p = ρ g h',676,52,{s:15,w:'bold',c:'#2b3445'});
-  txt(ctx,'ρ = '+fmt(rho,0)+' kg/m³',676,82,{s:13,c:'#2b3445'});txt(ctx,'g = 9.8 N/kg',676,104,{s:13,c:'#2b3445'});txt(ctx,'h = '+fmt(hc/100,2)+' m',676,126,{s:13,c:'#2b3445'});
-  txt(ctx,fmt(p,0)+' Pa',676,176,{s:28,w:'bold',c:'#e5483b'});
-  txt(ctx,'同一深度，各个方向的',676,232,{s:12,c:'#2b3445'});txt(ctx,'压强都相等',676,250,{s:12,c:'#2e9d68',w:'bold'});
-  txt(ctx,'（改朝向，Δh 不变）',676,270,{s:11,c:'#8a94a6'});
-  txt(ctx,'深度 ↑ → 压强 ↑',676,316,{s:12,c:'#2b3445'});txt(ctx,'密度 ↑ → 压强 ↑',676,338,{s:12,c:'#2b3445'});
-  txt(ctx,'与容器形状、液体',676,382,{s:12,c:'#2b3445'});txt(ctx,'多少无关',676,400,{s:12,c:'#2b3445'});
+  ctx.fillStyle='#fff';rrect(ctx,660,24,220,520,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'p = ρ g h',676,52,{s:15,w:'bold',c:'#1C1F24'});
+  txt(ctx,'ρ = '+fmt(rho,0)+' kg/m³',676,82,{s:13,c:'#1C1F24'});txt(ctx,'g = 9.8 N/kg',676,104,{s:13,c:'#1C1F24'});txt(ctx,'h = '+fmt(hc/100,2)+' m',676,126,{s:13,c:'#1C1F24'});
+  txt(ctx,fmt(p,0)+' Pa',676,176,{s:28,w:'bold',c:'#C92A2A'});
+  txt(ctx,'同一深度，各个方向的',676,232,{s:12,c:'#1C1F24'});txt(ctx,'压强都相等',676,250,{s:12,c:'#15803D',w:'bold'});
+  txt(ctx,'（改朝向，Δh 不变）',676,270,{s:11,c:'#6B6F76'});
+  txt(ctx,'深度 ↑ → 压强 ↑',676,316,{s:12,c:'#1C1F24'});txt(ctx,'密度 ↑ → 压强 ↑',676,338,{s:12,c:'#1C1F24'});
+  txt(ctx,'与容器形状、液体',676,382,{s:12,c:'#1C1F24'});txt(ctx,'多少无关',676,400,{s:12,c:'#1C1F24'});
   setNote('g4-note','<b>液体压强随深度增加而增大</b>，在同一深度向各个方向都相等；相同深度，<b>密度越大压强越大</b>。<br>拖动深度，看 U 形管两边液面高度差；换成盐水、酒精试试。');
 }
 demos.d4={frame(dt){t+=dt;S.begin();if(mode==='solid')solid();else liquidM();}};
@@ -3349,58 +3372,58 @@ function step(dt){
 }
 function bars(e){
   const q=Math.max(0,E0-e.ke-e.pe),mech=e.ke+e.pe;
-  ctx.fillStyle='#fff';rrect(ctx,620,24,260,520,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'能量（相对大小）',636,50,{s:13,c:'#6b7690',w:'bold'});
-  const items=[['动能',e.ke,'#e5483b'],[mode==='spring'?'弹性势能':'重力势能',e.pe,'#2f6fe4'],['机械能',mech,'#2e9d68']];
-  if(fric)items.push(['内能',q,'#e5873b']);
+  ctx.fillStyle='#fff';rrect(ctx,620,24,260,520,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'能量（相对大小）',636,50,{s:13,c:'#4A4F57',w:'bold'});
+  const items=[['动能',e.ke,'#C92A2A'],[mode==='spring'?'弹性势能':'重力势能',e.pe,'#1D5FA6'],['机械能',mech,'#15803D']];
+  if(fric)items.push(['内能',q,'#C2410C']);
   const base=470,hmax=330,bw=fric?44:56,gap=fric?58:76;
   ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(636,base);ctx.lineTo(866,base);ctx.stroke();
   items.forEach((it,i)=>{const x=642+i*gap,hh=clamp(it[1]/E0,0,1.05)*hmax;ctx.fillStyle=it[2];ctx.fillRect(x,base-hh,bw,hh);
-    txt(ctx,fmt(it[1]/E0*100,0)+'%',x+bw/2,base-hh-6,{a:'center',s:12,w:'bold',c:'#2b3445'});
-    txt(ctx,it[0],x+bw/2,base+16,{a:'center',s:11,c:'#2b3445'});});
-  ctx.setLineDash([5,4]);ctx.strokeStyle='#2b3445';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(636,base-hmax);ctx.lineTo(866,base-hmax);ctx.stroke();ctx.setLineDash([]);
-  txt(ctx,'初始总能量',866,base-hmax-5,{a:'right',s:10,c:'#6b7690'});
-  txt(ctx,fric?'机械能 + 内能 = 总能量':'机械能始终不变',750,520,{a:'center',s:12,w:'bold',c:fric?'#e5873b':'#2e9d68'});
+    txt(ctx,fmt(it[1]/E0*100,0)+'%',x+bw/2,base-hh-6,{a:'center',s:12,w:'bold',c:'#1C1F24'});
+    txt(ctx,it[0],x+bw/2,base+16,{a:'center',s:11,c:'#1C1F24'});});
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#1C1F24';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(636,base-hmax);ctx.lineTo(866,base-hmax);ctx.stroke();ctx.setLineDash([]);
+  txt(ctx,'初始总能量',866,base-hmax-5,{a:'right',s:10,c:'#4A4F57'});
+  txt(ctx,fric?'机械能 + 内能 = 总能量':'机械能始终不变',750,520,{a:'center',s:12,w:'bold',c:fric?'#C2410C':'#15803D'});
 }
 function plot(e){
-  ctx.fillStyle='#fff';rrect(ctx,20,418,580,126,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'能量 — 时间（最近 6 秒）',34,440,{s:12,c:'#6b7690',w:'bold'});
+  ctx.fillStyle='#fff';rrect(ctx,20,418,580,126,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'能量 — 时间（最近 6 秒）',34,440,{s:12,c:'#4A4F57',w:'bold'});
   const gx=40,gy=530,gw=540,gh=76;
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
-  [[0,'#e5483b'],[1,'#2f6fe4'],[2,'#2e9d68']].forEach(c=>{if(hist.length>1)poly(ctx,hist.map((p,i)=>[gx+i/359*gw,gy-clamp(p[c[0]]/E0,0,1.05)*gh]),c[1],c[0]===2?2.5:2.2,c[0]===2?[]:[]);});
-  txt(ctx,'动能',gx+gw-110,440,{s:11,c:'#e5483b'});txt(ctx,'势能',gx+gw-70,440,{s:11,c:'#2f6fe4'});txt(ctx,'机械能',gx+gw-30,440,{s:11,c:'#2e9d68',a:'left'});
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(gx,gy-gh);ctx.lineTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+  [[0,'#C92A2A'],[1,'#1D5FA6'],[2,'#15803D']].forEach(c=>{if(hist.length>1)poly(ctx,hist.map((p,i)=>[gx+i/359*gw,gy-clamp(p[c[0]]/E0,0,1.05)*gh]),c[1],c[0]===2?2.5:2.2,c[0]===2?[]:[]);});
+  txt(ctx,'动能',gx+gw-110,440,{s:11,c:'#C92A2A'});txt(ctx,'势能',gx+gw-70,440,{s:11,c:'#1D5FA6'});txt(ctx,'机械能',gx+gw-30,440,{s:11,c:'#15803D',a:'left'});
 }
 function drawPend(){
   const px=310,py=60,Lp=288,th=st.th,bx=px+Lp*Math.sin(th),by=py+Lp*Math.cos(th);
   txt(ctx,'单摆',30,36,{w:'bold',s:15});
-  ctx.fillStyle='#8a94a6';ctx.fillRect(px-60,py-14,120,14);
+  ctx.fillStyle='#6B6F76';ctx.fillRect(px-60,py-14,120,14);
   // 起始位置虚影
   const a0=A*PI/180;[-1,1].forEach(s=>{ctx.setLineDash([4,4]);ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+s*Lp*Math.sin(a0),py+Lp*Math.cos(a0));ctx.stroke();ctx.setLineDash([]);circ(ctx,px+s*Lp*Math.sin(a0),py+Lp*Math.cos(a0),12,null,'#c8cfdb',1.5);});
   // 最低点参考线
-  ctx.setLineDash([5,4]);ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(60,py+Lp+22);ctx.lineTo(560,py+Lp+22);ctx.stroke();ctx.setLineDash([]);txt(ctx,'最低点（重力势能 = 0）',560,py+Lp+40,{a:'right',s:11,c:'#6b7690'});
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(60,py+Lp+22);ctx.lineTo(560,py+Lp+22);ctx.stroke();ctx.setLineDash([]);txt(ctx,'最低点（重力势能 = 0）',560,py+Lp+40,{a:'right',s:11,c:'#4A4F57'});
   ctx.strokeStyle='#4a5568';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();
-  circ(ctx,bx,by,22,'#e5873b','#8a5a2a',3);
+  circ(ctx,bx,by,22,'#C2410C','#8a5a2a',3);
   // 高度标注
-  const hh=Lp*(1-Math.cos(th));if(hh>6){ctx.strokeStyle='#2f6fe4';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx+34,by+22);ctx.lineTo(bx+34,py+Lp+22);ctx.stroke();txt(ctx,'h',bx+40,(by+py+Lp)/2+14,{s:13,w:'bold',c:'#2f6fe4'});}
+  const hh=Lp*(1-Math.cos(th));if(hh>6){ctx.strokeStyle='#1D5FA6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(bx+34,by+22);ctx.lineTo(bx+34,py+Lp+22);ctx.stroke();txt(ctx,'h',bx+40,(by+py+Lp)/2+14,{s:13,w:'bold',c:'#1D5FA6'});}
 }
 function drawCoaster(){
   txt(ctx,'过山车',30,36,{w:'bold',s:15});
   const X=x=>40+x*56,Y=h=>400-h*50;
-  ctx.fillStyle='#e8ecf4';ctx.beginPath();ctx.moveTo(X(0),400);for(let x=0;x<=9.4;x+=0.05)ctx.lineTo(X(x),Y(hT(x)));ctx.lineTo(X(9.4),400);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#EEEDE8';ctx.beginPath();ctx.moveTo(X(0),400);for(let x=0;x<=9.4;x+=0.05)ctx.lineTo(X(x),Y(hT(x)));ctx.lineTo(X(9.4),400);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#4a5568';ctx.lineWidth=4;ctx.beginPath();for(let x=0;x<=9.4;x+=0.05)x===0?ctx.moveTo(X(x),Y(hT(x))):ctx.lineTo(X(x),Y(hT(x)));ctx.stroke();
-  const ly=Y(hmin);ctx.setLineDash([5,4]);ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(20,ly);ctx.lineTo(600,ly);ctx.stroke();ctx.setLineDash([]);txt(ctx,'最低点（势能 = 0）',596,ly+16,{a:'right',s:11,c:'#6b7690'});
+  const ly=Y(hmin);ctx.setLineDash([5,4]);ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(20,ly);ctx.lineTo(600,ly);ctx.stroke();ctx.setLineDash([]);txt(ctx,'最低点（势能 = 0）',596,ly+16,{a:'right',s:11,c:'#4A4F57'});
   const bx=X(st.x),by=Y(hT(st.x))-11,hh=hT(st.x)-hmin;
-  circ(ctx,bx,by,11,'#e5483b','#8a2a2a',2.5);
-  if(hh>0.15){ctx.strokeStyle='#2f6fe4';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(bx,by+11);ctx.lineTo(bx,ly);ctx.stroke();ctx.setLineDash([]);txt(ctx,'h',bx+8,(by+ly)/2+4,{s:13,w:'bold',c:'#2f6fe4'});}
+  circ(ctx,bx,by,11,'#C92A2A','#8a2a2a',2.5);
+  if(hh>0.15){ctx.strokeStyle='#1D5FA6';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(bx,by+11);ctx.lineTo(bx,ly);ctx.stroke();ctx.setLineDash([]);txt(ctx,'h',bx+8,(by+ly)/2+4,{s:13,w:'bold',c:'#1D5FA6'});}
 }
 function drawSpring(){
   txt(ctx,'弹簧振子（水平光滑桌面）',30,36,{w:'bold',s:15});
   const cx=310,sc=2.9,y=240,bx=cx+st.x*sc;
-  ctx.fillStyle='#b9bfcc';ctx.fillRect(20,y+28,580,8);ctx.fillStyle='#8a94a6';ctx.fillRect(30,y-60,14,100);
+  ctx.fillStyle='#b9bfcc';ctx.fillRect(20,y+28,580,8);ctx.fillStyle='#6B6F76';ctx.fillRect(30,y-60,14,100);
   ctx.strokeStyle='#4a5568';ctx.lineWidth=3;ctx.beginPath();const x0=44,x1=bx-34,n=14;ctx.moveTo(x0,y);for(let i=0;i<=n;i++){const xx=x0+(x1-x0)*i/n;ctx.lineTo(xx,y+(i===0||i===n?0:(i%2?-16:16)));}ctx.stroke();
-  ctx.fillStyle='#e5873b';ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2.5;rrect(ctx,bx-34,y-28,68,56,5);ctx.fill();ctx.stroke();txt(ctx,'m',bx,y+6,{a:'center',s:15,w:'bold',c:'#fff'});
-  ctx.setLineDash([5,4]);ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cx,y-70);ctx.lineTo(cx,y+60);ctx.stroke();ctx.setLineDash([]);txt(ctx,'平衡位置（弹性势能 = 0）',cx,y+82,{a:'center',s:11,c:'#6b7690'});
-  const d=st.x*sc;if(Math.abs(d)>8){arrow(ctx,cx,y+46,bx,y+46,'#2f6fe4',2,8);txt(ctx,'形变 x',(cx+bx)/2,y+64,{a:'center',s:11,w:'bold',c:'#2f6fe4'});}
+  ctx.fillStyle='#C2410C';ctx.strokeStyle='#8a5a2a';ctx.lineWidth=2.5;rrect(ctx,bx-34,y-28,68,56,5);ctx.fill();ctx.stroke();txt(ctx,'m',bx,y+6,{a:'center',s:15,w:'bold',c:'#fff'});
+  ctx.setLineDash([5,4]);ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(cx,y-70);ctx.lineTo(cx,y+60);ctx.stroke();ctx.setLineDash([]);txt(ctx,'平衡位置（弹性势能 = 0）',cx,y+82,{a:'center',s:11,c:'#4A4F57'});
+  const d=st.x*sc;if(Math.abs(d)>8){arrow(ctx,cx,y+46,bx,y+46,'#1D5FA6',2,8);txt(ctx,'形变 x',(cx+bx)/2,y+64,{a:'center',s:11,w:'bold',c:'#1D5FA6'});}
 }
 demos.d5={frame(dt){
   t+=dt;step(dt);const e=energies();hist.push([e.ke,e.pe,e.ke+e.pe]);if(hist.length>360)hist.shift();
@@ -3433,7 +3456,7 @@ APP.attach('energy',  {run:(t,dt)=>demos.d5.frame(dt)});
 'use strict';
 /* ===================== 公共函数 ===================== */
 const TAU=Math.PI*2, PI=Math.PI;
-const FONT='"Microsoft YaHei","微软雅黑","PingFang SC","Noto Sans SC",sans-serif';
+const FONT='"Microsoft YaHei","微软雅黑",system-ui,sans-serif';
 const $=(s,r)=>(r||document).querySelector(s);
 const $$=(s,r)=>Array.from((r||document).querySelectorAll(s));
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -3447,11 +3470,11 @@ function setupCanvas(id,w,h){
   c.width=w*dpr;c.height=h*dpr;c.style.aspectRatio=w+'/'+h;
   const ctx=c.getContext('2d');
   const S={c,ctx,W:w,H:h,dpr};
-  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
+  S.begin=()=>{ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,w,h);ctx.lineCap='round';ctx.lineJoin='round';};
   S.pos=e=>{const r=c.getBoundingClientRect(),p=(e.touches&&e.touches[0])||e;return [(p.clientX-r.left)*w/r.width,(p.clientY-r.top)*h/r.height];};
   return S;
 }
-function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+(o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#2b3445';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
+function txt(ctx,s,x,y,o){o=o||{};ctx.font=(o.w||'')+' '+Math.max(13,o.s||14)+'px '+FONT;ctx.fillStyle=o.c||'#1C1F24';ctx.textAlign=o.a||'left';ctx.textBaseline=o.b||'alphabetic';ctx.fillText(s,x,y);}
 function poly(ctx,pts,color,w,dash){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.strokeStyle=color;ctx.lineWidth=w||2;ctx.setLineDash(dash||[]);ctx.stroke();ctx.setLineDash([]);}
 function rrect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function circ(ctx,x,y,r,fill,stroke,lw){ctx.beginPath();ctx.arc(x,y,r,0,TAU);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=lw||1.5;ctx.stroke();}}
@@ -3521,76 +3544,76 @@ function lamp(l){
   if(l.blown){ctx.moveTo(x-14,y+10);ctx.lineTo(x-8,y-2);ctx.lineTo(x-2,y+3);ctx.moveTo(x+4,y-3);ctx.lineTo(x+9,y+2);ctx.lineTo(x+14,y+10);}
   else{ctx.moveTo(x-14,y+12);ctx.lineTo(x-9,y-4);ctx.lineTo(x-3,y+6);ctx.lineTo(x+3,y-4);ctx.lineTo(x+9,y+6);ctx.lineTo(x+14,y+12);}
   ctx.stroke();
-  if(l.blown)txt(ctx,'烧断!',x,y-40,{c:'#e5483b',w:'bold',s:14,a:'center'});
-  else if(l.b>1.05)txt(ctx,'过亮',x,y-40,{c:'#e5873b',w:'bold',s:13,a:'center'});
+  if(l.blown)txt(ctx,'烧断!',x,y-40,{c:'#C92A2A',w:'bold',s:14,a:'center'});
+  else if(l.b>1.05)txt(ctx,'过亮',x,y-40,{c:'#C2410C',w:'bold',s:13,a:'center'});
   // 底座
-  rrect(ctx,x-12,y+r-2,24,12,3);ctx.fillStyle='#8a94a6';ctx.fill();
+  rrect(ctx,x-12,y+r-2,24,12,3);ctx.fillStyle='#6B6F76';ctx.fill();
 }
 function dots(pts,I,color){const sp=I<0.001?0:35+90*Math.min(I,3);dotsAlong(ctx,pts,sp,22,t,color,3);}
 
 demos.d1={frame(dt){
   t+=dt;const {L,Itot,Ptot}=calc();kwh+=Ptot/1000*dt;
   S.begin();
-  txt(ctx,'电路图',30,36,{w:'bold',s:15,c:'#2b3445'});
+  txt(ctx,'电路图',30,36,{w:'bold',s:15,c:'#1C1F24'});
   // wires
   const wc='#4a5568';
   if(mode!=='parallel'){
     const loop=[[70,252],[70,140],[500,140],[500,420],[70,420],[70,308]];
-    poly(ctx,loop,wc,3);dots(loop,Itot,'#2f6fe4');
+    poly(ctx,loop,wc,3);dots(loop,Itot,'#1D5FA6');
   }else{
     const loop=[[70,252],[70,140],[450,140],[450,420],[70,420],[70,308]];
     poly(ctx,loop,wc,3);poly(ctx,[[270,140],[270,420]],wc,3);
     const I1=L[0].I,I2=L[1].I;
-    dots([[70,252],[70,140],[270,140]],Itot,'#2f6fe4');
-    dots([[270,140],[450,140],[450,280]],I2,'#2f6fe4');
-    dots([[270,140],[270,280]],I1,'#2f6fe4');
-    dots([[450,280],[450,420],[270,420]],I2,'#2f6fe4');
-    dots([[270,280],[270,420]],I1,'#2f6fe4');
-    dots([[270,420],[70,420],[70,308]],Itot,'#2f6fe4');
+    dots([[70,252],[70,140],[270,140]],Itot,'#1D5FA6');
+    dots([[270,140],[450,140],[450,280]],I2,'#1D5FA6');
+    dots([[270,140],[270,280]],I1,'#1D5FA6');
+    dots([[450,280],[450,420],[270,420]],I2,'#1D5FA6');
+    dots([[270,280],[270,420]],I1,'#1D5FA6');
+    dots([[270,420],[70,420],[70,308]],Itot,'#1D5FA6');
   }
   // source
-  circ(ctx,70,280,28,'#fff','#2b3445',2.5);
-  txt(ctx,'~',70,290,{s:30,a:'center',c:'#2b3445'});
-  txt(ctx,'U='+U+'V',70,332,{a:'center',s:13,w:'bold',c:'#2f6fe4'});
+  circ(ctx,70,280,28,'#fff','#1C1F24',2.5);
+  txt(ctx,'~',70,290,{s:30,a:'center',c:'#1C1F24'});
+  txt(ctx,'U='+U+'V',70,332,{a:'center',s:13,w:'bold',c:'#1D5FA6'});
   L.forEach(lamp);
   L.forEach(l=>{
     const [x,y]=l.pos;const below=mode==='parallel';
-    txt(ctx,l.n+'  '+l.spec[0]+'V '+l.spec[1]+'W',x,below?y+62:y+62,{a:'center',s:12,c:'#6b7690'});
-    txt(ctx,'P实='+fmt(l.P,l.P<10?2:1)+'W',x,y+78,{a:'center',s:13,w:'bold',c:l.b>1.05?'#e5483b':'#2b3445'});
+    txt(ctx,l.n+'  '+l.spec[0]+'V '+l.spec[1]+'W',x,below?y+62:y+62,{a:'center',s:12,c:'#4A4F57'});
+    txt(ctx,'P实='+fmt(l.P,l.P<10?2:1)+'W',x,y+78,{a:'center',s:13,w:'bold',c:l.b>1.05?'#C92A2A':'#1C1F24'});
   });
   // 信息表
   ctx.fillStyle='#f6f8fc';rrect(ctx,20,445,540,100,8);ctx.fill();
   L.forEach((l,i)=>{
     const yy=468+i*30;
-    txt(ctx,l.n+'：R=U额²/P额='+fmt(l.R,0)+'Ω   U实='+fmt(l.U,1)+'V   I='+fmt(l.I,3)+'A   P实=U实×I='+fmt(l.P,1)+'W',32,yy,{s:13,c:'#2b3445'});
-    txt(ctx,'P实/P额 = '+fmt(l.b,2)+(l.blown?'（烧毁）':l.b>1.05?'（超额定）':l.b<0.95?'（低于额定·偏暗）':'（正常发光）'),32,yy+15,{s:12,c:l.b>1.05?'#e5483b':'#6b7690'});
+    txt(ctx,l.n+'：R=U额²/P额='+fmt(l.R,0)+'Ω   U实='+fmt(l.U,1)+'V   I='+fmt(l.I,3)+'A   P实=U实×I='+fmt(l.P,1)+'W',32,yy,{s:13,c:'#1C1F24'});
+    txt(ctx,'P实/P额 = '+fmt(l.b,2)+(l.blown?'（烧毁）':l.b>1.05?'（超额定）':l.b<0.95?'（低于额定·偏暗）':'（正常发光）'),32,yy+15,{s:12,c:l.b>1.05?'#C92A2A':'#4A4F57'});
   });
-  if(L.length===1)txt(ctx,'电阻不变时 P∝U²：电压减半，功率只剩 1/4',32,528,{s:12,c:'#2f6fe4'});
-  else txt(ctx,mode==='series'?'串联：I 相同，P=I²R → 电阻大的灯更亮':'并联：U 相同，P=U²/R → 电阻小的灯更亮',32,528,{s:12,c:'#2f6fe4'});
+  if(L.length===1)txt(ctx,'电阻不变时 P∝U²：电压减半，功率只剩 1/4',32,528,{s:12,c:'#1D5FA6'});
+  else txt(ctx,mode==='series'?'串联：I 相同，P=I²R → 电阻大的灯更亮':'并联：U 相同，P=U²/R → 电阻小的灯更亮',32,528,{s:12,c:'#1D5FA6'});
 
   // 电能表
-  ctx.fillStyle='#fff';rrect(ctx,590,24,290,126,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'电能表（1 秒 ≈ 1 小时）',605,48,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,590,24,290,126,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'电能表（1 秒 ≈ 1 小时）',605,48,{s:13,c:'#4A4F57'});
   const s=(Math.floor(kwh*100)%1000000).toString().padStart(6,'0');
-  for(let i=0;i<6;i++){const x=608+i*38;ctx.fillStyle=i<4?'#2b3445':'#c0392b';rrect(ctx,x,62,32,44,4);ctx.fill();txt(ctx,s[i],x+16,94,{s:28,c:'#fff',a:'center',w:'bold'});}
-  txt(ctx,'kW·h',842,98,{s:13,c:'#6b7690'});
-  txt(ctx,'总功率 '+fmt(Ptot,1)+' W   总电流 '+fmt(Itot,2)+' A',605,134,{s:13,c:'#2b3445'});
+  for(let i=0;i<6;i++){const x=608+i*38;ctx.fillStyle=i<4?'#1C1F24':'#c0392b';rrect(ctx,x,62,32,44,4);ctx.fill();txt(ctx,s[i],x+16,94,{s:28,c:'#fff',a:'center',w:'bold'});}
+  txt(ctx,'kW·h',842,98,{s:13,c:'#4A4F57'});
+  txt(ctx,'总功率 '+fmt(Ptot,1)+' W   总电流 '+fmt(Itot,2)+' A',605,134,{s:13,c:'#1C1F24'});
 
   // 条形图
-  ctx.fillStyle='#fff';rrect(ctx,590,166,290,380,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.stroke();
-  txt(ctx,'额定功率 vs 实际功率（W）',605,190,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,590,166,290,380,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.stroke();
+  txt(ctx,'额定功率 vs 实际功率（W）',605,190,{s:13,c:'#4A4F57'});
   const base=510,hmax=250;let mx=60;L.forEach(l=>{mx=Math.max(mx,l.spec[1],l.P);});mx*=1.12;
   ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(610,base);ctx.lineTo(870,base);ctx.stroke();
   L.forEach((l,i)=>{
     const gx=L.length===1?700:640+i*125;
     const h1=l.spec[1]/mx*hmax,h2=l.P/mx*hmax;
-    ctx.fillStyle='#fff';ctx.strokeStyle='#8a94a6';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(gx,base-h1,36,h1);ctx.setLineDash([]);
-    txt(ctx,String(l.spec[1]),gx+18,base-h1-5,{s:12,c:'#6b7690',a:'center'});
-    ctx.fillStyle=l.b>1.05?'#e5483b':l.b<0.95?'#f2b53a':'#2e9d68';ctx.fillRect(gx+42,base-h2,36,h2);
-    txt(ctx,fmt(l.P,1),gx+60,base-h2-5,{s:12,c:'#2b3445',a:'center',w:'bold'});
-    txt(ctx,l.n,gx+39,base+18,{s:13,a:'center',c:'#2b3445'});
+    ctx.fillStyle='#fff';ctx.strokeStyle='#6B6F76';ctx.lineWidth=2;ctx.setLineDash([4,3]);ctx.strokeRect(gx,base-h1,36,h1);ctx.setLineDash([]);
+    txt(ctx,String(l.spec[1]),gx+18,base-h1-5,{s:12,c:'#4A4F57',a:'center'});
+    ctx.fillStyle=l.b>1.05?'#C92A2A':l.b<0.95?'#f2b53a':'#15803D';ctx.fillRect(gx+42,base-h2,36,h2);
+    txt(ctx,fmt(l.P,1),gx+60,base-h2-5,{s:12,c:'#1C1F24',a:'center',w:'bold'});
+    txt(ctx,l.n,gx+39,base+18,{s:13,a:'center',c:'#1C1F24'});
   });
-  txt(ctx,'虚线框=额定  实心=实际',605,534,{s:11,c:'#8a94a6'});
+  txt(ctx,'虚线框=额定  实心=实际',605,534,{s:11,c:'#6B6F76'});
 
   // 讲解
   let h;
@@ -3648,10 +3671,10 @@ function beaker(cx,i,c){
   const tx=cx+30;
   ctx.fillStyle='#fff';ctx.strokeStyle='#7d8aa3';ctx.lineWidth=2;rrect(ctx,tx-7,150,14,225,7);ctx.fill();ctx.stroke();
   const yT=372-(T[i]-20)/80*207;
-  ctx.fillStyle='#e5483b';ctx.fillRect(tx-3,yT,6,372-yT+6);circ(ctx,tx,378,9,'#e5483b','#7d8aa3',2);
-  for(let v=20;v<=100;v+=20){const y=372-(v-20)/80*207;ctx.strokeStyle='#7d8aa3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx+7,y);ctx.lineTo(tx+12,y);ctx.stroke();txt(ctx,String(v),tx+14,y+4,{s:10,c:'#6b7690'});}
-  txt(ctx,fmt(T[i],1)+'℃',cx,440,{a:'center',s:18,w:'bold',c:T[i]>60?'#e5483b':'#2b3445'});
-  txt(ctx,c.name[i],cx,138,{a:'center',s:14,w:'bold',c:i?'#2f6fe4':'#e5483b'});
+  ctx.fillStyle='#C92A2A';ctx.fillRect(tx-3,yT,6,372-yT+6);circ(ctx,tx,378,9,'#C92A2A','#7d8aa3',2);
+  for(let v=20;v<=100;v+=20){const y=372-(v-20)/80*207;ctx.strokeStyle='#7d8aa3';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(tx+7,y);ctx.lineTo(tx+12,y);ctx.stroke();txt(ctx,String(v),tx+14,y+4,{s:10,c:'#4A4F57'});}
+  txt(ctx,fmt(T[i],1)+'℃',cx,440,{a:'center',s:18,w:'bold',c:T[i]>60?'#C92A2A':'#1C1F24'});
+  txt(ctx,c.name[i],cx,138,{a:'center',s:14,w:'bold',c:i?'#1D5FA6':'#C92A2A'});
   // 热气
   if(T[i]>28){ctx.strokeStyle='rgba(229,72,59,'+clamp((T[i]-25)/60,0,0.8)+')';ctx.lineWidth=2;for(let k=0;k<3;k++){const x=cx-55+k*22;ctx.beginPath();for(let s=0;s<=20;s++){const y=oilTop-4-s*2.6,xx=x+Math.sin(s*0.55+t*4+k)*4;s?ctx.lineTo(xx,y):ctx.moveTo(xx,y);}ctx.stroke();}}
 }
@@ -3677,36 +3700,36 @@ demos.d2={frame(dt){
   // 开关
   ctx.beginPath();ctx.moveTo(110,yy);ctx.lineTo(120,yy);ctx.stroke();
   if(running){ctx.beginPath();ctx.moveTo(120,yy);ctx.lineTo(150,yy);ctx.stroke();}else{ctx.beginPath();ctx.moveTo(120,yy);ctx.lineTo(148,yy-18);ctx.stroke();}
-  txt(ctx,running?'开关·闭合':'开关·断开',135,yy-26,{a:'center',s:11,c:'#6b7690'});
-  if(running)dotsAlong(ctx,[[80,yy],[560,yy]],70,26,t,'#2f6fe4',3);
+  txt(ctx,running?'开关·闭合':'开关·断开',135,yy-26,{a:'center',s:11,c:'#4A4F57'});
+  if(running)dotsAlong(ctx,[[80,yy],[560,yy]],70,26,t,'#1D5FA6',3);
   // 电阻
   const rbox=(x,y,w,l,col)=>{ctx.fillStyle='#fff';ctx.strokeStyle=col;ctx.lineWidth=2.5;rrect(ctx,x,y-12,w,24,3);ctx.fill();ctx.stroke();txt(ctx,l,x+w/2,y+4,{a:'center',s:12,c:col,w:'bold'});};
-  rbox(220,yy,90,mode==='W'?'电炉丝':'R₁',  '#e5483b');
+  rbox(220,yy,90,mode==='W'?'电炉丝':'R₁',  '#C92A2A');
   if(mode==='I'){
-    rbox(380,yy,90,'R₂','#2f6fe4');
+    rbox(380,yy,90,'R₂','#1D5FA6');
     // 并联旁路电阻
     ctx.strokeStyle='#4a5568';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(360,yy);ctx.lineTo(360,yy+34);ctx.lineTo(380,yy+34);ctx.moveTo(470,yy+34);ctx.lineTo(490,yy+34);ctx.lineTo(490,yy);ctx.stroke();
-    rbox(380,yy+34,90,'R₃(旁路)','#8a94a6');
-    txt(ctx,'R₂‖R₃ 并联，R₂ 分得一半电流',520,yy+36,{s:11,c:'#6b7690'});
-  }else rbox(380,yy,90,mode==='W'?'导线':'R₂','#2f6fe4');
-  txt(ctx,c.tip,30,538,{s:11,c:'#6b7690'});
+    rbox(380,yy+34,90,'R₃(旁路)','#6B6F76');
+    txt(ctx,'R₂‖R₃ 并联，R₂ 分得一半电流',520,yy+36,{s:11,c:'#4A4F57'});
+  }else rbox(380,yy,90,mode==='W'?'导线':'R₂','#1D5FA6');
+  txt(ctx,c.tip,30,538,{s:11,c:'#4A4F57'});
   // 曲线图
-  ctx.fillStyle='#fff';rrect(ctx,615,24,270,250,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'温度—时间图像',630,46,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,615,24,270,250,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'温度—时间图像',630,46,{s:13,c:'#4A4F57'});
   const gx=650,gy=60,gw=220,gh=180,tmax=Math.max(60,simT*1.05);
   ctx.strokeStyle='#c8cfdb';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+gh);ctx.lineTo(gx+gw,gy+gh);ctx.stroke();
-  for(let v=20;v<=100;v+=20){const y=gy+gh-(v-20)/80*gh;ctx.strokeStyle='#eef1f6';ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();txt(ctx,String(v),gx-5,y+4,{a:'right',s:10,c:'#8a94a6'});}
-  txt(ctx,'t/s',gx+gw,gy+gh+14,{a:'right',s:10,c:'#8a94a6'});txt(ctx,String(Math.round(tmax)),gx+gw,gy+gh+26,{a:'right',s:10,c:'#8a94a6'});
-  hist.forEach((h,i)=>{if(h.length>1)poly(ctx,h.map(p=>[gx+p[0]/tmax*gw,gy+gh-(p[1]-20)/80*gh]),i?'#2f6fe4':'#e5483b',2.5);});
+  for(let v=20;v<=100;v+=20){const y=gy+gh-(v-20)/80*gh;ctx.strokeStyle='#E7E6E0';ctx.beginPath();ctx.moveTo(gx,y);ctx.lineTo(gx+gw,y);ctx.stroke();txt(ctx,String(v),gx-5,y+4,{a:'right',s:10,c:'#6B6F76'});}
+  txt(ctx,'t/s',gx+gw,gy+gh+14,{a:'right',s:10,c:'#6B6F76'});txt(ctx,String(Math.round(tmax)),gx+gw,gy+gh+26,{a:'right',s:10,c:'#6B6F76'});
+  hist.forEach((h,i)=>{if(h.length>1)poly(ctx,h.map(p=>[gx+p[0]/tmax*gw,gy+gh-(p[1]-20)/80*gh]),i?'#1D5FA6':'#C92A2A',2.5);});
   // 数据表
-  ctx.fillStyle='#fff';rrect(ctx,615,290,270,256,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.stroke();
-  txt(ctx,'实时数据',630,314,{s:13,c:'#6b7690'});
-  txt(ctx,'左',755,314,{a:'center',s:13,w:'bold',c:'#e5483b'});txt(ctx,'右',835,314,{a:'center',s:13,w:'bold',c:'#2f6fe4'});
+  ctx.fillStyle='#fff';rrect(ctx,615,290,270,256,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.stroke();
+  txt(ctx,'实时数据',630,314,{s:13,c:'#4A4F57'});
+  txt(ctx,'左',755,314,{a:'center',s:13,w:'bold',c:'#C92A2A'});txt(ctx,'右',835,314,{a:'center',s:13,w:'bold',c:'#1D5FA6'});
   const rows=[['电流 I/A',i=>fmt(c.I[i],2)],['电阻 R/Ω',i=>fmt(c.R[i],1)],['功率 P/W',i=>fmt(c.I[i]*c.I[i]*c.R[i],1)],['时间 t/s',i=>fmt(simT,0)],['热量 Q/J',i=>fmt(Q[i],0)],['升高 ΔT/℃',i=>fmt(T[i]-20,1)]];
-  rows.forEach((r,k)=>{const y=340+k*30;txt(ctx,r[0],630,y,{s:13,c:'#2b3445'});txt(ctx,r[1](0),755,y,{a:'center',s:13,c:'#2b3445'});txt(ctx,r[1](1),835,y,{a:'center',s:13,c:'#2b3445'});ctx.strokeStyle='#eef1f6';ctx.beginPath();ctx.moveTo(625,y+10);ctx.lineTo(875,y+10);ctx.stroke();});
+  rows.forEach((r,k)=>{const y=340+k*30;txt(ctx,r[0],630,y,{s:13,c:'#1C1F24'});txt(ctx,r[1](0),755,y,{a:'center',s:13,c:'#1C1F24'});txt(ctx,r[1](1),835,y,{a:'center',s:13,c:'#1C1F24'});ctx.strokeStyle='#E7E6E0';ctx.beginPath();ctx.moveTo(625,y+10);ctx.lineTo(875,y+10);ctx.stroke();});
   const ratio=Q[1]>0?Q[0]/Q[1]:0;
-  txt(ctx,'Q左 : Q右 ≈ '+(running||Q[0]>0?fmt(ratio,ratio>=10?0:2):'—')+' : 1',750,530,{a:'center',s:14,w:'bold',c:'#2b3445'});
-  if(T[0]>=TMAX||T[1]>=TMAX)txt(ctx,'温度已到上限，请重置',30,60,{s:13,c:'#e5483b',w:'bold'});
+  txt(ctx,'Q左 : Q右 ≈ '+(running||Q[0]>0?fmt(ratio,ratio>=10?0:2):'—')+' : 1',750,530,{a:'center',s:14,w:'bold',c:'#1C1F24'});
+  if(T[0]>=TMAX||T[1]>=TMAX)txt(ctx,'温度已到上限，请重置',30,60,{s:13,c:'#C92A2A',w:'bold'});
 
   let h;
   if(mode==='R')h='<b>控制变量：I、t 相同</b>，R₂=2R₁。左右 Q 之比 = 电阻之比 = 1:2。<br>结论：<b>Q ∝ R</b>。';
@@ -3764,15 +3787,15 @@ function wire(pts,color,w){poly(ctx,pts,color,w||4);}
 function dotP(pts,sp,col){dotsAlong(ctx,pts,sp,20,t,col||'#f6c343',2.6);}
 function bolt(x,y,s,col){ctx.fillStyle=col||'#f6c343';ctx.beginPath();ctx.moveTo(x+4*s,y-12*s);ctx.lineTo(x-6*s,y+2*s);ctx.lineTo(x,y+2*s);ctx.lineTo(x-4*s,y+14*s);ctx.lineTo(x+7*s,y-2*s);ctx.lineTo(x+1*s,y-2*s);ctx.closePath();ctx.fill();}
 function sw(x,y1,y2,closed){ // 竖直开关
-  circ(ctx,x,y1,3,'#2b3445');circ(ctx,x,y2,3,'#2b3445');
-  ctx.strokeStyle='#2b3445';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(closed?x:x+13,closed?y2:y2-4);ctx.stroke();
+  circ(ctx,x,y1,3,'#1C1F24');circ(ctx,x,y2,3,'#1C1F24');
+  ctx.strokeStyle='#1C1F24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y1);ctx.lineTo(closed?x:x+13,closed?y2:y2-4);ctx.stroke();
 }
 function person(x,top,sc,hand,shock){
-  const c=shock?'#e5483b':'#2b3445';ctx.strokeStyle=c;ctx.lineWidth=3*sc;ctx.fillStyle='#fff';
+  const c=shock?'#C92A2A':'#1C1F24';ctx.strokeStyle=c;ctx.lineWidth=3*sc;ctx.fillStyle='#fff';
   ctx.beginPath();ctx.arc(x,top+10*sc,10*sc,0,TAU);ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.moveTo(x,top+20*sc);ctx.lineTo(x,top+62*sc);ctx.lineTo(x-14*sc,top+100*sc);ctx.moveTo(x,top+62*sc);ctx.lineTo(x+14*sc,top+100*sc);
   ctx.moveTo(x,top+30*sc);ctx.lineTo(hand[0],hand[1]);ctx.moveTo(x,top+30*sc);ctx.lineTo(x+(hand[0]<x?16:-16)*sc,top+52*sc);ctx.stroke();
-  if(shock){const f=Math.floor(t*12)%2;bolt(x+(f?18:-22)*sc,top+40*sc,1.1*sc,'#f6c343');bolt(x+(f?-22:18)*sc,top+70*sc,0.9*sc,'#f6c343');txt(ctx,'触电!',x,top-8,{a:'center',s:14,w:'bold',c:'#e5483b'});}
+  if(shock){const f=Math.floor(t*12)%2;bolt(x+(f?18:-22)*sc,top+40*sc,1.1*sc,'#f6c343');bolt(x+(f?-22:18)*sc,top+70*sc,0.9*sc,'#f6c343');txt(ctx,'触电!',x,top-8,{a:'center',s:14,w:'bold',c:'#C92A2A'});}
 }
 function nodes(){return[
  {n:'进户火线',x:40,y:yF,live:()=>true},
@@ -3802,44 +3825,44 @@ demos.d3={enter(){syncBtn();},frame(dt){
   wire([[20,yF],[94,yF]],fireOn);
   wire([[150,yF],[172,yF]],fc(up));
   wire([[258,yF],[xs[3]+60,yF]],fc(down));
-  wire([[20,yN],[xs[3]+60,yN]],'#2f6fe4');
-  ctx.strokeStyle='#2e9d68';ctx.lineWidth=3.5;ctx.setLineDash([9,5]);ctx.beginPath();ctx.moveTo(20,yE);ctx.lineTo(xs[3]+60,yE);ctx.stroke();ctx.setLineDash([]);
+  wire([[20,yN],[xs[3]+60,yN]],'#1D5FA6');
+  ctx.strokeStyle='#15803D';ctx.lineWidth=3.5;ctx.setLineDash([9,5]);ctx.beginPath();ctx.moveTo(20,yE);ctx.lineTo(xs[3]+60,yE);ctx.stroke();ctx.setLineDash([]);
   txt(ctx,'火线 L',24,yF-12,{s:13,w:'bold',c:fireOn});
-  txt(ctx,'零线 N',24,yN-10,{s:13,w:'bold',c:'#2f6fe4'});
-  txt(ctx,'地线 E',24,yE-8,{s:13,w:'bold',c:'#2e9d68'});
-  txt(ctx,'进户线 →',24,50,{s:12,c:'#6b7690'});
+  txt(ctx,'零线 N',24,yN-10,{s:13,w:'bold',c:'#1D5FA6'});
+  txt(ctx,'地线 E',24,yE-8,{s:13,w:'bold',c:'#15803D'});
+  txt(ctx,'进户线 →',24,50,{s:12,c:'#4A4F57'});
 
   // ===== 保护装置 =====
   const px=122;
   if(prot==='breaker'){
-    ctx.fillStyle='#fff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;rrect(ctx,94,yF-20,56,40,5);ctx.fill();ctx.stroke();
-    ctx.fillStyle=tripP?'#e5483b':'#2e9d68';rrect(ctx,px-8,tripP?yF-4:yF-16,16,20,3);ctx.fill();
-    txt(ctx,'空气开关 16A',px,yF-30,{a:'center',s:12,w:'bold',c:'#2b3445'});
+    ctx.fillStyle='#fff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;rrect(ctx,94,yF-20,56,40,5);ctx.fill();ctx.stroke();
+    ctx.fillStyle=tripP?'#C92A2A':'#15803D';rrect(ctx,px-8,tripP?yF-4:yF-16,16,20,3);ctx.fill();
+    txt(ctx,'空气开关 16A',px,yF-30,{a:'center',s:12,w:'bold',c:'#1C1F24'});
   }else if(prot==='fuse'){
-    ctx.fillStyle=tripP?'#d8d3c8':'#e9f6ff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;rrect(ctx,96,yF-10,52,20,6);ctx.fill();ctx.stroke();
+    ctx.fillStyle=tripP?'#d8d3c8':'#e9f6ff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;rrect(ctx,96,yF-10,52,20,6);ctx.fill();ctx.stroke();
     ctx.strokeStyle=tripP?'#555':'#888';ctx.lineWidth=2;ctx.beginPath();
     if(tripP){ctx.moveTo(100,yF);ctx.lineTo(116,yF);ctx.moveTo(128,yF);ctx.lineTo(144,yF);}else{ctx.moveTo(100,yF);ctx.lineTo(144,yF);}ctx.stroke();
-    txt(ctx,tripP?'保险丝（已熔断）':'保险丝 15A',px,yF-24,{a:'center',s:12,w:'bold',c:tripP?'#e5483b':'#2b3445'});
+    txt(ctx,tripP?'保险丝（已熔断）':'保险丝 15A',px,yF-24,{a:'center',s:12,w:'bold',c:tripP?'#C92A2A':'#1C1F24'});
   }else{
     ctx.strokeStyle=fireOn;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(94,yF);ctx.lineTo(150,yF);ctx.stroke();
-    txt(ctx,'无保护装置',px,yF-24,{a:'center',s:12,w:'bold',c:'#e5873b'});
+    txt(ctx,'无保护装置',px,yF-24,{a:'center',s:12,w:'bold',c:'#C2410C'});
   }
-  if(tripP)txt(ctx,'点击或按“合闸”复位',px,yF+38,{a:'center',s:11,c:'#e5483b'});
+  if(tripP)txt(ctx,'点击或按“合闸”复位',px,yF+38,{a:'center',s:11,c:'#C92A2A'});
 
   // ===== 漏电保护器 =====
   ctx.fillStyle=rcdOn?'rgba(47,111,228,0.06)':'rgba(0,0,0,0.02)';rrect(ctx,172,70,86,415,10);ctx.fill();
-  ctx.strokeStyle=rcdOn?'#2f6fe4':'#b9bfcc';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=rcdOn?'#1D5FA6':'#b9bfcc';ctx.lineWidth=2;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);
   if(rcdOn){
     txt(ctx,'漏电保护器',215,176,{a:'center',s:14,w:'bold',c:'#1b49a8'});
-    txt(ctx,'比较火线、零线',215,198,{a:'center',s:11,c:'#6b7690'});
-    txt(ctx,'电流之差',215,213,{a:'center',s:11,c:'#6b7690'});
-    txt(ctx,'I火−I零',215,252,{a:'center',s:12,c:'#2b3445'});
-    txt(ctx,fmt(diff*1000,0)+' mA',215,274,{a:'center',s:16,w:'bold',c:diff>0.03?'#e5483b':'#2b3445'});
-    txt(ctx,'动作值 30 mA',215,294,{a:'center',s:11,c:'#6b7690'});
-    circ(ctx,215,330,11,tripR?'#e5483b':'#2e9d68');
-    txt(ctx,tripR?'已跳闸':'合闸',215,358,{a:'center',s:13,w:'bold',c:tripR?'#e5483b':'#2e9d68'});
-    if(tripR)txt(ctx,'点击复位',215,376,{a:'center',s:11,c:'#e5483b'});
-  }else txt(ctx,'（未安装）',215,280,{a:'center',s:13,c:'#8a94a6'});
+    txt(ctx,'比较火线、零线',215,198,{a:'center',s:11,c:'#4A4F57'});
+    txt(ctx,'电流之差',215,213,{a:'center',s:11,c:'#4A4F57'});
+    txt(ctx,'I火−I零',215,252,{a:'center',s:12,c:'#1C1F24'});
+    txt(ctx,fmt(diff*1000,0)+' mA',215,274,{a:'center',s:16,w:'bold',c:diff>0.03?'#C92A2A':'#1C1F24'});
+    txt(ctx,'动作值 30 mA',215,294,{a:'center',s:11,c:'#4A4F57'});
+    circ(ctx,215,330,11,tripR?'#C92A2A':'#15803D');
+    txt(ctx,tripR?'已跳闸':'合闸',215,358,{a:'center',s:13,w:'bold',c:tripR?'#C92A2A':'#15803D'});
+    if(tripR)txt(ctx,'点击复位',215,376,{a:'center',s:11,c:'#C92A2A'});
+  }else txt(ctx,'（未安装）',215,280,{a:'center',s:13,c:'#6B6F76'});
 
   // ===== 用电器 =====
   for(let i=0;i<4;i++){
@@ -3847,55 +3870,55 @@ demos.d3={enter(){syncBtn();},frame(dt){
     const hasTopSw=i===0&&!wrong,hasBotSw=i===0&&wrong;
     const fireBelowLive=down&&(i!==0||wrong||on[0]);
     // 火线支路
-    if(hasTopSw){wire([[x,yF],[x,138]],fc(down));wire([[x,162],[x,205]],fc(fireBelowLive));sw(x,138,162,on[0]);txt(ctx,'开关',x+16,155,{s:11,c:'#6b7690'});}
+    if(hasTopSw){wire([[x,yF],[x,138]],fc(down));wire([[x,162],[x,205]],fc(fireBelowLive));sw(x,138,162,on[0]);txt(ctx,'开关',x+16,155,{s:11,c:'#4A4F57'});}
     else wire([[x,yF],[x,205]],fc(fireBelowLive));
     // 零线支路
-    wire([[x,345],[x,356]],'#2f6fe4');
-    if(hasBotSw){wire([[x,400],[x,412]],'#2f6fe4');wire([[x,438],[x,yN]],'#2f6fe4');sw(x,412,438,on[0]);txt(ctx,'开关(接零线!)',x+16,430,{s:11,c:'#e5483b',w:'bold'});}
-    else wire([[x,400],[x,yN]],'#2f6fe4');
-    circ(ctx,x,yF,4.5,fc(down));circ(ctx,x,yN,4.5,'#2f6fe4');
+    wire([[x,345],[x,356]],'#1D5FA6');
+    if(hasBotSw){wire([[x,400],[x,412]],'#1D5FA6');wire([[x,438],[x,yN]],'#1D5FA6');sw(x,412,438,on[0]);txt(ctx,'开关(接零线!)',x+16,430,{s:11,c:'#C92A2A',w:'bold'});}
+    else wire([[x,400],[x,yN]],'#1D5FA6');
+    circ(ctx,x,yF,4.5,fc(down));circ(ctx,x,yN,4.5,'#1D5FA6');
     // 本体
     const cx=x,cy=275;
     if(i===0){
       if(run){const g=ctx.createRadialGradient(cx,cy,10,cx,cy,90);g.addColorStop(0,'rgba(255,225,100,0.7)');g.addColorStop(1,'rgba(255,225,100,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,90,0,TAU);ctx.fill();}
       circ(ctx,cx,cy-8,30,run?'#ffec8a':'#eceef2','#555',2);
       ctx.strokeStyle=run?'#ff9a1a':'#888';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-12,cy+4);ctx.lineTo(cx-6,cy-14);ctx.lineTo(cx,cy-2);ctx.lineTo(cx+6,cy-14);ctx.lineTo(cx+12,cy+4);ctx.stroke();
-      rrect(ctx,cx-13,cy+20,26,14,3);ctx.fillStyle='#8a94a6';ctx.fill();
-      if(wrong&&!on[0]&&down){circ(ctx,cx,cy+27,15,null,'#e5483b',2.5);txt(ctx,'灯座仍带电!',cx,cy+56,{a:'center',s:12,w:'bold',c:'#e5483b'});}
+      rrect(ctx,cx-13,cy+20,26,14,3);ctx.fillStyle='#6B6F76';ctx.fill();
+      if(wrong&&!on[0]&&down){circ(ctx,cx,cy+27,15,null,'#C92A2A',2.5);txt(ctx,'灯座仍带电!',cx,cy+56,{a:'center',s:12,w:'bold',c:'#C92A2A'});}
     }else if(i===1){
-      ctx.fillStyle=run?'#7cc7ff':'#2b3445';ctx.strokeStyle='#2b3445';ctx.lineWidth=3;rrect(ctx,cx-42,cy-36,84,58,6);ctx.fill();ctx.stroke();
+      ctx.fillStyle=run?'#7cc7ff':'#1C1F24';ctx.strokeStyle='#1C1F24';ctx.lineWidth=3;rrect(ctx,cx-42,cy-36,84,58,6);ctx.fill();ctx.stroke();
       if(run){ctx.strokeStyle='rgba(255,255,255,0.8)';ctx.lineWidth=3;ctx.beginPath();for(let k=0;k<5;k++){const y=cy-26+k*9;ctx.moveTo(cx-30,y);ctx.lineTo(cx-30+((Math.floor(t*6)+k*7)%50)+10,y);}ctx.stroke();}
-      ctx.fillStyle='#2b3445';ctx.fillRect(cx-14,cy+22,28,8);ctx.fillRect(cx-28,cy+30,56,5);
+      ctx.fillStyle='#1C1F24';ctx.fillRect(cx-14,cy+22,28,8);ctx.fillRect(cx-28,cy+30,56,5);
     }else if(i===2){
       const live=caseLive;
-      ctx.fillStyle=live?'#ffd9d4':'#f4f6fa';ctx.strokeStyle=live?'#e5483b':'#7d8aa3';ctx.lineWidth=live?4:3;rrect(ctx,cx-45,205,90,140,10);ctx.fill();ctx.stroke();
+      ctx.fillStyle=live?'#ffd9d4':'#f4f6fa';ctx.strokeStyle=live?'#C92A2A':'#7d8aa3';ctx.lineWidth=live?4:3;rrect(ctx,cx-45,205,90,140,10);ctx.fill();ctx.stroke();
       ctx.fillStyle=run?'#ff9a6b':'#c9d2e0';ctx.strokeStyle='#555';ctx.lineWidth=2;rrect(ctx,cx-28,240,56,70,8);ctx.fill();ctx.stroke();
       ctx.beginPath();ctx.moveTo(cx+28,255);ctx.lineTo(cx+40,262);ctx.lineTo(cx+28,290);ctx.stroke();
       if(run){ctx.strokeStyle='rgba(120,130,150,0.7)';ctx.lineWidth=2;for(let k=0;k<2;k++){ctx.beginPath();for(let s=0;s<=14;s++){const yy=236-s*3.2,xx=cx-6+k*14+Math.sin(s*0.6+t*5+k)*4;s?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.stroke();}}
-      txt(ctx,'金属外壳',cx,222,{a:'center',s:11,c:live?'#e5483b':'#6b7690',w:live?'bold':''});
+      txt(ctx,'金属外壳',cx,222,{a:'center',s:11,c:live?'#C92A2A':'#4A4F57',w:live?'bold':''});
       // 接地线
       const ex=cx+36;
-      ctx.strokeStyle='#2e9d68';ctx.lineWidth=3.5;ctx.setLineDash([9,5]);ctx.beginPath();
+      ctx.strokeStyle='#15803D';ctx.lineWidth=3.5;ctx.setLineDash([9,5]);ctx.beginPath();
       if(earthOn){ctx.moveTo(ex,yE);ctx.lineTo(ex,345);}else{ctx.moveTo(ex,yE);ctx.lineTo(ex,420);}
       ctx.stroke();ctx.setLineDash([]);
-      if(!earthOn){txt(ctx,'×',ex,414,{a:'center',s:18,c:'#e5483b',w:'bold'});txt(ctx,'未接地',ex+8,438,{s:11,c:'#e5483b',a:'left'});}
-      else txt(ctx,'接地',ex+8,382,{s:11,c:'#2e9d68',a:'left'});
-      circ(ctx,ex,yE,4,'#2e9d68');
+      if(!earthOn){txt(ctx,'×',ex,414,{a:'center',s:18,c:'#C92A2A',w:'bold'});txt(ctx,'未接地',ex+8,438,{s:11,c:'#C92A2A',a:'left'});}
+      else txt(ctx,'接地',ex+8,382,{s:11,c:'#15803D',a:'left'});
+      circ(ctx,ex,yE,4,'#15803D');
       if(fCase){ // 绝缘破损
-        ctx.strokeStyle='#e5483b';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,205);ctx.lineTo(cx-8,222);ctx.lineTo(cx+6,230);ctx.lineTo(cx-4,244);ctx.stroke();
+        ctx.strokeStyle='#C92A2A';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx,205);ctx.lineTo(cx-8,222);ctx.lineTo(cx+6,230);ctx.lineTo(cx-4,244);ctx.stroke();
         if(down)bolt(cx+16,236,0.9,'#f6c343');
-        txt(ctx,'绝缘破损',cx-52,252,{s:11,c:'#e5483b',a:'right',w:'bold'});
+        txt(ctx,'绝缘破损',cx-52,252,{s:11,c:'#C92A2A',a:'right',w:'bold'});
       }
     }else{
       ctx.fillStyle='#f4f6fa';ctx.strokeStyle='#7d8aa3';ctx.lineWidth=3;rrect(ctx,cx-45,cy-32,90,64,8);ctx.fill();ctx.stroke();
-      const a=run?t*9:0;ctx.strokeStyle=run?'#2f6fe4':'#98a2b6';ctx.lineWidth=4;
+      const a=run?t*9:0;ctx.strokeStyle=run?'#1D5FA6':'#98a2b6';ctx.lineWidth=4;
       for(let k=0;k<3;k++){const an=a+k*TAU/3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+22*Math.cos(an),cy+22*Math.sin(an));ctx.stroke();}
       circ(ctx,cx,cy,4,'#7d8aa3');
       ctx.strokeStyle='#98a2b6';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(cx-36,cy+22+k*0);ctx.lineTo(cx+36,cy+22);}
     }
-    ctx.strokeStyle=on[i]?'#2e9d68':'transparent';ctx.lineWidth=2.5;if(on[i]){rrect(ctx,x-52,196,104,158,12);ctx.stroke();}
-    txt(ctx,NM[i],x,375,{a:'center',s:13,w:'bold',c:'#2b3445'});
-    txt(ctx,on[i]?(down?'工作中':'已闭合（无电）'):'点击打开',x,392,{a:'center',s:11,c:on[i]&&down?'#2e9d68':'#8a94a6'});
+    ctx.strokeStyle=on[i]?'#15803D':'transparent';ctx.lineWidth=2.5;if(on[i]){rrect(ctx,x-52,196,104,158,12);ctx.stroke();}
+    txt(ctx,NM[i],x,375,{a:'center',s:13,w:'bold',c:'#1C1F24'});
+    txt(ctx,on[i]?(down?'工作中':'已闭合（无电）'):'点击打开',x,392,{a:'center',s:11,c:on[i]&&down?'#15803D':'#6B6F76'});
   }
   // ===== 电流点 =====
   if(down){
@@ -3906,35 +3929,35 @@ demos.d3={enter(){syncBtn();},frame(dt){
   }
   // ===== 短路 =====
   if(fShort){
-    ctx.strokeStyle=down?'#e5483b':'#d99a96';ctx.lineWidth=4;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(445,yF);ctx.lineTo(445,yN);ctx.stroke();ctx.setLineDash([]);
-    circ(ctx,445,yF,5,'#e5483b');circ(ctx,445,yN,5,'#e5483b');
+    ctx.strokeStyle=down?'#C92A2A':'#d99a96';ctx.lineWidth=4;ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(445,yF);ctx.lineTo(445,yN);ctx.stroke();ctx.setLineDash([]);
+    circ(ctx,445,yF,5,'#C92A2A');circ(ctx,445,yN,5,'#C92A2A');
     if(down){const f=Math.floor(t*14)%2;bolt(445,275+(f?-10:10),2.4,'#f6c343');}
-    txt(ctx,'短路',459,285,{s:14,w:'bold',c:'#e5483b'});
+    txt(ctx,'短路',459,285,{s:14,w:'bold',c:'#C92A2A'});
   }
   // ===== 人 =====
   if(fPerson){
     if(fCase&&!earthOn)person(703,300,0.72,[687,330],shock);
     else person(291,140,0.95,[291,yF+2],shock);
-    if(!(fCase&&!earthOn))circ(ctx,291,yF,5,'#e5483b');
+    if(!(fCase&&!earthOn))circ(ctx,291,yF,5,'#C92A2A');
   }
   // 起火
   if(burn){
     const f=Math.floor(t*10)%3;
-    for(let k=0;k<7;k++){const fx=300+k*70,fh=24+((k+f)%3)*8;ctx.fillStyle=k%2?'#ff9a1a':'#e5483b';ctx.beginPath();ctx.moveTo(fx-10,yF-3);ctx.quadraticCurveTo(fx-8,yF-fh/2,fx,yF-fh);ctx.quadraticCurveTo(fx+8,yF-fh/2,fx+10,yF-3);ctx.closePath();ctx.fill();}
-    txt(ctx,'导线过热起火！',560,60,{a:'center',s:18,w:'bold',c:'#e5483b'});
-  }else if(hot>0.05)txt(ctx,'导线发热…',560,60,{a:'center',s:14,w:'bold',c:'#e5873b'});
+    for(let k=0;k<7;k++){const fx=300+k*70,fh=24+((k+f)%3)*8;ctx.fillStyle=k%2?'#ff9a1a':'#C92A2A';ctx.beginPath();ctx.moveTo(fx-10,yF-3);ctx.quadraticCurveTo(fx-8,yF-fh/2,fx,yF-fh);ctx.quadraticCurveTo(fx+8,yF-fh/2,fx+10,yF-3);ctx.closePath();ctx.fill();}
+    txt(ctx,'导线过热起火！',560,60,{a:'center',s:18,w:'bold',c:'#C92A2A'});
+  }else if(hot>0.05)txt(ctx,'导线发热…',560,60,{a:'center',s:14,w:'bold',c:'#C2410C'});
   // ===== 测电笔 =====
   if(penMode){
-    nodes().forEach(n=>{ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(n.x,n.y,14,0,TAU);ctx.stroke();ctx.setLineDash([]);});
-    txt(ctx,'测电笔：点击虚线圈处测试',450,36,{a:'center',s:14,w:'bold',c:'#2f6fe4'});
+    nodes().forEach(n=>{ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(n.x,n.y,14,0,TAU);ctx.stroke();ctx.setLineDash([]);});
+    txt(ctx,'测电笔：点击虚线圈处测试',450,36,{a:'center',s:14,w:'bold',c:'#1D5FA6'});
   }
   if(penAt){
     const {x,y,lit,n}=penAt;
-    ctx.strokeStyle='#2b3445';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y-52);ctx.stroke();
+    ctx.strokeStyle='#1C1F24';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+28,y-52);ctx.stroke();
     ctx.strokeStyle=lit?'#ffb21a':'#cfd5e0';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x+14,y-26);ctx.lineTo(x+24,y-44);ctx.stroke();
     if(lit){const g=ctx.createRadialGradient(x+20,y-36,2,x+20,y-36,26);g.addColorStop(0,'rgba(255,170,30,0.8)');g.addColorStop(1,'rgba(255,170,30,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x+20,y-36,26,0,TAU);ctx.fill();}
-    ctx.fillStyle='#fff';ctx.strokeStyle=lit?'#e5483b':'#8a94a6';ctx.lineWidth=2;rrect(ctx,x+36,y-70,110,40,6);ctx.fill();ctx.stroke();
-    txt(ctx,n,x+91,y-54,{a:'center',s:12,c:'#2b3445'});txt(ctx,lit?'氖管发光·有电':'不发光',x+91,y-38,{a:'center',s:12,w:'bold',c:lit?'#e5483b':'#6b7690'});
+    ctx.fillStyle='#fff';ctx.strokeStyle=lit?'#C92A2A':'#6B6F76';ctx.lineWidth=2;rrect(ctx,x+36,y-70,110,40,6);ctx.fill();ctx.stroke();
+    txt(ctx,n,x+91,y-54,{a:'center',s:12,c:'#1C1F24'});txt(ctx,lit?'氖管发光·有电':'不发光',x+91,y-38,{a:'center',s:12,w:'bold',c:lit?'#C92A2A':'#4A4F57'});
   }
 
   // ===== 右栏数据 =====
@@ -3990,20 +4013,20 @@ function strip(xo){
   ctx.fillStyle='#f6f8fc';ctx.fillRect(60,y-16,56,32);
   ctx.beginPath();ctx.moveTo(70,y-14);ctx.lineTo(70,y+14);ctx.moveTo(84,y-7);ctx.lineTo(84,y+7);ctx.moveTo(98,y-14);ctx.lineTo(98,y+14);ctx.stroke();
   ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(60,y);ctx.moveTo(116,y);ctx.lineTo(150,y);ctx.stroke();
-  txt(ctx,dir>0?'＋':'－',66,y-20,{s:13,w:'bold',c:'#e5483b',a:'center'});txt(ctx,dir>0?'－':'＋',100,y-20,{s:13,w:'bold',c:'#2f6fe4',a:'center'});
+  txt(ctx,dir>0?'＋':'－',66,y-20,{s:13,w:'bold',c:'#C92A2A',a:'center'});txt(ctx,dir>0?'－':'＋',100,y-20,{s:13,w:'bold',c:'#1D5FA6',a:'center'});
   // 开关
-  const sx=200;circ(ctx,sx,y,3,'#2b3445');circ(ctx,sx+34,y,3,'#2b3445');
-  ctx.strokeStyle='#2b3445';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(swOn?sx+34:sx+30,swOn?y:y-16);ctx.stroke();
-  txt(ctx,swOn?'闭合':'断开',sx+17,y+22,{s:11,a:'center',c:'#6b7690'});
-  if(swOn&&I>0)dotsAlong(ctx,[[40,y],[430,y]],dir*60,28,t,'#2f6fe4',2.6);
-  txt(ctx,'I = '+(swOn?fmt(I,1):'0.0')+' A',340,y-12,{s:15,w:'bold',a:'center',c:'#2b3445'});
+  const sx=200;circ(ctx,sx,y,3,'#1C1F24');circ(ctx,sx+34,y,3,'#1C1F24');
+  ctx.strokeStyle='#1C1F24';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(sx,y);ctx.lineTo(swOn?sx+34:sx+30,swOn?y:y-16);ctx.stroke();
+  txt(ctx,swOn?'闭合':'断开',sx+17,y+22,{s:11,a:'center',c:'#4A4F57'});
+  if(swOn&&I>0)dotsAlong(ctx,[[40,y],[430,y]],dir*60,28,t,'#1D5FA6',2.6);
+  txt(ctx,'I = '+(swOn?fmt(I,1):'0.0')+' A',340,y-12,{s:15,w:'bold',a:'center',c:'#1C1F24'});
   ctx.restore();
 }
 function needle(x,y,a,len,w){ // a: 屏幕角度，0=向上，顺时针为正
   ctx.save();ctx.translate(x,y);ctx.rotate(a);
-  ctx.fillStyle='#e5483b';ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(w,0);ctx.lineTo(-w,0);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#2f6fe4';ctx.beginPath();ctx.moveTo(0,len);ctx.lineTo(w,0);ctx.lineTo(-w,0);ctx.closePath();ctx.fill();
-  ctx.restore();circ(ctx,x,y,3,'#fff','#2b3445',1.5);
+  ctx.fillStyle='#C92A2A';ctx.beginPath();ctx.moveTo(0,-len);ctx.lineTo(w,0);ctx.lineTo(-w,0);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#1D5FA6';ctx.beginPath();ctx.moveTo(0,len);ctx.lineTo(w,0);ctx.lineTo(-w,0);ctx.closePath();ctx.fill();
+  ctx.restore();circ(ctx,x,y,3,'#fff','#1C1F24',1.5);
 }
 function march(fn,n,ph,col,sz){
   ctx.fillStyle=col;
@@ -4019,8 +4042,8 @@ function oersted(dt){
   vel+=((target-ang)*55-vel*7)*dt;ang+=vel*dt;
   txt(ctx,'俯视图（向上为北）',30,36,{w:'bold',s:15});
   // 罗盘
-  circ(ctx,cx,cy,92,'#fff','#8a94a6',3);
-  ['北','东','南','西'].forEach((s2,i)=>{const a=i*PI/2;txt(ctx,s2,cx+Math.sin(a)*110,cy-Math.cos(a)*110+5,{a:'center',s:14,c:i?'#8a94a6':'#e5483b',w:'bold'});});
+  circ(ctx,cx,cy,92,'#fff','#6B6F76',3);
+  ['北','东','南','西'].forEach((s2,i)=>{const a=i*PI/2;txt(ctx,s2,cx+Math.sin(a)*110,cy-Math.cos(a)*110+5,{a:'center',s:14,c:i?'#6B6F76':'#C92A2A',w:'bold'});});
   ctx.strokeStyle='#b9bfcc';ctx.lineWidth=1.5;ctx.setLineDash([5,5]);ctx.beginPath();ctx.moveTo(cx,cy-92);ctx.lineTo(cx,cy+92);ctx.stroke();ctx.setLineDash([]);
   // 指针（向西为正 → 屏幕逆时针 → 取负）
   needle(cx,cy,-ang,58,9);
@@ -4028,8 +4051,8 @@ function oersted(dt){
   ctx.strokeStyle=swOn?CU:'#b9a58f';ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(cx,40);ctx.lineTo(cx,440);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,0.35)';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(cx-2,40);ctx.lineTo(cx-2,440);ctx.stroke();
   if(swOn&&I>0)dotsAlong(ctx,[[cx,440],[cx,40]],dir*80,34,t,'#fff',3);
-  if(swOn&&I>0){const y=dir>0?64:416;arrow(ctx,cx+26,y+(dir>0?26:-26),cx+26,y,'#e5483b',3,10);txt(ctx,'电流 I',cx+36,y+(dir>0?18:-8),{s:13,c:'#e5483b',w:'bold'});}
-  txt(ctx,'导线（沿南北方向放在小磁针'+(posBelow?'下方':'上方')+'）',cx,462,{a:'center',s:12,c:'#6b7690'});
+  if(swOn&&I>0){const y=dir>0?64:416;arrow(ctx,cx+26,y+(dir>0?26:-26),cx+26,y,'#C92A2A',3,10);txt(ctx,'电流 I',cx+36,y+(dir>0?18:-8),{s:13,c:'#C92A2A',w:'bold'});}
+  txt(ctx,'导线（沿南北方向放在小磁针'+(posBelow?'下方':'上方')+'）',cx,462,{a:'center',s:12,c:'#4A4F57'});
   // 右手
   if(hand){
     ctx.fillStyle='#f3c9a0';ctx.strokeStyle='#c9946a';ctx.lineWidth=2;
@@ -4042,29 +4065,29 @@ function oersted(dt){
   }
   // 侧视图
   const ox=750,oy=210;
-  ctx.fillStyle='#fff';rrect(ctx,625,60,255,360,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'侧视图：沿导线向北看',752,86,{a:'center',s:13,c:'#6b7690',w:'bold'});
+  ctx.fillStyle='#fff';rrect(ctx,625,60,255,360,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'侧视图：沿导线向北看',752,86,{a:'center',s:13,c:'#4A4F57',w:'bold'});
   const on=swOn&&I>0,cw=dir>0;  // 电流向北=远离观察者=⊗ → 磁感线顺时针
   [38,66,94].forEach((r,k)=>{
     ctx.strokeStyle=on?'rgba(47,111,228,'+(0.8-k*0.2)*clamp(I/2.2,0.3,1)+')':'#e0e4ec';ctx.lineWidth=on?2:1.5;ctx.setLineDash(on?[]:[4,4]);ctx.beginPath();ctx.arc(ox,oy,r,0,TAU);ctx.stroke();ctx.setLineDash([]);
-    if(on)march(u=>{const a=(cw?1:-1)*u*TAU+(cw?1:-1)*t*0.5*(1-k*0.15);return[ox+r*Math.cos(a),oy+r*Math.sin(a)];},3,0,'#2f6fe4',6);
+    if(on)march(u=>{const a=(cw?1:-1)*u*TAU+(cw?1:-1)*t*0.5*(1-k*0.15);return[ox+r*Math.cos(a),oy+r*Math.sin(a)];},3,0,'#1D5FA6',6);
   });
   circ(ctx,ox,oy,16,CU,'#8a5a2a',2);
   ctx.strokeStyle='#fff';ctx.lineWidth=2.5;ctx.beginPath();
   if(cw){ctx.moveTo(ox-6,oy-6);ctx.lineTo(ox+6,oy+6);ctx.moveTo(ox+6,oy-6);ctx.lineTo(ox-6,oy+6);}else{ctx.stroke();circ(ctx,ox,oy,3.5,'#fff');}
   ctx.stroke();
-  txt(ctx,cw?'电流进入纸面 ⊗':'电流穿出纸面 ⊙',ox,oy-108,{a:'center',s:12,c:'#e5483b',w:'bold'});
+  txt(ctx,cw?'电流进入纸面 ⊗':'电流穿出纸面 ⊙',ox,oy-108,{a:'center',s:12,c:'#C92A2A',w:'bold'});
   // 小磁针位置
   const ny=oy+(posBelow?-66:66);
-  ctx.fillStyle='#fff';rrect(ctx,ox-22,ny-6,44,12,4);ctx.fill();ctx.strokeStyle='#2b3445';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.fillStyle='#fff';rrect(ctx,ox-22,ny-6,44,12,4);ctx.fill();ctx.strokeStyle='#1C1F24';ctx.lineWidth=1.5;ctx.stroke();
   const westward=((cw?1:-1)*(posBelow?-1:1))>0;  // 该处磁场向西（屏幕向左）？
   // 顺时针：下方向左（西）、上方向右（东）
   const fieldWest=cw?!posBelow:posBelow;
-  ctx.fillStyle='#e5483b';ctx.beginPath();ctx.moveTo(fieldWest?ox-22:ox+22,ny);ctx.lineTo(fieldWest?ox-2:ox+2,ny-6);ctx.lineTo(fieldWest?ox-2:ox+2,ny+6);ctx.closePath();ctx.fill();
-  txt(ctx,'小磁针（横截面）',ox,ny+(posBelow?-14:26),{a:'center',s:11,c:'#6b7690'});
-  if(on)txt(ctx,'针所在处磁场向'+(fieldWest?'西':'东'),ox,oy+148,{a:'center',s:13,c:'#2f6fe4',w:'bold'});
-  txt(ctx,'偏转角 '+fmt(Math.abs(ang)*180/PI,0)+'°  '+(Math.abs(ang)<0.03?'':ang>0?'（N极向西）':'（N极向东）'),ox,oy+172,{a:'center',s:13,c:'#2b3445'});
-  txt(ctx,'电流越大，磁场越强，偏转越大',ox,oy+192,{a:'center',s:11,c:'#8a94a6'});
+  ctx.fillStyle='#C92A2A';ctx.beginPath();ctx.moveTo(fieldWest?ox-22:ox+22,ny);ctx.lineTo(fieldWest?ox-2:ox+2,ny-6);ctx.lineTo(fieldWest?ox-2:ox+2,ny+6);ctx.closePath();ctx.fill();
+  txt(ctx,'小磁针（横截面）',ox,ny+(posBelow?-14:26),{a:'center',s:11,c:'#4A4F57'});
+  if(on)txt(ctx,'针所在处磁场向'+(fieldWest?'西':'东'),ox,oy+148,{a:'center',s:13,c:'#1D5FA6',w:'bold'});
+  txt(ctx,'偏转角 '+fmt(Math.abs(ang)*180/PI,0)+'°  '+(Math.abs(ang)<0.03?'':ang>0?'（N极向西）':'（N极向东）'),ox,oy+172,{a:'center',s:13,c:'#1C1F24'});
+  txt(ctx,'电流越大，磁场越强，偏转越大',ox,oy+192,{a:'center',s:11,c:'#6B6F76'});
   strip();
   setNote('d4-note','<b>奥斯特实验</b>：通电导线周围存在磁场，磁场方向与电流方向有关。'+(on?'<br>改变电流方向或把导线放到针的另一侧，小磁针偏转方向相反。':'<br>断开开关：小磁针只受地磁场作用，指向南北。'));
 }
@@ -4075,7 +4098,7 @@ function solenoid(dt){
   const Sraw=swOn?N*I*(core?4:1):0,Bs=Sraw/200;
   const xN=cx+dir*130,xS=cx-dir*130;
   txt(ctx,'通电螺线管',30,36,{w:'bold',s:15});
-  if(core){ctx.fillStyle='#9aa3b2';ctx.strokeStyle='#6b7690';ctx.lineWidth=2;rrect(ctx,cx-146,cy-30,292,60,6);ctx.fill();ctx.stroke();txt(ctx,'铁芯',cx,cy+4,{a:'center',s:12,c:'#fff'});}
+  if(core){ctx.fillStyle='#9aa3b2';ctx.strokeStyle='#4A4F57';ctx.lineWidth=2;rrect(ctx,cx-146,cy-30,292,60,6);ctx.fill();ctx.stroke();txt(ctx,'铁芯',cx,cy+4,{a:'center',s:12,c:'#fff'});}
   // 线圈：后半 → 前半
   const xa=cx-120,xb=cx+120;
   for(let k=0;k<nT;k++){const x=xa+(xb-xa)*k/(nT-1);
@@ -4095,7 +4118,7 @@ function solenoid(dt){
       march(u=>[lerp(xS,xN,u),y],3,(t*0.12+j*0.1+1)%1,'rgba(47,111,228,'+Math.min(1,al+0.15)+')',6);}
   }
   // N/S 标记
-  txt(ctx,'N',xN+dir*26,cy+8,{a:'center',s:26,w:'bold',c:'#e5483b'});txt(ctx,'S',xS-dir*26,cy+8,{a:'center',s:26,w:'bold',c:'#2f6fe4'});
+  txt(ctx,'N',xN+dir*26,cy+8,{a:'center',s:26,w:'bold',c:'#C92A2A'});txt(ctx,'S',xS-dir*26,cy+8,{a:'center',s:26,w:'bold',c:'#1D5FA6'});
   // 小磁针
   const specs=[{x:cx,y:cy+2,f:[dir,0],g:1},{x:cx,y:cy-130,f:[-dir,0],g:0.35},{x:cx,y:cy+130,f:[-dir,0],g:0.35},{x:xN+dir*72,y:cy,f:[dir,0],g:0.6},{x:xS-dir*72,y:cy,f:[dir,0],g:0.6}];
   specs.forEach((p,i)=>{
@@ -4114,12 +4137,12 @@ function solenoid(dt){
     for(let k=0;k<3;k++){ctx.beginPath();ctx.ellipse(cx-dir*20+k*dir*24,cy-82+16,11,34,0,PI*0.5,PI*1.5);ctx.stroke();}ctx.lineCap='round';
     txt(ctx,'右手：四指弯向电流方向 → 拇指所指一端是 N 极',cx,cy+R+44,{a:'center',s:13,c:'#9b6a3a',w:'bold'});
   }
-  txt(ctx,'线圈正面电流方向：向'+(dir>0?'下':'上'),cx,cy+R+20,{a:'center',s:12,c:'#6b7690'});
+  txt(ctx,'线圈正面电流方向：向'+(dir>0?'下':'上'),cx,cy+R+20,{a:'center',s:12,c:'#4A4F57'});
   // 磁性强弱条
-  ctx.fillStyle='#fff';rrect(ctx,780,90,100,300,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'磁性强弱',830,112,{a:'center',s:13,c:'#6b7690'});
-  const h=clamp(Sraw/2400,0,1)*220;ctx.fillStyle='#e8ecf4';ctx.fillRect(812,140,36,220);ctx.fillStyle=Sraw>1200?'#e5483b':'#2f6fe4';ctx.fillRect(812,360-h,36,h);
-  txt(ctx,'∝ N·I'+(core?'·铁芯':''),830,382,{a:'center',s:11,c:'#8a94a6'});
+  ctx.fillStyle='#fff';rrect(ctx,780,90,100,300,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'磁性强弱',830,112,{a:'center',s:13,c:'#4A4F57'});
+  const h=clamp(Sraw/2400,0,1)*220;ctx.fillStyle='#EEEDE8';ctx.fillRect(812,140,36,220);ctx.fillStyle=Sraw>1200?'#C92A2A':'#1D5FA6';ctx.fillRect(812,360-h,36,h);
+  txt(ctx,'∝ N·I'+(core?'·铁芯':''),830,382,{a:'center',s:11,c:'#6B6F76'});
   strip();
   setNote('d4-note','<b>通电螺线管</b>外部磁场与条形磁铁相似。<br>这一次 <b>'+(dir>0?'右':'左')+'端是 N 极</b>（右手螺旋定则）。电流反向，N、S 对调；匝数多、电流大、插入铁芯，磁性增强。'+(Sraw===0?'<br>断开开关：没有磁场，小磁针都指向北。':''));
 }
@@ -4134,8 +4157,8 @@ function magnet(dt){
   // 桌面
   ctx.fillStyle='#d9c3a1';ctx.fillRect(160,472,480,8);
   // 铁芯
-  if(core){ctx.fillStyle='#9aa3b2';ctx.strokeStyle='#6b7690';ctx.lineWidth=2;rrect(ctx,cx-17,top-40,34,tip-top+40,4);ctx.fill();ctx.stroke();}
-  ctx.strokeStyle='#6b7690';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,top-40);ctx.lineTo(cx,top-80);ctx.stroke();txt(ctx,'支架',cx+14,top-62,{s:11,c:'#8a94a6'});
+  if(core){ctx.fillStyle='#9aa3b2';ctx.strokeStyle='#4A4F57';ctx.lineWidth=2;rrect(ctx,cx-17,top-40,34,tip-top+40,4);ctx.fill();ctx.stroke();}
+  ctx.strokeStyle='#4A4F57';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,top-40);ctx.lineTo(cx,top-80);ctx.stroke();txt(ctx,'支架',cx+14,top-62,{s:11,c:'#6B6F76'});
   // 线圈
   const nT=clamp(Math.round(N/15),3,14);
   for(let k=0;k<nT;k++){const y=top+(bot-top)*k/(nT-1);
@@ -4143,8 +4166,8 @@ function magnet(dt){
     ctx.strokeStyle=CU;ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(cx,y,34,8,0,0,PI);ctx.stroke();}
   // 磁极标记
   const nBottom=dir>0;
-  txt(ctx,nBottom?'S':'N',cx+54,top+6,{s:22,w:'bold',c:nBottom?'#2f6fe4':'#e5483b'});
-  txt(ctx,nBottom?'N':'S',cx+54,tip+6,{s:22,w:'bold',c:nBottom?'#e5483b':'#2f6fe4'});
+  txt(ctx,nBottom?'S':'N',cx+54,top+6,{s:22,w:'bold',c:nBottom?'#1D5FA6':'#C92A2A'});
+  txt(ctx,nBottom?'N':'S',cx+54,tip+6,{s:22,w:'bold',c:nBottom?'#C92A2A':'#1D5FA6'});
   // 磁感线（简）
   if(Sraw>0){const al=clamp(0.2+Sraw/2500,0.2,0.7);ctx.strokeStyle='rgba(47,111,228,'+al+')';ctx.lineWidth=1.6;
     for(let s=-1;s<=1;s+=2)for(let m=1;m<=2;m++){const x0=cx+s*20;ctx.beginPath();ctx.moveTo(x0,tip+4);ctx.bezierCurveTo(cx+s*(70+m*40),tip+40,cx+s*(80+m*45),top-30,x0,top-40);ctx.stroke();}}
@@ -4155,13 +4178,13 @@ function magnet(dt){
   let idx=0;
   for(let r=0;idx<shownNails;r++){for(let c=0;c<=r&&idx<shownNails;c++,idx++){const x=cx+(c-r/2)*9,y=tip+8+r*20;ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t*2+idx)*0.03);nail(0,0,1);ctx.restore();}}
   // 数据
-  ctx.fillStyle='#fff';rrect(ctx,650,90,230,200,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'磁性强弱',668,116,{s:13,c:'#6b7690'});
-  const h=clamp(Sraw/3000,0,1)*150;ctx.fillStyle='#e8ecf4';ctx.fillRect(668,130,28,150);ctx.fillStyle=Sraw>1500?'#e5483b':'#2f6fe4';ctx.fillRect(668,280-h,28,h);
-  txt(ctx,'吸起铁钉',770,150,{a:'center',s:13,c:'#6b7690'});
-  txt(ctx,String(shownNails),770,205,{a:'center',s:52,w:'bold',c:'#2b3445'});txt(ctx,'个',770,232,{a:'center',s:14,c:'#6b7690'});
-  txt(ctx,'电流 '+(swOn?fmt(I,1):'0.0')+' A · '+N+' 匝',770,262,{a:'center',s:12,c:'#6b7690'});
-  txt(ctx,'下端是 '+(nBottom?'N':'S')+' 极',770,280,{a:'center',s:12,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,650,90,230,200,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'磁性强弱',668,116,{s:13,c:'#4A4F57'});
+  const h=clamp(Sraw/3000,0,1)*150;ctx.fillStyle='#EEEDE8';ctx.fillRect(668,130,28,150);ctx.fillStyle=Sraw>1500?'#C92A2A':'#1D5FA6';ctx.fillRect(668,280-h,28,h);
+  txt(ctx,'吸起铁钉',770,150,{a:'center',s:13,c:'#4A4F57'});
+  txt(ctx,String(shownNails),770,205,{a:'center',s:52,w:'bold',c:'#1C1F24'});txt(ctx,'个',770,232,{a:'center',s:14,c:'#4A4F57'});
+  txt(ctx,'电流 '+(swOn?fmt(I,1):'0.0')+' A · '+N+' 匝',770,262,{a:'center',s:12,c:'#4A4F57'});
+  txt(ctx,'下端是 '+(nBottom?'N':'S')+' 极',770,280,{a:'center',s:12,c:'#4A4F57'});
   strip(450);
   setNote('d4-note','<b>电磁铁</b>：通电有磁性，断电无磁性；磁性强弱由<b>电流大小、线圈匝数、有无铁芯</b>决定；改变电流方向，磁极对调。<br>控制变量试试：只改匝数，或只改电流。');
 }
@@ -4210,69 +4233,69 @@ S.c.addEventListener('pointermove',e=>{if(!C.drag)return;const [x,y]=S.pos(e);C.
 /* ---- 绘图辅助 ---- */
 const COP='#c77d3a';
 function mark(x,y,s,r){
-  circ(ctx,x,y,r,'#fff',s?'#e5483b':'#7d8aa3',2);
-  if(s>0){ctx.strokeStyle='#e5483b';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x-r*.6,y-r*.6);ctx.lineTo(x+r*.6,y+r*.6);ctx.moveTo(x+r*.6,y-r*.6);ctx.lineTo(x-r*.6,y+r*.6);ctx.stroke();}
-  else if(s<0)circ(ctx,x,y,r*.3,'#e5483b');
+  circ(ctx,x,y,r,'#fff',s?'#C92A2A':'#7d8aa3',2);
+  if(s>0){ctx.strokeStyle='#C92A2A';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(x-r*.6,y-r*.6);ctx.lineTo(x+r*.6,y+r*.6);ctx.moveTo(x+r*.6,y-r*.6);ctx.lineTo(x-r*.6,y+r*.6);ctx.stroke();}
+  else if(s<0)circ(ctx,x,y,r*.3,'#C92A2A');
 }
 function galv(x,y,r,val,label){
-  ctx.fillStyle='#fff';ctx.strokeStyle='#2b3445';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r,PI*1.1,PI*1.9);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke();
-  for(let k=-4;k<=4;k++){const a=-PI/2+k*0.17;ctx.strokeStyle='#8a94a6';ctx.lineWidth=k===0?2.5:1.2;ctx.beginPath();ctx.moveTo(x+Math.sin(a+PI/2)*0,y);ctx.moveTo(x+Math.cos(a)*r*0.8,y+Math.sin(a)*r*0.8);ctx.lineTo(x+Math.cos(a)*r*0.92,y+Math.sin(a)*r*0.92);ctx.stroke();}
+  ctx.fillStyle='#fff';ctx.strokeStyle='#1C1F24';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r,PI*1.1,PI*1.9);ctx.lineTo(x,y);ctx.closePath();ctx.fill();ctx.stroke();
+  for(let k=-4;k<=4;k++){const a=-PI/2+k*0.17;ctx.strokeStyle='#6B6F76';ctx.lineWidth=k===0?2.5:1.2;ctx.beginPath();ctx.moveTo(x+Math.sin(a+PI/2)*0,y);ctx.moveTo(x+Math.cos(a)*r*0.8,y+Math.sin(a)*r*0.8);ctx.lineTo(x+Math.cos(a)*r*0.92,y+Math.sin(a)*r*0.92);ctx.stroke();}
   const a=-PI/2+clamp(val,-1,1)*0.68;
-  ctx.strokeStyle='#e5483b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r*0.88,y+Math.sin(a)*r*0.88);ctx.stroke();
-  circ(ctx,x,y,5,'#2b3445');txt(ctx,'G',x,y-r*0.38,{a:'center',s:16,w:'bold',c:'#2b3445'});
-  txt(ctx,label||'',x,y+22,{a:'center',s:12,c:'#6b7690'});
+  ctx.strokeStyle='#C92A2A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+Math.cos(a)*r*0.88,y+Math.sin(a)*r*0.88);ctx.stroke();
+  circ(ctx,x,y,5,'#1C1F24');txt(ctx,'G',x,y-r*0.38,{a:'center',s:16,w:'bold',c:'#1C1F24'});
+  txt(ctx,label||'',x,y+22,{a:'center',s:12,c:'#4A4F57'});
 }
 function field(cx,cy,sc,flip,B){
   const n=flip?'S':'N',s=flip?'N':'S',h=105*sc;
-  [[-250,-160,n],[160,250,s]].forEach(b=>{ctx.fillStyle=b[2]==='N'?'#f4b9b3':'#b3c8f4';ctx.strokeStyle=b[2]==='N'?'#e5483b':'#2f6fe4';ctx.lineWidth=2;rrect(ctx,cx+b[0]*sc,cy-h,(b[1]-b[0])*sc,2*h,6);ctx.fill();ctx.stroke();
+  [[-250,-160,n],[160,250,s]].forEach(b=>{ctx.fillStyle=b[2]==='N'?'#f4b9b3':'#b3c8f4';ctx.strokeStyle=b[2]==='N'?'#C92A2A':'#1D5FA6';ctx.lineWidth=2;rrect(ctx,cx+b[0]*sc,cy-h,(b[1]-b[0])*sc,2*h,6);ctx.fill();ctx.stroke();
     txt(ctx,b[2],cx+(b[0]+b[1])/2*sc,cy+9*sc,{a:'center',s:30*sc,w:'bold',c:b[2]==='N'?'#c0392b':'#1b49a8'});});
   const dr=flip?-1:1,al=0.25+B*0.25;
   for(let k=-2;k<=2;k++){const y=cy+k*42*sc;ctx.strokeStyle='rgba(47,111,228,'+al+')';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx-156*sc,y);ctx.lineTo(cx+156*sc,y);ctx.stroke();
     ctx.fillStyle='rgba(47,111,228,'+Math.min(1,al+0.2)+')';[-70,70].forEach(dx=>{const x=cx+dx*sc;ctx.beginPath();ctx.moveTo(x+dr*8*sc,y);ctx.lineTo(x-dr*5*sc,y-5*sc);ctx.lineTo(x-dr*5*sc,y+5*sc);ctx.closePath();ctx.fill();});}
-  txt(ctx,'磁感线 B',cx,cy-h-8*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#2f6fe4'});
+  txt(ctx,'磁感线 B',cx,cy-h-8*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#1D5FA6'});
 }
 function coil(cx,cy,sc,a,N){
   const r=78*sc,A=[cx+r*Math.cos(a),cy-r*Math.sin(a)],B=[cx-r*Math.cos(a),cy+r*Math.sin(a)];
   ctx.strokeStyle=COP;ctx.lineWidth=7*sc;ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();
   if(N>1){ctx.strokeStyle='rgba(120,70,20,0.55)';ctx.lineWidth=1.6;for(let k=1;k<N;k++){ctx.beginPath();ctx.moveTo(A[0]+k*3,A[1]+k*3);ctx.lineTo(B[0]+k*3,B[1]+k*3);ctx.stroke();}}
-  circ(ctx,cx,cy,5*sc,'#fff','#2b3445',2);
+  circ(ctx,cx,cy,5*sc,'#fff','#1C1F24',2);
   return {A,B,r};
 }
 function commut(cx,cy,sc,a,type,hl){
   // 示意：换向器（两个半圆环）或滑环（两个整环），随线圈一起转
   if(type==='comm'){
     const r=24*sc;
-    ['A','B'].forEach((k,i)=>{const c0=-a+(i?PI:0);ctx.strokeStyle=i?'#2a9d8f':'#e5873b';ctx.lineWidth=9*sc;ctx.lineCap='butt';ctx.beginPath();ctx.arc(cx,cy,r,c0-PI/2+0.14,c0+PI/2-0.14);ctx.stroke();});
+    ['A','B'].forEach((k,i)=>{const c0=-a+(i?PI:0);ctx.strokeStyle=i?'#0C8599':'#C2410C';ctx.lineWidth=9*sc;ctx.lineCap='butt';ctx.beginPath();ctx.arc(cx,cy,r,c0-PI/2+0.14,c0+PI/2-0.14);ctx.stroke();});
     ctx.lineCap='round';
     // 电刷
-    [[1,'#e5483b'],[-1,'#2f6fe4']].forEach(b=>{ctx.fillStyle='#4a5568';rrect(ctx,cx+b[0]*(r+10*sc)-(b[0]>0?0:14*sc),cy-5*sc,14*sc,10*sc,2);ctx.fill();});
-    txt(ctx,'换向器',cx,cy+r+22*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#6b7690'});
+    [[1,'#C92A2A'],[-1,'#1D5FA6']].forEach(b=>{ctx.fillStyle='#4a5568';rrect(ctx,cx+b[0]*(r+10*sc)-(b[0]>0?0:14*sc),cy-5*sc,14*sc,10*sc,2);ctx.fill();});
+    txt(ctx,'换向器',cx,cy+r+22*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#4A4F57'});
   }else{
-    const r=17*sc;[-1,1].forEach((s,i)=>{ctx.strokeStyle=i?'#2a9d8f':'#e5873b';ctx.lineWidth=7*sc;ctx.beginPath();ctx.arc(cx+s*30*sc,cy,r,0,TAU);ctx.stroke();
-      ctx.fillStyle='#2b3445';const ma=-a+(i?PI:0);ctx.beginPath();ctx.arc(cx+s*30*sc+Math.cos(ma)*r,cy+Math.sin(ma)*r,3*sc,0,TAU);ctx.fill();
+    const r=17*sc;[-1,1].forEach((s,i)=>{ctx.strokeStyle=i?'#0C8599':'#C2410C';ctx.lineWidth=7*sc;ctx.beginPath();ctx.arc(cx+s*30*sc,cy,r,0,TAU);ctx.stroke();
+      ctx.fillStyle='#1C1F24';const ma=-a+(i?PI:0);ctx.beginPath();ctx.arc(cx+s*30*sc+Math.cos(ma)*r,cy+Math.sin(ma)*r,3*sc,0,TAU);ctx.fill();
       ctx.fillStyle='#4a5568';rrect(ctx,cx+s*30*sc-5*sc,cy+r+2*sc,10*sc,14*sc,2);ctx.fill();});
-    txt(ctx,'滑环',cx,cy+r+34*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#6b7690'});
+    txt(ctx,'滑环',cx,cy+r+34*sc,{a:'center',s:12*Math.max(sc,0.85),c:'#4A4F57'});
   }
 }
 function scope(x,y,w,h,hist,ymax,title,col){
-  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,title,x+14,y+22,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,title,x+14,y+22,{s:13,c:'#4A4F57'});
   const gx=x+16,gw=w-32,gy=y+h/2+8,gh=(h-60)/2;
-  ctx.strokeStyle='#eef1f6';ctx.lineWidth=1;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/2);ctx.lineTo(gx+gw,gy-k*gh/2);ctx.stroke();}
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
-  txt(ctx,'0',gx-3,gy+4,{a:'right',s:10,c:'#8a94a6'});
-  if(hist.length>1)poly(ctx,hist.map((v,i)=>[gx+i/299*gw,gy-clamp(v/ymax,-1,1)*gh]),col||'#2f6fe4',2.2);
+  ctx.strokeStyle='#E7E6E0';ctx.lineWidth=1;for(let k=-2;k<=2;k++){ctx.beginPath();ctx.moveTo(gx,gy-k*gh/2);ctx.lineTo(gx+gw,gy-k*gh/2);ctx.stroke();}
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+  txt(ctx,'0',gx-3,gy+4,{a:'right',s:10,c:'#6B6F76'});
+  if(hist.length>1)poly(ctx,hist.map((v,i)=>[gx+i/299*gw,gy-clamp(v/ymax,-1,1)*gh]),col||'#1D5FA6',2.2);
 }
 function tcurve(x,y,w,h,M2_){
-  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'线圈转矩 — 转角',x+14,y+22,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'线圈转矩 — 转角',x+14,y+22,{s:13,c:'#4A4F57'});
   const gx=x+16,gw=w-32,gy=y+h/2+10,gh=(h-64)/2;
-  ctx.strokeStyle='#8a94a6';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
+  ctx.strokeStyle='#6B6F76';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+gw,gy);ctx.stroke();
   const f=a=>-M2_.pol*(M2_.flip?-1:1)*(M2_.comm?Math.abs(Math.cos(a)):Math.cos(a))*(M2_.sw?1:0);
   const pts=[];for(let k=0;k<=120;k++){const a=k/120*TAU;pts.push([gx+k/120*gw,gy-f(a)*gh]);}
-  poly(ctx,pts,M2_.comm?'#2e9d68':'#e5873b',2.5);
-  let am=((M2_.alpha%TAU)+TAU)%TAU;circ(ctx,gx+am/TAU*gw,gy-f(am)*gh,6,'#e5483b','#fff',2);
-  ['0°','90°','180°','270°','360°'].forEach((s,i)=>txt(ctx,s,gx+i/4*gw,y+h-8,{a:'center',s:10,c:'#8a94a6'}));
+  poly(ctx,pts,M2_.comm?'#15803D':'#C2410C',2.5);
+  let am=((M2_.alpha%TAU)+TAU)%TAU;circ(ctx,gx+am/TAU*gw,gy-f(am)*gh,6,'#C92A2A','#fff',2);
+  ['0°','90°','180°','270°','360°'].forEach((s,i)=>txt(ctx,s,gx+i/4*gw,y+h-8,{a:'center',s:10,c:'#6B6F76'}));
 }
 
 /* ---- 动力学 ---- */
@@ -4298,8 +4321,8 @@ function drawGen(g,cx,cy,sc,full){
   const s=big?(g.eraw>0?1:-1):0;
   mark(A[0],A[1],s,11*sc);mark(B[0],B[1],-s,11*sc);
   if(g.run){const L=(18+g.om*3)*sc;[[A,1],[B,-1]].forEach(p=>{const dx=-Math.sin(g.alpha)*p[1],dy=-Math.cos(g.alpha)*p[1];arrow(ctx,p[0][0]+dx*14*sc,p[0][1]+dy*14*sc,p[0][0]+dx*(14*sc+L),p[0][1]+dy*(14*sc+L),'#7d8aa3',2.2,8);});}
-  txt(ctx,'A',A[0]+(Math.cos(g.alpha)>=0?16:-16)*sc,A[1]-12*sc,{a:'center',s:12,c:'#e5873b',w:'bold'});
-  txt(ctx,'B',B[0]+(Math.cos(g.alpha)>=0?-16:16)*sc,B[1]+20*sc,{a:'center',s:12,c:'#2a9d8f',w:'bold'});
+  txt(ctx,'A',A[0]+(Math.cos(g.alpha)>=0?16:-16)*sc,A[1]-12*sc,{a:'center',s:12,c:'#C2410C',w:'bold'});
+  txt(ctx,'B',B[0]+(Math.cos(g.alpha)>=0?-16:16)*sc,B[1]+20*sc,{a:'center',s:12,c:'#0C8599',w:'bold'});
   if(full)commut(cx,cy+170*sc,sc,g.alpha,g.comm?'comm':'slip');
 }
 function drawMot(m,cx,cy,sc,full){
@@ -4308,12 +4331,12 @@ function drawMot(m,cx,cy,sc,full){
   const s=m.sw?m.cA:0,fb=m.flip?-1:1;
   mark(A[0],A[1],s,11*sc);mark(B[0],B[1],-s,11*sc);
   if(m.sw){const L=(14+m.I*10)*sc,dy=(m.cA*fb>0)?1:-1;
-    arrow(ctx,A[0],A[1]+dy*16*sc,A[0],A[1]+dy*(16*sc+L),'#2e9d68',3.5,11);
-    arrow(ctx,B[0],B[1]-dy*16*sc,B[0],B[1]-dy*(16*sc+L),'#2e9d68',3.5,11);
-    txt(ctx,'F',A[0]+14*sc,A[1]+dy*(16*sc+L/2)+4,{s:14*Math.max(sc,0.85),w:'bold',c:'#2e9d68'});
-    txt(ctx,'F',B[0]+14*sc,B[1]-dy*(16*sc+L/2)+4,{s:14*Math.max(sc,0.85),w:'bold',c:'#2e9d68'});}
-  txt(ctx,'A',A[0]+(Math.cos(m.alpha)>=0?16:-16)*sc,A[1]-12*sc,{a:'center',s:12,c:'#e5873b',w:'bold'});
-  txt(ctx,'B',B[0]+(Math.cos(m.alpha)>=0?-16:16)*sc,B[1]+20*sc,{a:'center',s:12,c:'#2a9d8f',w:'bold'});
+    arrow(ctx,A[0],A[1]+dy*16*sc,A[0],A[1]+dy*(16*sc+L),'#15803D',3.5,11);
+    arrow(ctx,B[0],B[1]-dy*16*sc,B[0],B[1]-dy*(16*sc+L),'#15803D',3.5,11);
+    txt(ctx,'F',A[0]+14*sc,A[1]+dy*(16*sc+L/2)+4,{s:14*Math.max(sc,0.85),w:'bold',c:'#15803D'});
+    txt(ctx,'F',B[0]+14*sc,B[1]-dy*(16*sc+L/2)+4,{s:14*Math.max(sc,0.85),w:'bold',c:'#15803D'});}
+  txt(ctx,'A',A[0]+(Math.cos(m.alpha)>=0?16:-16)*sc,A[1]-12*sc,{a:'center',s:12,c:'#C2410C',w:'bold'});
+  txt(ctx,'B',B[0]+(Math.cos(m.alpha)>=0?-16:16)*sc,B[1]+20*sc,{a:'center',s:12,c:'#0C8599',w:'bold'});
   if(full){
     const yy=cy+170*sc;commut(cx,yy,sc,m.alpha,m.comm?'comm':'slip');
     // 电池与导线
@@ -4323,9 +4346,9 @@ function drawMot(m,cx,cy,sc,full){
     ctx.moveTo(cx+60,yy);ctx.lineTo(cx+95,yy);ctx.lineTo(cx+95,by);ctx.lineTo(cx+30,by);ctx.stroke();
     ctx.fillStyle='#fff';ctx.fillRect(cx-28,by-16,56,32);ctx.strokeStyle='#4a5568';
     ctx.beginPath();ctx.moveTo(cx-14,by-14);ctx.lineTo(cx-14,by+14);ctx.moveTo(cx-2,by-7);ctx.lineTo(cx-2,by+7);ctx.moveTo(cx+10,by-14);ctx.lineTo(cx+10,by+14);ctx.stroke();
-    txt(ctx,m.pol>0?'－':'＋',cx-24,by-20,{a:'center',s:13,w:'bold',c:'#2f6fe4'});txt(ctx,m.pol>0?'＋':'－',cx+24,by-20,{a:'center',s:13,w:'bold',c:'#e5483b'});
+    txt(ctx,m.pol>0?'－':'＋',cx-24,by-20,{a:'center',s:13,w:'bold',c:'#1D5FA6'});txt(ctx,m.pol>0?'＋':'－',cx+24,by-20,{a:'center',s:13,w:'bold',c:'#C92A2A'});
     // 开关缺口（左侧导线）
-    if(!m.sw){ctx.fillStyle='#fff';ctx.fillRect(cx-100,by-50,10,26);txt(ctx,'断开',cx-112,by-34,{a:'right',s:11,c:'#e5483b'});}
+    if(!m.sw){ctx.fillStyle='#fff';ctx.fillRect(cx-100,by-50,10,26);txt(ctx,'断开',cx-112,by-34,{a:'right',s:11,c:'#C92A2A'});}
   }
 }
 
@@ -4350,9 +4373,9 @@ function frameCut(dt){
   ctx.beginPath();ctx.moveTo(80,330);ctx.lineTo(80,470);ctx.lineTo(190,470);
   ctx.moveTo(230,470);ctx.lineTo(F[0],470);ctx.lineTo(F[0],F[1]);
   ctx.moveTo(160,330);ctx.lineTo(160,400);ctx.lineTo(205,400);ctx.lineTo(205,135);ctx.lineTo(Bk[0],135);ctx.lineTo(Bk[0],Bk[1]);ctx.stroke();
-  circ(ctx,190,470,3.5,'#2b3445');circ(ctx,230,470,3.5,'#2b3445');
-  ctx.strokeStyle=C.closed?'#2b3445':'#e5483b';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(190,470);ctx.lineTo(C.closed?230:222,C.closed?470:452);ctx.stroke();
-  txt(ctx,C.closed?'开关闭合':'开关断开',210,495,{a:'center',s:12,c:C.closed?'#6b7690':'#e5483b',w:C.closed?'':'bold'});
+  circ(ctx,190,470,3.5,'#1C1F24');circ(ctx,230,470,3.5,'#1C1F24');
+  ctx.strokeStyle=C.closed?'#1C1F24':'#C92A2A';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(190,470);ctx.lineTo(C.closed?230:222,C.closed?470:452);ctx.stroke();
+  txt(ctx,C.closed?'开关闭合':'开关断开',210,495,{a:'center',s:12,c:C.closed?'#4A4F57':'#C92A2A',w:C.closed?'':'bold'});
   // 导体
   ctx.strokeStyle=COP;ctx.lineWidth=11;ctx.beginPath();ctx.moveTo(F[0],F[1]);ctx.lineTo(Bk[0],Bk[1]);ctx.stroke();
   ctx.strokeStyle='rgba(255,255,255,0.4)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(F[0],F[1]-2);ctx.lineTo(Bk[0],Bk[1]-2);ctx.stroke();
@@ -4360,17 +4383,17 @@ function frameCut(dt){
   if(C.closed&&Math.abs(e)>0.05){const a=e>0?[F,Bk]:[Bk,F];arrow(ctx,a[0][0]+(a[1][0]-a[0][0])*0.3,a[0][1]+(a[1][1]-a[0][1])*0.3,a[0][0]+(a[1][0]-a[0][0])*0.75,a[0][1]+(a[1][1]-a[0][1])*0.75,'#fff',3.5,11);}
   // 速度箭头
   const sp=Math.hypot(C.vx,C.vy);
-  if(sp>8){arrow(ctx,C.x,C.y+30,C.x+C.vx*0.5,C.y+30+C.vy*0.5,'#2f6fe4',3,10);txt(ctx,'v',C.x+C.vx*0.5+8,C.y+34+C.vy*0.5,{s:14,w:'bold',c:'#2f6fe4'});}
-  if(C.hint&&C.move==='drag')txt(ctx,'按住导体，在磁场里拖动（试试上下、左右）',430,150,{a:'center',s:14,w:'bold',c:'#e5873b'});
+  if(sp>8){arrow(ctx,C.x,C.y+30,C.x+C.vx*0.5,C.y+30+C.vy*0.5,'#1D5FA6',3,10);txt(ctx,'v',C.x+C.vx*0.5+8,C.y+34+C.vy*0.5,{s:14,w:'bold',c:'#1D5FA6'});}
+  if(C.hint&&C.move==='drag')txt(ctx,'按住导体，在磁场里拖动（试试上下、左右）',430,150,{a:'center',s:14,w:'bold',c:'#C2410C'});
   // 电流表
   galv(120,290,78,C.galv,'灵敏电流计');
-  txt(ctx,'左偏',54,222,{s:11,c:'#8a94a6'});txt(ctx,'右偏',150,222,{s:11,c:'#8a94a6',a:'left'});
+  txt(ctx,'左偏',54,222,{s:11,c:'#6B6F76'});txt(ctx,'右偏',150,222,{s:11,c:'#6B6F76',a:'left'});
   // 数据
-  ctx.fillStyle='#fff';rrect(ctx,670,60,210,200,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'实时数据',684,84,{s:13,c:'#6b7690'});
+  ctx.fillStyle='#fff';rrect(ctx,670,60,210,200,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'实时数据',684,84,{s:13,c:'#4A4F57'});
   const rows=[['上下速度（切割）',fmt(-C.vy/90,2)],['左右速度（沿磁感线）',fmt(C.vx/90,2)],['磁场 B',(C.flip?'−':'')+fmt(C.B,1)],['导体长度 L',fmt(C.L/100,1)],['感应电流 I',C.closed?fmt(I,2):'0（断路）']];
-  rows.forEach((r,i)=>{txt(ctx,r[0],684,112+i*28,{s:13,c:'#2b3445'});txt(ctx,r[1],866,112+i*28,{a:'right',s:13,w:'bold',c:'#2b3445'});});
-  txt(ctx,'左右 = 沿磁感线，不切割',684,250,{s:11,c:'#8a94a6'});
+  rows.forEach((r,i)=>{txt(ctx,r[0],684,112+i*28,{s:13,c:'#1C1F24'});txt(ctx,r[1],866,112+i*28,{a:'right',s:13,w:'bold',c:'#1C1F24'});});
+  txt(ctx,'左右 = 沿磁感线，不切割',684,250,{s:11,c:'#6B6F76'});
   let h;
   if(!C.closed)h='<b>电路断开</b>：没有电流。<br>产生感应电流需要：<b>闭合电路</b> + <b>一部分导体</b> + <b>做切割磁感线运动</b>。';
   else if(Math.abs(C.vy)>6)h='导体在做<b>切割磁感线</b>的运动，电流计指针偏转，产生<b>感应电流</b>。<br>改变运动方向或磁场方向，电流方向改变；速度、B、L 越大，电流越大。';
@@ -4383,12 +4406,12 @@ function frameGen(dt){
   txt(ctx,'发电机原理：线圈转动，切割磁感线',30,36,{w:'bold',s:15});
   drawGen(G,340,220,1,true);
   const ym=Math.max(1.2,G.E0*1.25);
-  scope(640,50,240,230,G.hist,ym,G.comm?'输出：直流（脉动）':'输出：交流',G.comm?'#2e9d68':'#2f6fe4');
-  ctx.fillStyle='#fff';rrect(ctx,640,296,240,200,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
+  scope(640,50,240,230,G.hist,ym,G.comm?'输出：直流（脉动）':'输出：交流',G.comm?'#15803D':'#1D5FA6');
+  ctx.fillStyle='#fff';rrect(ctx,640,296,240,200,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
   galv(760,390,64,G.e/ym*1.6,'电流表');
-  txt(ctx,'瞬时 e = '+fmt(G.e,2),760,430,{a:'center',s:14,w:'bold',c:'#2b3445'});
-  txt(ctx,'峰值 '+fmt(G.E0,2)+(G.om>0?'   周期 '+fmt(TAU/G.om,2)+' s':''),760,452,{a:'center',s:12,c:'#6b7690'});
-  txt(ctx,'线圈平面与磁感线平行 → e 最大',760,474,{a:'center',s:11,c:'#8a94a6'});
+  txt(ctx,'瞬时 e = '+fmt(G.e,2),760,430,{a:'center',s:14,w:'bold',c:'#1C1F24'});
+  txt(ctx,'峰值 '+fmt(G.E0,2)+(G.om>0?'   周期 '+fmt(TAU/G.om,2)+' s':''),760,452,{a:'center',s:12,c:'#4A4F57'});
+  txt(ctx,'线圈平面与磁感线平行 → e 最大',760,474,{a:'center',s:11,c:'#6B6F76'});
   const cosv=Math.abs(Math.cos(G.alpha));
   let h='<b>电磁感应</b>：闭合电路的一部分导体切割磁感线，产生感应电流。线圈转动，两边不断切割 → 发电。<br>';
   h+=cosv>0.9?'现在<b>线圈平面平行于磁感线</b>，切割最快，e 最大。':cosv<0.1?'现在<b>线圈平面垂直于磁感线</b>（中性面），不切割，e = 0。':'线圈转动，切割速度在变，e 随转角变化。';
@@ -4400,14 +4423,14 @@ function frameMot(dt){
   txt(ctx,'电动机原理：通电线圈在磁场中受力转动',30,36,{w:'bold',s:15});
   drawMot(M,340,220,1,true);
   tcurve(640,50,240,230,M);
-  ctx.fillStyle='#fff';rrect(ctx,640,296,240,200,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'电流 I = '+(M.sw?fmt(M.I,1):'0.0')+' A',660,324,{s:14,w:'bold',c:'#2b3445'});
-  txt(ctx,'角速度 ω = '+fmt(Math.abs(M.w),2)+' rad/s',660,350,{s:13,c:'#2b3445'});
-  txt(ctx,'转向：'+(Math.abs(M.w)<0.15?'—':M.w<0?'顺时针':'逆时针'),660,374,{s:13,c:'#2b3445'});
-  txt(ctx,'电流方向：改变电源极性 → 转向改变',660,406,{s:11,c:'#8a94a6'});
-  txt(ctx,'磁场方向：对调磁极 → 转向改变',660,424,{s:11,c:'#8a94a6'});
-  txt(ctx,'绿色箭头 = 线圈两边受的力 F',660,452,{s:11,c:'#2e9d68'});
-  txt(ctx,'线圈平面垂直磁感线 → 平衡位置',660,470,{s:11,c:'#8a94a6'});
+  ctx.fillStyle='#fff';rrect(ctx,640,296,240,200,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'电流 I = '+(M.sw?fmt(M.I,1):'0.0')+' A',660,324,{s:14,w:'bold',c:'#1C1F24'});
+  txt(ctx,'角速度 ω = '+fmt(Math.abs(M.w),2)+' rad/s',660,350,{s:13,c:'#1C1F24'});
+  txt(ctx,'转向：'+(Math.abs(M.w)<0.15?'—':M.w<0?'顺时针':'逆时针'),660,374,{s:13,c:'#1C1F24'});
+  txt(ctx,'电流方向：改变电源极性 → 转向改变',660,406,{s:11,c:'#6B6F76'});
+  txt(ctx,'磁场方向：对调磁极 → 转向改变',660,424,{s:11,c:'#6B6F76'});
+  txt(ctx,'绿色箭头 = 线圈两边受的力 F',660,452,{s:11,c:'#15803D'});
+  txt(ctx,'线圈平面垂直磁感线 → 平衡位置',660,470,{s:11,c:'#6B6F76'});
   let h='<b>通电导体在磁场中受力</b>，力的方向由<b>电流方向</b>和<b>磁场方向</b>决定。线圈两边电流相反，受力相反，线圈转动。<br>';
   if(!M.sw)h+='开关断开，没有电流，没有力，线圈慢慢停下。';
   else if(M.comm)h+='<b>换向器</b>在线圈转过平衡位置时自动改变线圈中的电流方向，使受力方向一直推着线圈转 → 连续转动。';
@@ -4416,18 +4439,18 @@ function frameMot(dt){
 }
 function frameBoth(dt){
   stepGen(G2,dt);stepMot(M2,dt);
-  txt(ctx,'电动机：电 → 力',215,36,{a:'center',w:'bold',s:15,c:'#e5873b'});
-  txt(ctx,'发电机：力 → 电',665,36,{a:'center',w:'bold',s:15,c:'#2a9d8f'});
-  ctx.strokeStyle='#dfe3ea';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(440,50);ctx.lineTo(440,330);ctx.stroke();ctx.setLineDash([]);
+  txt(ctx,'电动机：电 → 力',215,36,{a:'center',w:'bold',s:15,c:'#C2410C'});
+  txt(ctx,'发电机：力 → 电',665,36,{a:'center',w:'bold',s:15,c:'#0C8599'});
+  ctx.strokeStyle='#D6D4CC';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(440,50);ctx.lineTo(440,330);ctx.stroke();ctx.setLineDash([]);
   drawMot(M2,215,185,0.62,false);
   drawGen(G2,665,185,0.62,false);
-  txt(ctx,'输入：电能',215,310,{a:'center',s:13,c:'#6b7690'});txt(ctx,'输入：机械能（手摇）',665,310,{a:'center',s:13,c:'#6b7690'});
-  txt(ctx,'电源 → 线圈受力 F → 转动',215,328,{a:'center',s:12,c:'#e5873b',w:'bold'});txt(ctx,'转动 → 切割磁感线 → 感应电流',665,328,{a:'center',s:12,c:'#2a9d8f',w:'bold'});
+  txt(ctx,'输入：电能',215,310,{a:'center',s:13,c:'#4A4F57'});txt(ctx,'输入：机械能（手摇）',665,310,{a:'center',s:13,c:'#4A4F57'});
+  txt(ctx,'电源 → 线圈受力 F → 转动',215,328,{a:'center',s:12,c:'#C2410C',w:'bold'});txt(ctx,'转动 → 切割磁感线 → 感应电流',665,328,{a:'center',s:12,c:'#0C8599',w:'bold'});
   // 对比表
   const rows=[['原理','通电导体在磁场中受力','电磁感应'],['能量转化','电能 → 机械能','机械能 → 电能'],['外部条件','有电源，磁场对电流作用力','有外力转动线圈，无电源'],['关键部件','换向器（让线圈连续转动）','滑环/换向器（输出电流）'],['改变转向/电流方向','改电流方向或磁场方向','改转动方向或磁场方向']];
-  ctx.fillStyle='#fff';rrect(ctx,30,346,840,196,10);ctx.fill();ctx.strokeStyle='#dfe3ea';ctx.lineWidth=1.5;ctx.stroke();
-  txt(ctx,'电动机',330,372,{a:'center',s:14,w:'bold',c:'#e5873b'});txt(ctx,'发电机',680,372,{a:'center',s:14,w:'bold',c:'#2a9d8f'});
-  rows.forEach((r,i)=>{const y=398+i*30;txt(ctx,r[0],48,y,{s:13,c:'#6b7690'});txt(ctx,r[1],330,y,{a:'center',s:13,c:'#2b3445'});txt(ctx,r[2],680,y,{a:'center',s:13,c:'#2b3445'});ctx.strokeStyle='#eef1f6';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,y+10);ctx.lineTo(856,y+10);ctx.stroke();});
+  ctx.fillStyle='#fff';rrect(ctx,30,346,840,196,10);ctx.fill();ctx.strokeStyle='#D6D4CC';ctx.lineWidth=1.5;ctx.stroke();
+  txt(ctx,'电动机',330,372,{a:'center',s:14,w:'bold',c:'#C2410C'});txt(ctx,'发电机',680,372,{a:'center',s:14,w:'bold',c:'#0C8599'});
+  rows.forEach((r,i)=>{const y=398+i*30;txt(ctx,r[0],48,y,{s:13,c:'#4A4F57'});txt(ctx,r[1],330,y,{a:'center',s:13,c:'#1C1F24'});txt(ctx,r[2],680,y,{a:'center',s:13,c:'#1C1F24'});ctx.strokeStyle='#E7E6E0';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(44,y+10);ctx.lineTo(856,y+10);ctx.stroke();});
   setNote('d5-note','<b>两者结构相似、原理相反</b>。<br>电动机：<b>先有电流 → 再受力</b>；发电机：<b>先有运动 → 再有电流</b>。<br>改变电流（或转速）、对调磁极，观察两边的变化。');
 }
 
@@ -4454,12 +4477,12 @@ APP.attach('induction',{run:(t,dt)=>demos.d5.frame(dt)});
 'use strict';
 /* ================= 公共框架 ================= */
 const W0 = 1280, H0 = 720, TAU = Math.PI * 2;
-const FONT = "'Microsoft YaHei','微软雅黑','PingFang SC','Noto Sans CJK SC','Noto Sans SC','Hiragino Sans GB',sans-serif";
-const BG = '#fbfaf7';
+const FONT = "'Microsoft YaHei','微软雅黑',system-ui,sans-serif";
+const BG = '#FFFFFF';
 const C = {
-  blue: '#2f6df6', blueD: '#1d4ed8', orange: '#f97316', orangeD: '#ea580c',
-  red: '#e11d48', green: '#16a34a', ink: '#1f2937', sub: '#374151', mute: '#6b7280',
-  band: '#eef1f7', bandEdge: '#cfd6e4', ion: '#c9cfdb', ionD: '#8f98ab', water: '#38bdf8'
+  blue: '#1D5FA6', blueD: '#174E8A', orange: '#E8590C', orangeD: '#C2410C',
+  red: '#C92A2A', green: '#15803D', ink: '#1C1F24', sub: '#4A4F57', mute: '#6B6F76',
+  band: '#F8F7F3', bandEdge: '#D6D4CC', ion: '#D6D4CC', ionD: '#6B6F76', water: '#0E7490'
 };
 const cv = document.getElementById('circC');
 const ctx = cv.getContext('2d');
@@ -4713,15 +4736,15 @@ function drawSwitch(cx, cy, half, amt) {
   ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.strokeStyle = '#5b6475';
   ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(half * 2, 0); ctx.stroke();
   ctx.restore();
-  ctx.fillStyle = '#374151';
+  ctx.fillStyle = '#4A4F57';
   ctx.beginPath(); ctx.arc(cx - half, cy, 9, 0, TAU); ctx.fill();
   ctx.beginPath(); ctx.arc(cx + half, cy, 9, 0, TAU); ctx.fill();
 }
 function drawMeter(x, y, r, letter, col, hot) {
   ctx.fillStyle = hot ? '#fecaca' : '#fff';
   ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
-  ctx.lineWidth = 4; ctx.strokeStyle = col || '#374151'; ctx.stroke();
-  text(letter, x, y + r * 0.38, r * 1.1, col || '#374151', 700);
+  ctx.lineWidth = 4; ctx.strokeStyle = col || '#4A4F57'; ctx.stroke();
+  text(letter, x, y + r * 0.38, r * 1.1, col || '#4A4F57', 700);
 }
 // 电路图符号
 function symBattery(cx, cy, hot) {
@@ -4845,7 +4868,7 @@ registerDemo('摩擦起电', () => {
     // 棒
     rr(640 + osc - 210, rodY, 420, 56, 28);
     if (mat === 0) { ctx.fillStyle = 'rgba(147,197,253,0.55)'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#60a5fa'; ctx.stroke(); }
-    else { ctx.fillStyle = '#374151'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#111827'; ctx.stroke(); }
+    else { ctx.fillStyle = '#4A4F57'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#111827'; ctx.stroke(); }
     text(rodName, 640 + osc - 230, rodY + 38, 24, C.sub, 700, 'right');
     rA.forEach((a, i) => {
       drawIon(a.x, a.y, 10);
@@ -4901,7 +4924,7 @@ registerDemo('摩擦起电', () => {
     rr(430, PY - 22, 420, 16, 8); ctx.fillStyle = '#9ca3af'; ctx.fill();
     balls.forEach((b, i) => {
       const px = [P1, P2][i];
-      ctx.strokeStyle = '#6b7280'; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#6B6F76'; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(px, PY - 8); ctx.lineTo(pos[i].x, pos[i].y); ctx.stroke();
       const col = b.q > 0 ? C.red : C.blueD;
       const g = ctx.createRadialGradient(pos[i].x - 10, pos[i].y - 12, 4, pos[i].x, pos[i].y, 36);
@@ -5309,11 +5332,11 @@ registerDemo('电流表', () => {
   }
   function drawDial() {
     rr(800, 130, 420, 430, 24); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#d1d5db'; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#D6D4CC'; ctx.stroke();
     text('电流表', PX, 172, 26, C.ink, 700);
     text('量程 0~0.6 A　每小格 0.02 A', PX, 202, 18, C.mute, 500);
     // 刻度
-    ctx.strokeStyle = '#374151'; ctx.lineCap = 'butt';
+    ctx.strokeStyle = '#4A4F57'; ctx.lineCap = 'butt';
     for (let i = 0; i <= 30; i++) {
       const v = i * 0.02, a = angOf(v), major = i % 5 === 0;
       const r1 = RAD, r2 = RAD - (major ? 22 : 12);
@@ -5324,14 +5347,14 @@ registerDemo('电流表', () => {
       ctx.stroke();
       if (i % 10 === 0) text(v.toFixed(1), PX + Math.cos(a) * (RAD - 46), PY + Math.sin(a) * (RAD - 46) + 7, 20, C.sub, 600);
     }
-    ctx.lineWidth = 3; ctx.strokeStyle = '#374151';
+    ctx.lineWidth = 3; ctx.strokeStyle = '#4A4F57';
     ctx.beginPath(); ctx.arc(PX, PY, RAD, A0, A1); ctx.stroke();
     // 指针
     const shake = mode === 2 ? Math.sin(time * 40) * 0.01 : 0;
     const a = angOf(needle) + shake;
     ctx.strokeStyle = C.red; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(PX, PY); ctx.lineTo(PX + Math.cos(a) * (RAD - 8), PY + Math.sin(a) * (RAD - 8)); ctx.stroke();
-    ctx.fillStyle = '#374151'; ctx.beginPath(); ctx.arc(PX, PY, 11, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#4A4F57'; ctx.beginPath(); ctx.arc(PX, PY, 11, 0, TAU); ctx.fill();
     // 接线柱
     badge(PX - 80, PY + 40, mode === 1 ? '+' : '−', mode === 1 ? C.red : C.blue);
     badge(PX + 80, PY + 40, mode === 1 ? '−' : '+', mode === 1 ? C.blue : C.red);
@@ -5661,16 +5684,16 @@ registerDemo('欧姆定律', () => {
     pill(BX + 146, BY, 112, 38, U().toFixed(1) + ' V', C.green, '#fff', 24);
     // 图像卡片
     rr(700, 100, 540, 475, 22); ctx.fillStyle = '#fff'; ctx.fill();
-    ctx.lineWidth = 3; ctx.strokeStyle = '#d1d5db'; ctx.stroke();
+    ctx.lineWidth = 3; ctx.strokeStyle = '#D6D4CC'; ctx.stroke();
     text(`I = U ÷ R = ${U().toFixed(1)} ÷ ${R()} = ${I().toFixed(2)} A`, 970, 150, 30, C.ink, 700);
     // 坐标轴
-    ctx.strokeStyle = '#374151'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    ctx.strokeStyle = '#4A4F57'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(GX, gy(1.3)); ctx.lineTo(GX, GY); ctx.lineTo(gx(6.4), GY); ctx.stroke();
     text('电压 U / V', (GX + gx(6)) / 2, GY + 58, 20, C.sub, 600);
     text('电流 I / A', GX - 6, gy(1.3) - 12, 18, C.sub, 600, 'left');
     for (let u = 0; u <= 6; u += 1.5) {
       text(String(u), gx(u), GY + 24, 16, C.mute, 500);
-      ctx.lineWidth = 1.5; ctx.strokeStyle = '#d1d5db';
+      ctx.lineWidth = 1.5; ctx.strokeStyle = '#D6D4CC';
       ctx.beginPath(); ctx.moveTo(gx(u), GY); ctx.lineTo(gx(u), gy(1.2)); ctx.stroke();
     }
     for (let i = 0.4; i <= 1.2; i += 0.4) text(i.toFixed(1), GX - 14, gy(i) + 5, 16, C.mute, 500, 'right');
@@ -5757,25 +5780,7 @@ window.__circ = {
 })();
 
 </script>
-<div id="shortcutModal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle">
- <div class="modal-card">
-  <div class="modal-head">
-   <h3 id="shortcutModalTitle">快捷键说明</h3>
-   <button type="button" class="modal-close" id="shortcutModalClose" aria-label="关闭">✕</button>
-  </div>
-  <table class="kbd-list">
-   <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>上一个 / 下一个演示</td></tr>
-   <tr><td><kbd>Space</kbd> / <kbd>Enter</kbd></td><td>触发当前演示内主动作</td></tr>
-   <tr><td><kbd>F</kbd></td><td>切换专注授课模式与全屏</td></tr>
-   <tr><td><kbd>Esc</kbd></td><td>退出专注 / 关闭面板 / 清空搜索</td></tr>
-   <tr><td><kbd>/</kbd></td><td>首页搜索或目录过滤</td></tr>
-   <tr><td><kbd>T</kbd></td><td>展开 / 收起左侧目录</td></tr>
-   <tr><td><kbd>H</kbd></td><td>返回总目录首页</td></tr>
-   <tr><td><kbd>?</kbd></td><td>打开 / 关闭本说明面板</td></tr>
-  </table>
- </div>
-</div>
-<div id="toastHint" role="status" aria-live="polite">← → 切换 · F 专注</div>
+
 
 <script>
 (() => {
@@ -5832,7 +5837,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261208-aff219066f";
+  const BUILD_VER = "20261208-be569ce14a";
   const DEMO_CNT = 38;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
