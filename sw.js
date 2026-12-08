@@ -1,5 +1,5 @@
-/* 初中物理动画 Service Worker (20261208-be569ce14a) */
-const CACHE_NAME = 'gewu-v20261208-be569ce14a';
+/* 初中物理动画 Service Worker (20261208-bc4024f293) */
+const CACHE_NAME = 'gewu-v20261208-bc4024f293';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -74,12 +74,17 @@ self.addEventListener('fetch', (event) => {
 
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match('./index.html').then((cached) => {
+      caches.match(req, { ignoreSearch: true }).then((cached) => {
         if (cached) return cached;
+        const scopePath = new URL('./', self.location.href).pathname;
+        const cleanScope = scopePath.endsWith('/') ? scopePath.slice(0, -1) : scopePath;
+        if (url.pathname === scopePath || url.pathname === cleanScope) {
+          return caches.match('./index.html').then((idx) => idx || fetch(req));
+        }
         return fetch(req).then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
           }
           return res;
         });

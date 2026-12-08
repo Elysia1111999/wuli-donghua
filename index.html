@@ -2104,6 +2104,10 @@ function start(){
   });
 
   window.addEventListener('resize', () => applyTocState());
+  window.addEventListener('hashchange', () => {
+    const k = (location.hash || '').replace('#', '');
+    if (k && k !== curKey && (metaOf(k) || k === 'home' || k === 'about')) show(k);
+  });
   window.addEventListener('message', e => {
     const d = e && e.data;
     if (!d || typeof d !== 'object') return;
@@ -3613,7 +3617,7 @@ demos.d1={frame(dt){
     txt(ctx,fmt(l.P,1),gx+60,base-h2-5,{s:12,c:'#1C1F24',a:'center',w:'bold'});
     txt(ctx,l.n,gx+39,base+18,{s:13,a:'center',c:'#1C1F24'});
   });
-  txt(ctx,'虚线框=额定  实心=实际',605,534,{s:11,c:'#6B6F76'});
+  txt(ctx,'虚线框=额定  实心=实际',605,212,{s:13,c:'#6B6F76'});
 
   // 讲解
   let h;
@@ -5837,7 +5841,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261208-be569ce14a";
+  const BUILD_VER = "20261208-bc4024f293";
   const DEMO_CNT = 38;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
