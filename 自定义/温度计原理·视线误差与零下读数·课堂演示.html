@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>温度计原理·视线误差与零下读数 · 课堂演示</title>
+<!-- 母版：M4(多Tab) + M1(规范放置与白板拖拽视线) + M2(热胀冷缩与零下-6℃读数闯关)
+     快捷键：1/2 切Tab｜R 先猜后看｜0 双击重置｜F 独立态全屏｜←/→ 交由整合版外壳切课 -->
+<script>
+(() => {
+  const sp = new URLSearchParams(location.search);
+  let emb = false;
+  try { emb = window.self !== window.top; } catch (e) { emb = true; }
+  if (sp.get('embed') === '1') emb = true;
+  if (sp.get('standalone') === '1') emb = false;
+  document.documentElement.classList.add(emb ? 'is-embedded' : 'is-standalone');
+})();
+</script>
+<style>
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+  --tnum-font:Consolas,"Microsoft YaHei","微软雅黑",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{
+  background:var(--bg-0);color:var(--ink-1);
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+}
+.num{font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+button,input{font-family:inherit;color:var(--ink-1)}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.on:focus-visible,.tab-btn.on:focus-visible,.seg button.on:focus-visible{outline-color:var(--ink-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.gw-app{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg-0)}
+html.is-embedded .gw-app{padding:0;gap:0;background:var(--bg-stage)}
+
+/* 顶栏：仅独立态显示 */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-top h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sep{width:1px;height:22px;background:var(--line-1);flex:0 0 auto}
+.gw-tabs{display:flex;gap:0}
+.tab-btn{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;margin-left:-1px;
+}
+.tab-btn:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.tab-btn:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.tab-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+.top-sp{flex:1}
+.btn{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.gw-top .btn{min-height:40px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+.gw-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0}
+.panel.on{display:flex;flex-direction:column;gap:8px}
+
+/* 控制条 */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+.ctl-sep{width:2px;height:28px;background:var(--line-2);flex:0 0 auto}
+html.is-standalone .gw-tabs-inline,html.is-standalone .tab-sep{display:none}
+html.is-embedded .gw-tabs-inline{display:flex}
+.ctl-sp{flex:1}
+.ctl-grp{display:none;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.ctl-grp.on{display:flex}
+
+.seg{display:flex}
+.seg button{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:15px;font-weight:500;cursor:pointer;margin-left:-1px;white-space:nowrap;
+}
+.seg button:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.seg button:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+
+.slider-box{display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.slider-box span{font-size:15px;font-weight:500;color:var(--ink-2);white-space:nowrap}
+.slider-box b{min-width:6ch;text-align:right;font-size:17px;font-weight:700;font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:180px;height:44px;background:transparent;cursor:pointer;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--bg-sunken);border:1px solid var(--line-1)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent);margin-top:-10px}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--bg-sunken);border:1px solid var(--line-1)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:2px solid var(--accent)}
+
+/* 舞台 */
+.gw-stage{
+  position:relative;flex:1;min-height:0;background:var(--bg-stage);
+  border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;padding:8px;
+  touch-action:none;
+}
+html.is-embedded .gw-stage{border:0;border-radius:0}
+.gw-stage svg{display:block;width:100%;height:100%;max-height:100%;user-select:none}
+
+/* 读数卡、揭晓盒、警示条 */
+.gw-read{
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px 12px;display:flex;flex-direction:column;gap:3px;
+}
+.gw-read .r-lbl{font-size:14px;color:var(--ink-2);font-weight:500}
+.gw-read .r-val{font-size:26px;font-weight:700;line-height:1.2;font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+.r-ok{color:var(--ok)}.r-danger{color:var(--danger)}.r-hot{color:var(--hot)}.r-cold{color:var(--cold)}
+
+.float-read{position:absolute;top:12px;right:12px;width:270px;z-index:4}
+.float-reveal{position:absolute;left:12px;bottom:12px;width:min(590px,54%);z-index:4}
+
+.gw-reveal{background:var(--bg-1);border:1px dashed var(--line-2);border-radius:var(--r-2);overflow:hidden}
+.gw-reveal-btn{
+  width:100%;min-height:44px;padding:8px 14px;border:0;background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:16px;font-weight:700;color:var(--ink-1);text-align:left;
+}
+.gw-reveal-prog{font-size:13px;font-weight:500;color:var(--ink-3);font-family:var(--tnum-font)}
+.gw-reveal-body{
+  display:none;padding:10px 14px;background:var(--accent-weak);border-left:3px solid var(--accent);
+  font-size:15px;line-height:1.6;color:var(--ink-1);
+}
+.gw-reveal.open{border-style:solid;border-color:var(--accent)}
+.gw-reveal.open .gw-reveal-body{display:block}
+.gw-reveal-body p{margin:3px 0}
+
+.gw-alert{
+  position:absolute;top:12px;left:12px;right:296px;min-height:48px;padding:8px 12px;z-index:5;
+  border-radius:var(--r-2);display:none;align-items:center;gap:10px;
+}
+.gw-alert.on{display:flex}
+.gw-alert.danger{background:#FBEAEA;border:1px solid var(--danger);border-left:4px solid var(--danger)}
+.gw-alert.danger strong{color:var(--danger)}
+.gw-alert.ok{background:#E8F3EC;border:1px solid var(--ok);border-left:4px solid var(--ok)}
+.gw-alert.ok strong{color:var(--ok)}
+.gw-alert strong{font-size:16px;font-weight:700;white-space:nowrap}
+.gw-alert span{font-size:15px;color:var(--ink-1);flex:1}
+.gw-alert button{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-1);
+  background:#fff;font-size:14px;font-weight:700;cursor:pointer;
+}
+
+/* 拖拽实时气泡 */
+.drag-tip{
+  position:fixed;z-index:20;padding:4px 10px;border-radius:var(--r-1);
+  background:var(--ink-1);color:#fff;font-size:17px;font-weight:700;
+  font-family:var(--tnum-font);pointer-events:none;opacity:0;
+  transform:translate(-50%,-100%);transition:opacity 150ms ease-out;white-space:nowrap;
+}
+.drag-tip.on{opacity:1}
+
+/* TAB ② 双栏 M2 */
+.m2-grid{flex:1;min-height:0;display:grid;grid-template-columns:52fr 48fr;gap:12px;padding:8px}
+html.is-standalone .m2-grid{padding:0}
+.m2-grid .gw-stage{border:1px solid var(--line-1);border-radius:var(--r-3)}
+.m2-right{min-height:0;display:flex;flex-direction:column;gap:10px}
+.m2-box{
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:12px 14px;display:flex;flex-direction:column;gap:8px;
+}
+.m2-box h2{margin:0;font-size:17px;font-weight:700}
+.step-list{margin:0;padding-left:20px;font-size:16px;line-height:1.7;color:var(--ink-1)}
+.quiz-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-chip{
+  min-height:44px;padding:8px 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;cursor:pointer;text-align:left;
+}
+.quiz-chip.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+
+@keyframes ringPulse{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.15)}
+}
+.grab-ring-hint{transform-box:fill-box;transform-origin:center;animation:ringPulse .8s ease-out 2}
+
+@media (hover:hover){
+  .btn:hover,.seg button:hover,.tab-btn:hover,.gw-reveal-btn:hover,.quiz-chip:hover{border-color:var(--accent)}
+  .btn:hover,.seg button:hover,.tab-btn:hover{background:var(--bg-sunken);color:var(--accent)}
+  .btn.on:hover,.seg button.on:hover,.tab-btn.on:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+}
+.btn:active,.seg button:active,.tab-btn:active{background:var(--bg-sunken)}
+
+@media (max-width:1599px){
+  body{font-size:15px}
+  .gw-top{height:44px}
+  .gw-ctl{min-height:52px;padding:4px 10px}
+  .btn,.seg button{min-height:40px;font-size:14px;padding:0 10px}
+  .gw-read .r-val{font-size:22px}
+  input[type=range]{width:150px}
+  .float-read{width:236px}
+  .gw-alert{right:260px}
+}
+@media (max-height:700px){
+  .m2-box ul{display:none}
+}
+</style>
+</head>
+<body>
+<div class="drag-tip" id="dragTip"></div>
+<div class="gw-app">
+  <header class="gw-top">
+    <h1>4.1 物质的三态 温度的测量（第1课时）</h1>
+    <span class="top-sep" aria-hidden="true"></span>
+    <div class="gw-tabs">
+      <button type="button" class="tab-btn on" data-tab="t1">① 规范放置与视线误差</button>
+      <button type="button" class="tab-btn" data-tab="t2">② 热胀冷缩与零下读数</button>
+    </div>
+    <span class="top-sp"></span>
+    <button type="button" class="btn" id="btnResetTop" title="重置当前实验（双击 0 键）">↺ 重置</button>
+    <button type="button" class="btn" id="btnFS" title="全屏投影（F）">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- TAB ①：规范放置 + 拖拽眼睛视线误差 (M1) -->
+    <section class="panel on" id="t1">
+      <div class="gw-stage" id="stage1">
+        <div class="gw-alert" id="t1Alert" role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>
+          <strong id="t1AlertTitle">放置规范</strong>
+          <span id="t1AlertMsg"></span>
+          <button type="button" id="t1AlertClose">知道了</button>
+        </div>
+
+        <svg id="svgPlace" viewBox="0 0 1200 580" preserveAspectRatio="xMidYMid meet"></svg>
+
+        <div class="gw-read float-read">
+          <span class="r-lbl">烧杯真实水温</span>
+          <span class="r-val" id="realTempRead">32.0 ℃</span>
+          <span class="r-lbl" style="margin-top:4px">当前视线读数</span>
+          <span class="r-val r-ok" id="eyeTempRead">32.0 ℃（准确）</span>
+        </div>
+
+        <div class="gw-reveal float-reveal" id="rev1">
+          <button type="button" class="gw-reveal-btn" data-rev="rev1">
+            <span>▸ 先猜后看：为什么不能碰底壁、不能拿出来读？俯视仰视各怎样偏？</span>
+            <span class="gw-reveal-prog" id="rev1Prog">0/2</span>
+          </button>
+          <div class="gw-reveal-body" id="rev1Body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB ②：热胀冷缩与零下 -6℃ 读数闯关 (M2) -->
+    <section class="panel" id="t2">
+      <div class="m2-grid">
+        <div class="gw-stage">
+          <svg id="svgScale" viewBox="0 0 660 540" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <div class="m2-right">
+          <div class="gw-read" id="t2ReadBox">
+            <span class="r-lbl" id="t2ReadLbl">当前温度计示数</span>
+            <span class="r-val r-hot" id="t2ReadVal">20 ℃</span>
+            <span class="r-lbl" id="t2ReadHint">零上刻度：从 0 刻度线向上数格</span>
+          </div>
+
+          <div class="m2-box">
+            <h2>读数闯关预设（点选或自由拖动左侧滑块）</h2>
+            <div class="quiz-cards" id="quizPreset">
+              <button type="button" class="quiz-chip" data-q="guide1">精讲1原题（0 在上、10 在下）</button>
+              <button type="button" class="quiz-chip" data-q="randNeg">随机零下（分度值 1 ℃）</button>
+              <button type="button" class="quiz-chip" data-q="randPos">随机零上（分度值 1 ℃）</button>
+              <button type="button" class="quiz-chip on" data-q="free">自由调温演示（−20～100 ℃）</button>
+            </div>
+          </div>
+
+          <div class="m2-box">
+            <h2>读数三步法（避免把 −6 ℃ 误读成 +6 ℃）</h2>
+            <ul class="step-list">
+              <li><b>第一步 看清分度值</b>：相邻两条小刻度线代表多少摄氏度（1 ℃ 或 0.1 ℃）。</li>
+              <li><b>第二步 找 0 刻度线</b>：先看数字自下而上还是自上而下增大，判断在 0 上还是 0 下。</li>
+              <li><b>第三步 从 0 往液面数</b>：0 在上、10 在下且液面在 0 下方 → 必为零下！</li>
+            </ul>
+          </div>
+
+          <div class="gw-reveal" id="rev2">
+            <button type="button" class="gw-reveal-btn" data-rev="rev2">
+              <span>▸ 先猜后看：当前液柱对应的准确示数与读法是？</span>
+              <span class="gw-reveal-prog" id="rev2Prog">0/2</span>
+            </button>
+            <div class="gw-reveal-body" id="rev2Body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-ctl">
+    <div class="gw-tabs gw-tabs-inline">
+      <button type="button" class="tab-btn on" data-tab="t1">① 放置与视线误差</button>
+      <button type="button" class="tab-btn" data-tab="t2">② 零下读数闯关</button>
+    </div>
+    <span class="ctl-sep tab-sep" aria-hidden="true"></span>
+
+    <!-- 控制组 ① -->
+    <div class="ctl-grp on" id="ctl-t1">
+      <div class="seg" id="placeSeg">
+        <button type="button" class="on" data-pl="ok">规范浸没</button>
+        <button type="button" data-pl="bottom">碰容器底</button>
+        <button type="button" data-pl="wall">碰容器壁</button>
+        <button type="button" data-pl="shallow">未全浸入</button>
+      </div>
+      <div class="seg" id="eyeSeg">
+        <button type="button" data-ang="18">俯视 +18°</button>
+        <button type="button" class="on" data-ang="0">平视 0°</button>
+        <button type="button" data-ang="-18">仰视 −18°</button>
+      </div>
+      <span class="ctl-sp"></span>
+      <span style="font-size:14px;color:var(--ink-2)">也可在右图直接上下拖动眼睛</span>
+      <button type="button" class="btn" id="btnReset1">↺ 重置</button>
+    </div>
+
+    <!-- 控制组 ② -->
+    <div class="ctl-grp" id="ctl-t2">
+      <label class="slider-box"><span>环境温度</span><input type="range" id="envTemp" min="-20" max="100" step="1" value="20"><b id="envTempLabel">20 ℃</b></label>
+      <div class="seg" id="divSeg">
+        <button type="button" class="on" data-div="1">分度值 1℃</button>
+        <button type="button" data-div="0.1">分度值 0.1℃</button>
+      </div>
+      <button type="button" class="btn" id="btnMaskQuiz">遮挡读数：关</button>
+      <span class="ctl-sp"></span>
+      <button type="button" class="btn" id="btnReset2">↺ 重置</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const isEmb = document.documentElement.classList.contains('is-embedded');
+
+  /* ===== 1. 物理模型（苏科版八上 P93-94，含精讲1原题 -6℃ 与精讲3选 B，请教师复核） ===== */
+  const TRUE_TEMP = 32.0;
+  const PLACE_INFO = {
+    ok:      { kind: 'ok',     title: '操作规范（精讲3选 B）', msg: '玻璃泡全部浸没在被测液体中，且不碰容器底、不碰容器壁（3 秒后自动收起）。' },
+    bottom:  { kind: 'danger', title: '错误：碰容器底', msg: '玻璃泡碰到烧杯底部，测得的是杯底（或加热源）温度而非水温，且容易顶破玻璃泡。' },
+    wall:    { kind: 'danger', title: '错误：碰容器壁', msg: '玻璃泡紧贴容器侧壁，易受杯壁与杯外空气温度干扰，示数不准。' },
+    shallow: { kind: 'danger', title: '错误：未全部浸入', msg: '玻璃泡没有完全被被测液体包围，部分露在空气中，测出的温度受室温影响。' }
+  };
+
+  const REV1_LIST = [
+    '（1）碰底碰壁会受杯壁/加热源温度干扰，离开液体后液柱会随室温升降——必须全浸不碰底壁、且不离开被测液体。',
+    '（2）视线须与液柱上表面相平：俯视视线斜向下，对应背面刻度偏高 → 读数偏大；仰视读数偏小（请教师复核）。'
+  ];
+
+  const NS_SVG = document.getElementById('svgPlace').namespaceURI;
+  const el = (tag, attrs = {}, text = '') => {
+    const n = document.createElementNS(NS_SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== '') n.textContent = text;
+    return n;
+  };
+
+  let activeTab = 't1';
+  const revState = { rev1: 0, rev2: 0 };
+
+  function getRev2List() {
+    const tTxt = divVal === 0.1 ? temp2.toFixed(1) : Math.round(temp2).toString();
+    const spoken = temp2 < 0 ? `零下 ${Math.abs(Number(tTxt))} 摄氏度（或负 ${Math.abs(Number(tTxt))} 摄氏度）` : `${tTxt} 摄氏度`;
+    return [
+      `（1）当前示数：${tTxt} ℃，读作「${spoken}」（分度值 ${divVal} ℃）。`,
+      temp2 < 0
+        ? '（2）读数要点：数字从上往下 0→10 变大，液面落在 0 刻度下方，必须从 0 往下数格并加负号（请教师复核）。'
+        : '（2）读数要点：先看清分度值，找到 0 刻度线确认液面在 0 上方，再从下往上数格读数（请教师复核）。'
+    ];
+  }
+
+  function updateReveal(id) {
+    const box = document.getElementById(id);
+    const prog = document.getElementById(id + 'Prog');
+    const body = document.getElementById(id + 'Body');
+    const list = id === 'rev1' ? REV1_LIST : getRev2List();
+    const k = revState[id];
+    prog.textContent = `${k}/${list.length}`;
+    if (k === 0) { box.classList.remove('open'); body.innerHTML = ''; }
+    else { box.classList.add('open'); body.innerHTML = list.slice(0, k).map(s => `<p>${s}</p>`).join(''); }
+  }
+  function stepReveal(id) {
+    revState[id] = revState[id] >= 2 ? 0 : revState[id] + 1;
+    updateReveal(id);
+    if (id === 'rev2' && revState.rev2 > 0 && maskQuiz) {
+      renderT2();
+    }
+  }
+  function resetReveals() {
+    revState.rev1 = 0; revState.rev2 = 0;
+    updateReveal('rev1'); updateReveal('rev2');
+  }
+  document.querySelectorAll('.gw-reveal-btn').forEach(b => b.addEventListener('click', () => stepReveal(b.dataset.rev)));
+
+  function switchTab(id) {
+    activeTab = id;
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === id));
+    document.querySelectorAll('.ctl-grp').forEach(c => c.classList.toggle('on', c.id === 'ctl-' + id));
+    try { sessionStorage.setItem('gewu.tab.thermo', id); } catch (e) {}
+  }
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  /* ===== 2. TAB ①：规范放置与白板拖拽视线误差 (M1) ===== */
+  let placeMode = 'ok', eyeAngle = 0, alertTimer = null, draggingEye = false;
+
+  function showT1Alert(mode) {
+    clearTimeout(alertTimer);
+    const box = document.getElementById('t1Alert');
+    const info = PLACE_INFO[mode];
+    box.className = `gw-alert on ${info.kind}`;
+    document.getElementById('t1AlertTitle').textContent = info.title;
+    document.getElementById('t1AlertMsg').textContent = info.msg;
+    if (info.kind === 'ok') alertTimer = setTimeout(() => { box.className = 'gw-alert'; }, 3000);
+  }
+  document.getElementById('t1AlertClose').addEventListener('click', () => {
+    clearTimeout(alertTimer);
+    document.getElementById('t1Alert').className = 'gw-alert';
+  });
+
+  function renderT1() {
+    const svg = document.getElementById('svgPlace');
+    svg.innerHTML = '';
+
+    // 左半区：烧杯放置情景 (x=40..540)
+    svg.appendChild(el('rect', { x: 40, y: 80, width: 490, height: 420, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: 285, y: 112, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#1C1F24' }, '放置规范检查（烧杯内温水 32.0 ℃）'));
+
+    // 烧杯与液体
+    const bx = 175, by = 180, bw = 220, bh = 260;
+    svg.appendChild(el('rect', { x: bx + 2, y: 270, width: bw - 4, height: bh - 92, fill: '#E3F0F5' }));
+    svg.appendChild(el('line', { x1: bx + 2, y1: 270, x2: bx + bw - 2, y2: 270, stroke: '#0E7490', 'stroke-width': 2 }));
+    svg.appendChild(el('path', { d: `M ${bx} ${by} L ${bx} ${by + bh} L ${bx + bw} ${by + bh} L ${bx + bw} ${by}`, fill: 'none', stroke: '#4A4F57', 'stroke-width': 3, 'stroke-linejoin': 'round' }));
+
+    // 根据 placeMode 计算温度计坐标
+    let tx = 285, tyBottom = 384;
+    if (placeMode === 'bottom') { tx = 285; tyBottom = by + bh - 12; }
+    else if (placeMode === 'wall') { tx = bx + bw - 14; tyBottom = 384; }
+    else if (placeMode === 'shallow') { tx = 285; tyBottom = 272; }
+
+    // 温度计杆与玻璃泡
+    svg.appendChild(el('rect', { x: tx - 7, y: tyBottom - 255, width: 14, height: 245, rx: 6, fill: '#FFFFFF', stroke: '#4A4F57', 'stroke-width': 2 }));
+    svg.appendChild(el('rect', { x: tx - 3, y: tyBottom - 165, width: 6, height: 158, fill: '#C92A2A' }));
+    svg.appendChild(el('circle', { cx: tx, cy: tyBottom, r: 12, fill: '#C92A2A', stroke: placeMode === 'ok' ? '#15803D' : '#B91C1C', 'stroke-width': 2.5 }));
+
+    if (placeMode !== 'ok') {
+      svg.appendChild(el('circle', { cx: tx, cy: tyBottom, r: 22, fill: 'none', stroke: '#B91C1C', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }));
+      const lbl = placeMode === 'bottom' ? '碰到杯底！' : placeMode === 'wall' ? '碰到杯壁！' : '未全部浸入！';
+      svg.appendChild(el('text', { x: 285, y: 478, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#B91C1C' }, lbl));
+    } else {
+      svg.appendChild(el('text', { x: 285, y: 478, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#15803D' }, '全浸入且悬空，放置规范'));
+    }
+
+    // 右半区：刻度放大与视线拖拽 (x=565..1160)
+    svg.appendChild(el('rect', { x: 565, y: 80, width: 595, height: 420, rx: 8, fill: '#FFFFFF', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: 585, y: 112, 'font-size': 20, 'font-weight': 700, fill: '#1C1F24' }, '读数视线放大窗（拖动右侧眼睛）'));
+
+    // 刻度尺管（竖直 x=650，温度 24..40 ℃ -> y=440..160）
+    const sx = 665, yTopS = 160, yBotS = 440;
+    const yOfT = temp => yBotS - ((temp - 24) / 16) * (yBotS - yTopS);
+    const menY = yOfT(TRUE_TEMP); // 32.0℃ 在 y=300
+    svg.appendChild(el('rect', { x: sx - 14, y: yTopS - 10, width: 28, height: yBotS - yTopS + 26, rx: 6, fill: '#F8F7F3', stroke: '#4A4F57', 'stroke-width': 2 }));
+    svg.appendChild(el('rect', { x: sx - 6, y: menY, width: 12, height: yBotS - menY + 14, fill: '#C92A2A' }));
+
+    for (let t = 24; t <= 40; t += 1) {
+      const y = yOfT(t);
+      const maj = t % 2 === 0;
+      svg.appendChild(el('line', { x1: sx + 14, y1: y, x2: sx + (maj ? 30 : 22), y2: y, stroke: '#1C1F24', 'stroke-width': maj ? 1.8 : 1 }));
+      if (maj) {
+        svg.appendChild(el('text', { x: sx + 36, y: y + 5, 'font-size': 16, 'font-weight': 700, fill: '#1C1F24', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(t)));
+      }
+    }
+    svg.appendChild(el('text', { x: sx + 36, y: yTopS - 16, 'font-size': 16, 'font-weight': 700, fill: '#1C1F24' }, '℃'));
+
+    // 真实平视参考虚线（32.0℃）
+    svg.appendChild(el('line', { x1: sx - 32, y1: menY, x2: 960, y2: menY, stroke: '#B4B1A6', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+
+    // 计算眼睛位置与视读交叉点
+    const eyeX = 990;
+    const eyeY = menY - eyeAngle * 4.5; // 正角度俯视（眼睛在上方 y 更小）
+    // 视线从眼睛经过液柱前端（sx+8, menY）延至背侧刻度面（sx+32）呈现偏差感
+    const apparentT = TRUE_TEMP + eyeAngle * 0.16;
+    const appY = yOfT(Math.max(24, Math.min(40, apparentT)));
+    const isLevel = Math.abs(eyeAngle) <= 2;
+    const lineCol = isLevel ? '#15803D' : '#C2410C';
+
+    // 视线从眼睛到液柱，再延长到刻度线对应位置
+    svg.appendChild(el('line', { x1: eyeX - 24, y1: eyeY, x2: sx + 6, y2: menY, stroke: lineCol, 'stroke-width': 2.5, 'stroke-dasharray': '8 6' }));
+    if (!isLevel) {
+      svg.appendChild(el('line', { x1: sx + 6, y1: menY, x2: sx + 30, y2: appY, stroke: lineCol, 'stroke-width': 2.5, 'stroke-dasharray': '8 6' }));
+      svg.appendChild(el('circle', { cx: sx + 28, cy: appY, r: 6, fill: lineCol }));
+    } else {
+      svg.appendChild(el('circle', { cx: sx + 28, cy: menY, r: 6, fill: '#15803D' }));
+    }
+
+    // 眼睛图形 + 36px 抓手环 + 透明大热区
+    const eyeG = el('g', { id: 'eyeHandle', style: `cursor:${draggingEye ? 'grabbing' : 'grab'}` });
+    eyeG.appendChild(el('circle', {
+      cx: eyeX, cy: eyeY, r: 28, fill: 'none', stroke: draggingEye ? '#1D5FA6' : (isLevel ? '#15803D' : '#1D5FA6'),
+      'stroke-width': draggingEye ? 4 : 2, class: draggingEye ? '' : 'grab-ring-hint'
+    }));
+    eyeG.appendChild(el('path', { d: `M ${eyeX - 22} ${eyeY} Q ${eyeX} ${eyeY - 16} ${eyeX + 22} ${eyeY} Q ${eyeX} ${eyeY + 16} ${eyeX - 22} ${eyeY} Z`, fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 2.2 }));
+    eyeG.appendChild(el('circle', { cx: eyeX - 4, cy: eyeY, r: 7, fill: '#1C1F24' }));
+    eyeG.appendChild(el('circle', { cx: eyeX, cy: eyeY, r: 36, fill: 'transparent' })); // ≥44显示像素热区
+    svg.appendChild(eyeG);
+
+    svg.appendChild(el('text', { x: eyeX, y: eyeY + 46, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: lineCol },
+      isLevel ? '平视（0°）' : (eyeAngle > 0 ? `俯视（+${Math.round(eyeAngle)}°）` : `仰视（${Math.round(eyeAngle)}°）`)));
+
+    // 右上浮卡读数更新
+    const rEl = document.getElementById('eyeTempRead');
+    if (isLevel) {
+      rEl.textContent = `${TRUE_TEMP.toFixed(1)} ℃（准确）`;
+      rEl.className = 'r-val r-ok';
+    } else if (eyeAngle > 0) {
+      rEl.textContent = `${apparentT.toFixed(1)} ℃（偏大）`;
+      rEl.className = 'r-val r-hot';
+    } else {
+      rEl.textContent = `${apparentT.toFixed(1)} ℃（偏小）`;
+      rEl.className = 'r-val r-cold';
+    }
+  }
+
+  function angleFromClientY(clientY) {
+    const svg = document.getElementById('svgPlace');
+    const r = svg.getBoundingClientRect();
+    const vy = ((clientY - r.top) / r.height) * 580;
+    let ang = (300 - vy) / 4.5;
+    ang = Math.max(-24, Math.min(24, ang));
+    if (Math.abs(ang) <= 3) ang = 0; // ±3° 吸附平视
+    return ang;
+  }
+
+  const svgPlace = document.getElementById('svgPlace');
+  const dragTip = document.getElementById('dragTip');
+  svgPlace.addEventListener('pointerdown', e => {
+    if (!e.target.closest('#eyeHandle')) return;
+    draggingEye = true;
+    svgPlace.setPointerCapture(e.pointerId);
+    eyeAngle = angleFromClientY(e.clientY);
+    renderT1();
+    dragTip.classList.add('on');
+    dragTip.style.left = e.clientX + 'px';
+    dragTip.style.top = (e.clientY - 56) + 'px';
+    dragTip.textContent = eyeAngle === 0 ? '平视 0°（已吸附）' : (eyeAngle > 0 ? `俯视 +${Math.round(eyeAngle)}° → 偏大` : `仰视 ${Math.round(eyeAngle)}° → 偏小`);
+  });
+  svgPlace.addEventListener('pointermove', e => {
+    if (!draggingEye) return;
+    eyeAngle = angleFromClientY(e.clientY);
+    document.querySelectorAll('#eyeSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.ang) === Math.round(eyeAngle)));
+    renderT1();
+    dragTip.style.left = e.clientX + 'px';
+    dragTip.style.top = (e.clientY - 56) + 'px';
+    dragTip.textContent = eyeAngle === 0 ? '平视 0°（已吸附）' : (eyeAngle > 0 ? `俯视 +${Math.round(eyeAngle)}° → 偏大` : `仰视 ${Math.round(eyeAngle)}° → 偏小`);
+  });
+  const endDrag = () => {
+    if (!draggingEye) return;
+    draggingEye = false;
+    dragTip.classList.remove('on');
+    renderT1();
+  };
+  svgPlace.addEventListener('pointerup', endDrag);
+  svgPlace.addEventListener('pointercancel', endDrag);
+
+  document.getElementById('placeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-pl]');
+    if (!b) return;
+    placeMode = b.dataset.pl;
+    document.querySelectorAll('#placeSeg button').forEach(x => x.classList.toggle('on', x === b));
+    showT1Alert(placeMode);
+    renderT1();
+  });
+  document.getElementById('eyeSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-ang]');
+    if (!b) return;
+    eyeAngle = Number(b.dataset.ang);
+    document.querySelectorAll('#eyeSeg button').forEach(x => x.classList.toggle('on', x === b));
+    renderT1();
+  });
+
+  /* ===== 3. TAB ②：热胀冷缩与零下读数闯关 (M2) ===== */
+  let temp2 = 20, divVal = 1, maskQuiz = false, presetKey = 'free';
+
+  function renderT2() {
+    const svg = document.getElementById('svgScale');
+    svg.innerHTML = '';
+
+    // 左侧完整温度计 (-20 ~ 100 ℃)
+    svg.appendChild(el('rect', { x: 24, y: 24, width: 220, height: 492, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: 134, y: 54, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1C1F24' }, '全景（热胀冷缩）'));
+
+    const lx = 104, yTopL = 82, yBotL = 420;
+    const yFull = t => yBotL - ((t + 20) / 120) * (yBotL - yTopL);
+    const yCurL = yFull(temp2);
+    svg.appendChild(el('rect', { x: lx - 10, y: yTopL - 10, width: 20, height: yBotL - yTopL + 34, rx: 8, fill: '#FFFFFF', stroke: '#4A4F57', 'stroke-width': 2 }));
+    svg.appendChild(el('rect', { x: lx - 4, y: yCurL, width: 8, height: yBotL - yCurL + 22, fill: '#C92A2A' }));
+    svg.appendChild(el('circle', { cx: lx, cy: 454, r: 18, fill: '#C92A2A', stroke: '#4A4F57', 'stroke-width': 2 }));
+
+    for (let t = -20; t <= 100; t += 20) {
+      const y = yFull(t);
+      svg.appendChild(el('line', { x1: lx + 10, y1: y, x2: lx + 22, y2: y, stroke: t === 0 ? '#1D5FA6' : '#1C1F24', 'stroke-width': t === 0 ? 2.5 : 1.5 }));
+      svg.appendChild(el('text', { x: lx + 28, y: y + 5, 'font-size': 15, 'font-weight': t === 0 ? 700 : 500, fill: t === 0 ? '#1D5FA6' : '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(t)));
+    }
+
+    // 右侧高清读数放大窗（±12℃ 窗口，精讲1原题时锁定 0→-10）
+    svg.appendChild(el('rect', { x: 266, y: 24, width: 370, height: 492, rx: 8, fill: '#FFFFFF', stroke: '#1D5FA6', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: 451, y: 56, 'text-anchor': 'middle', 'font-size': 19, 'font-weight': 700, fill: '#1D5FA6' },
+      presetKey === 'guide1' ? '导学案精讲1原图放大（注意 0 在上！）' : `液面局部放大（分度值 ${divVal} ℃）`));
+
+    const span = divVal === 0.1 ? 2.4 : 20;
+    let minT = Math.floor((temp2 - span / 2) / divVal) * divVal;
+    let maxT = minT + span;
+    if (presetKey === 'guide1') { minT = -12; maxT = 3; }
+
+    const rx = 430, ryTop = 100, ryBot = 460;
+    const ryOf = t => ryBot - ((t - minT) / (maxT - minT)) * (ryBot - ryTop);
+    const yCurR = ryOf(temp2);
+
+    svg.appendChild(el('rect', { x: rx - 18, y: ryTop - 10, width: 36, height: ryBot - ryTop + 20, rx: 6, fill: '#F8F7F3', stroke: '#4A4F57', 'stroke-width': 2.2 }));
+    svg.appendChild(el('rect', { x: rx - 8, y: yCurR, width: 16, height: ryBot - yCurR + 8, fill: temp2 < 0 ? '#1C1F24' : '#C92A2A' }));
+
+    const stepsCount = Math.round((maxT - minT) / divVal);
+    for (let i = 0; i <= stepsCount; i++) {
+      const val = Number((minT + i * divVal).toFixed(1));
+      const y = ryOf(val);
+      const isZero = Math.abs(val) < 1e-6;
+      const isMajor = divVal === 0.1 ? Math.abs(val * 10 % 5) < 1e-6 : Math.abs(val % 5) < 1e-6;
+      const tickLen = isZero ? 32 : isMajor ? 24 : 14;
+      svg.appendChild(el('line', {
+        x1: rx - 18 - tickLen, y1: y, x2: rx - 18, y2: y,
+        stroke: isZero ? '#1D5FA6' : '#1C1F24', 'stroke-width': isZero ? 3 : isMajor ? 2 : 1.2
+      }));
+      svg.appendChild(el('line', {
+        x1: rx + 18, y1: y, x2: rx + 18 + tickLen, y2: y,
+        stroke: isZero ? '#1D5FA6' : '#1C1F24', 'stroke-width': isZero ? 3 : isMajor ? 2 : 1.2
+      }));
+
+      // 精讲1按导学案标注“0”与“10”，其余标实际数字
+      const showLbl = isZero || (divVal === 0.1 ? Math.abs(val * 10 % 5) < 1e-6 : Math.abs(val % 10) < 1e-6);
+      if (showLbl) {
+        const lblText = presetKey === 'guide1' && val === -10 ? '10' : String(val);
+        svg.appendChild(el('text', {
+          x: rx - 58, y: y + 6, 'text-anchor': 'end', 'font-size': 20, 'font-weight': 700,
+          fill: isZero ? '#1D5FA6' : '#1C1F24', 'font-family': 'Consolas,Microsoft YaHei,sans-serif'
+        }, lblText));
+        svg.appendChild(el('text', {
+          x: rx + 58, y: y + 6, 'text-anchor': 'start', 'font-size': 20, 'font-weight': 700,
+          fill: isZero ? '#1D5FA6' : '#1C1F24', 'font-family': 'Consolas,Microsoft YaHei,sans-serif'
+        }, lblText));
+      }
+    }
+    svg.appendChild(el('text', { x: rx + 62, y: ryTop - 10, 'font-size': 20, 'font-weight': 700, fill: '#1C1F24' }, '℃'));
+
+    // 方向引导提示（只在 0 刻度在窗口内时显示）
+    if (0 >= minT && 0 <= maxT) {
+      const y0 = ryOf(0);
+      svg.appendChild(el('text', { x: 618, y: Math.max(ryTop + 20, y0 - 20), 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#C2410C' }, '0上↑零上'));
+      svg.appendChild(el('text', { x: 618, y: Math.min(ryBot - 10, y0 + 34), 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#0E7490' }, '0下↓零下'));
+    }
+
+    // 更新右侧读数板（若开启遮挡且揭晓未点，则隐去具体数值）
+    const valEl = document.getElementById('t2ReadVal');
+    const hintEl = document.getElementById('t2ReadHint');
+    const hidden = maskQuiz && revState.rev2 === 0;
+    const tStr = divVal === 0.1 ? temp2.toFixed(1) : String(Math.round(temp2));
+    if (hidden) {
+      valEl.textContent = '? ℃（已遮挡）';
+      valEl.className = 'r-val';
+      hintEl.textContent = '请先自己数格读数，再点击下方「先猜后看」揭晓答案';
+    } else {
+      valEl.textContent = `${tStr} ℃`;
+      valEl.className = `r-val ${temp2 < 0 ? 'r-cold' : 'r-hot'}`;
+      hintEl.textContent = temp2 < 0 ? '液面在 0 刻度线下方 → 零下温度（读作负/零下几摄氏度）'
+        : temp2 === 0 ? '正好在 0 刻度线 → 0 ℃（冰水混合物温度）' : '液面在 0 刻度线上方 → 零上温度';
+    }
+    if (revState.rev2 > 0) updateReveal('rev2');
+  }
+
+  function setTemp2(v, preset) {
+    temp2 = v;
+    if (preset) presetKey = preset;
+    document.getElementById('envTemp').value = Math.round(v);
+    document.getElementById('envTempLabel').textContent = (divVal === 0.1 ? v.toFixed(1) : Math.round(v)) + ' ℃';
+    renderT2();
+  }
+
+  document.getElementById('envTemp').addEventListener('input', e => {
+    presetKey = 'free';
+    document.querySelectorAll('#quizPreset button').forEach(b => b.classList.toggle('on', b.dataset.q === 'free'));
+    setTemp2(Number(e.target.value));
+  });
+  document.getElementById('divSeg').addEventListener('click', e => {
+    const b = e.target.closest('button[data-div]');
+    if (!b) return;
+    divVal = Number(b.dataset.div);
+    document.querySelectorAll('#divSeg button').forEach(x => x.classList.toggle('on', x === b));
+    if (divVal === 0.1 && presetKey === 'guide1') presetKey = 'free';
+    renderT2();
+  });
+  document.getElementById('btnMaskQuiz').addEventListener('click', e => {
+    maskQuiz = !maskQuiz;
+    e.target.textContent = `遮挡读数：${maskQuiz ? '开' : '关'}`;
+    e.target.classList.toggle('on', maskQuiz);
+    renderT2();
+  });
+  document.getElementById('quizPreset').addEventListener('click', e => {
+    const b = e.target.closest('button[data-q]');
+    if (!b) return;
+    const q = b.dataset.q;
+    presetKey = q;
+    document.querySelectorAll('#quizPreset button').forEach(x => x.classList.toggle('on', x === b));
+    revState.rev2 = 0; updateReveal('rev2');
+    if (q === 'guide1') {
+      divVal = 1;
+      document.querySelectorAll('#divSeg button').forEach(x => x.classList.toggle('on', Number(x.dataset.div) === 1));
+      maskQuiz = true;
+      document.getElementById('btnMaskQuiz').textContent = '遮挡读数：开';
+      document.getElementById('btnMaskQuiz').classList.add('on');
+      setTemp2(-6, 'guide1');
+    } else if (q === 'randNeg') {
+      divVal = 1;
+      document.querySelectorAll('#divSeg button').forEach(x => x.classList.toggle('on', Number(x.dataset.div) === 1));
+      maskQuiz = true;
+      document.getElementById('btnMaskQuiz').textContent = '遮挡读数：开';
+      document.getElementById('btnMaskQuiz').classList.add('on');
+      const r = -(Math.floor(Math.random() * 14) + 2);
+      setTemp2(r, 'randNeg');
+    } else if (q === 'randPos') {
+      divVal = 1;
+      document.querySelectorAll('#divSeg button').forEach(x => x.classList.toggle('on', Number(x.dataset.div) === 1));
+      maskQuiz = true;
+      document.getElementById('btnMaskQuiz').textContent = '遮挡读数：开';
+      document.getElementById('btnMaskQuiz').classList.add('on');
+      const r = Math.floor(Math.random() * 45) + 4;
+      setTemp2(r, 'randPos');
+    } else {
+      maskQuiz = false;
+      document.getElementById('btnMaskQuiz').textContent = '遮挡读数：关';
+      document.getElementById('btnMaskQuiz').classList.remove('on');
+      setTemp2(20, 'free');
+    }
+  });
+
+  function resetActive() {
+    resetReveals();
+    if (activeTab === 't1') {
+      placeMode = 'ok'; eyeAngle = 0;
+      document.querySelectorAll('#placeSeg button').forEach(b => b.classList.toggle('on', b.dataset.pl === 'ok'));
+      document.querySelectorAll('#eyeSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.ang) === 0));
+      clearTimeout(alertTimer);
+      document.getElementById('t1Alert').className = 'gw-alert';
+      renderT1();
+    } else {
+      divVal = 1; maskQuiz = false; presetKey = 'free';
+      document.querySelectorAll('#divSeg button').forEach(b => b.classList.toggle('on', Number(b.dataset.div) === 1));
+      document.querySelectorAll('#quizPreset button').forEach(b => b.classList.toggle('on', b.dataset.q === 'free'));
+      document.getElementById('btnMaskQuiz').textContent = '遮挡读数：关';
+      document.getElementById('btnMaskQuiz').classList.remove('on');
+      setTemp2(20, 'free');
+    }
+  }
+
+  document.getElementById('btnResetTop').addEventListener('click', resetActive);
+  document.getElementById('btnReset1').addEventListener('click', resetActive);
+  document.getElementById('btnReset2').addEventListener('click', resetActive);
+  document.getElementById('btnFS').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  /* ===== 4. 键盘与生命周期 ===== */
+  let lastZeroTs = 0;
+  window.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      if (isEmb && window.parent) window.parent.postMessage({ type: 'gewu:nav', dir: e.code === 'ArrowLeft' ? -1 : 1 }, '*');
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      if (isEmb && window.parent) window.parent.postMessage({ type: 'gewu:focus' }, '*');
+      else if (!isEmb) document.getElementById('btnFS').click();
+      return;
+    }
+    if (e.key === '1') switchTab('t1');
+    else if (e.key === '2') switchTab('t2');
+    else if (e.key === 'r' || e.key === 'R') stepReveal(activeTab === 't1' ? 'rev1' : 'rev2');
+    else if (e.key === '0') {
+      const now = Date.now();
+      if (now - lastZeroTs < 1500) { resetActive(); lastZeroTs = 0; }
+      else lastZeroTs = now;
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endDrag(); });
+  window.addEventListener('pagehide', endDrag);
+
+  try {
+    const saved = sessionStorage.getItem('gewu.tab.thermo');
+    if (saved && ['t1', 't2'].includes(saved)) switchTab(saved);
+  } catch (e) {}
+  renderT1();
+  renderT2();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>蒸发吸热与影响因素 · 课堂演示</title>
+<!-- 母版：M4(多Tab) + M2/M3(四组对照温度计与双编码T-t曲线) + M3(甲乙丙丁控制变量实验室)
+     快捷键：1/2 切Tab｜Space 开始/暂停｜R 先猜后看｜0 双击重置｜F 独立态全屏｜←/→ 交由整合版外壳切课 -->
+<script>
+(() => {
+  const sp = new URLSearchParams(location.search);
+  let emb = false;
+  try { emb = window.self !== window.top; } catch (e) { emb = true; }
+  if (sp.get('embed') === '1') emb = true;
+  if (sp.get('standalone') === '1') emb = false;
+  document.documentElement.classList.add(emb ? 'is-embedded' : 'is-standalone');
+})();
+</script>
+<style>
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+  --tnum-font:Consolas,"Microsoft YaHei","微软雅黑",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{
+  background:var(--bg-0);color:var(--ink-1);
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+}
+.num{font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+button,select{font-family:inherit;color:var(--ink-1)}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.on:focus-visible,.tab-btn.on:focus-visible{outline-color:var(--ink-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.gw-app{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg-0)}
+html.is-embedded .gw-app{padding:0;gap:0;background:var(--bg-stage)}
+
+/* 顶栏：仅独立态显示 */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-top h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sep{width:1px;height:22px;background:var(--line-1);flex:0 0 auto}
+.gw-tabs{display:flex;gap:0}
+.tab-btn{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;margin-left:-1px;
+}
+.tab-btn:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.tab-btn:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.tab-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+.top-sp{flex:1}
+.btn{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.gw-top .btn{min-height:40px}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+/* 主区 */
+.gw-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0}
+.panel.on{display:flex;flex-direction:column;gap:8px;padding:8px}
+html.is-standalone .panel.on{padding:0}
+
+/* 底部控制条 */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+.ctl-sep{width:2px;height:28px;background:var(--line-2);flex:0 0 auto}
+html.is-standalone .gw-tabs-inline,html.is-standalone .tab-sep{display:none}
+html.is-embedded .gw-tabs-inline{display:flex}
+.ctl-sp{flex:1}
+.ctl-grp{display:none;align-items:center;gap:10px;flex-wrap:wrap;flex:1;min-width:0}
+.ctl-grp.on{display:flex}
+
+.seg{display:flex}
+.seg button{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:15px;font-weight:500;cursor:pointer;margin-left:-1px;white-space:nowrap;
+}
+.seg button:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.seg button:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+
+.gw-time-read{
+  font-size:18px;font-weight:700;color:var(--ink-1);
+  min-width:9ch;text-align:right;font-family:var(--tnum-font);font-variant-numeric:tabular-nums;
+}
+.done-tag{
+  padding:4px 10px;border-radius:var(--r-1);background:#E8F3EC;border:1px solid var(--ok);
+  color:var(--ok);font-size:14px;font-weight:700;white-space:nowrap;
+}
+
+/* TAB ①：左四温度计 + 右双编码曲线与先猜后看 */
+.t1-grid{flex:1;min-height:0;display:grid;grid-template-columns:52fr 48fr;gap:12px}
+.gw-stage{
+  min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden;
+}
+.gw-stage svg{display:block;width:100%;height:100%;max-height:100%}
+.t1-right{min-height:0;display:flex;flex-direction:column;gap:10px}
+.t1-plot-box{
+  flex:1;min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.t1-plot-box svg{width:100%;height:100%;max-height:100%}
+
+.t1-reads{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.gw-read{
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:6px 10px;display:flex;flex-direction:column;gap:2px;
+}
+.gw-read .r-lbl{font-size:13px;font-weight:700;color:var(--ink-2)}
+.gw-read .r-val{font-size:22px;font-weight:700;line-height:1.2;font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+.gw-read .r-delta{font-size:14px;font-weight:700;font-family:var(--tnum-font);color:var(--ink-3)}
+.r-cold{color:var(--cold)}
+
+.gw-reveal{
+  flex:0 0 auto;background:var(--bg-1);border:1px dashed var(--line-2);border-radius:var(--r-2);overflow:hidden;
+}
+.gw-reveal-btn{
+  width:100%;min-height:44px;padding:8px 14px;border:0;background:transparent;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:16px;font-weight:700;color:var(--ink-1);text-align:left;
+}
+.gw-reveal-prog{font-size:13px;font-weight:500;color:var(--ink-3);font-family:var(--tnum-font)}
+.gw-reveal-body{
+  display:none;padding:10px 14px;background:var(--accent-weak);border-left:3px solid var(--accent);
+  font-size:15px;line-height:1.55;color:var(--ink-1);
+}
+.gw-reveal.open{border-style:solid;border-color:var(--accent)}
+.gw-reveal.open .gw-reveal-body{display:block}
+.gw-reveal-body p{margin:3px 0}
+
+/* TAB ②：M3 四组控制变量实验台 */
+.t2-wrap{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;position:relative}
+.gw-alert{
+  flex:0 0 auto;min-height:48px;padding:8px 14px;border-radius:var(--r-2);
+  display:none;align-items:center;gap:10px;
+}
+.gw-alert.on{display:flex}
+.gw-alert.danger{background:#FBEAEA;border:1px solid var(--danger);border-left:4px solid var(--danger)}
+.gw-alert.danger strong{color:var(--danger)}
+.gw-alert.warn{background:var(--amber-bg);border:1px solid var(--amber-ink);border-left:4px solid var(--amber-ink)}
+.gw-alert.warn strong{color:var(--amber-ink)}
+.gw-alert.ok{background:#E8F3EC;border:1px solid var(--ok);border-left:4px solid var(--ok)}
+.gw-alert.ok strong{color:var(--ok)}
+.gw-alert strong{font-size:16px;font-weight:700;white-space:nowrap}
+.gw-alert span{font-size:15px;color:var(--ink-1);flex:1}
+.gw-alert button{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-1);
+  background:#fff;font-size:14px;font-weight:700;cursor:pointer;
+}
+
+.plates{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.plate{
+  min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;
+}
+.plate.sel{border:2px solid var(--accent);background:var(--bg-1)}
+.plate-head{height:40px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line-1);padding-bottom:6px}
+.p-badge{
+  width:28px;height:28px;border:1px solid var(--line-2);border-radius:var(--r-1);background:#fff;
+  display:inline-flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex:0 0 auto;
+}
+.plate.sel .p-badge{background:var(--accent);border-color:var(--accent);color:#fff}
+.p-title{font-size:16px;font-weight:700}
+.p-role{margin-left:auto;font-size:13px;font-weight:500;color:var(--ink-3)}
+.p-pills{display:flex;flex-wrap:wrap;gap:6px}
+.vp{
+  min-height:36px;padding:0 8px;border:1px solid var(--line-1);border-radius:var(--r-1);
+  background:var(--bg-1);font-size:14px;color:var(--ink-2);display:inline-flex;align-items:center;
+}
+.vp.diff{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+.p-svg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.p-svg svg{width:100%;height:100%}
+.p-foot{
+  display:flex;align-items:baseline;justify-content:space-between;
+  border-top:1px dashed var(--line-1);padding-top:6px;font-size:14px;color:var(--ink-2);
+}
+.p-foot b{font-size:18px;font-weight:700;color:var(--ink-1);font-family:var(--tnum-font)}
+
+.gw-judge{
+  flex:0 0 auto;min-height:48px;padding:6px 14px;border-radius:var(--r-2);
+  background:var(--bg-1);border:1px solid var(--line-1);border-left:4px solid var(--ok);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;
+}
+.gw-judge.bad{border-left-color:var(--danger);background:#FBEAEA}
+.gw-judge select{
+  height:40px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r-1);
+  background:#fff;font-size:15px;font-weight:700;cursor:pointer;
+}
+.j-chip{padding:2px 8px;border-radius:var(--r-1);background:#fff;border:1px solid var(--line-1);font-size:14px}
+.j-chip.diff{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+.j-verdict{margin-left:auto;font-weight:700;font-size:15px;color:var(--ok)}
+.gw-judge.bad .j-verdict{color:var(--danger)}
+
+@media (hover:hover){
+  .btn:hover,.seg button:hover,.tab-btn:hover,.gw-reveal-btn:hover,.plate:hover{border-color:var(--accent)}
+  .btn:hover,.seg button:hover,.tab-btn:hover{background:var(--bg-sunken);color:var(--accent)}
+  .btn.on:hover,.seg button.on:hover,.tab-btn.on:hover{background:var(--accent-hover);border-color:var(--accent-hover);color:#fff}
+}
+.btn:active,.seg button:active,.tab-btn:active{background:var(--bg-sunken)}
+
+@media (max-width:1599px){
+  body{font-size:15px}
+  .gw-top{height:44px}
+  .gw-ctl{min-height:52px;padding:4px 10px}
+  .btn,.seg button{min-height:40px;font-size:14px;padding:0 10px}
+  .gw-read .r-val{font-size:20px}
+  .plates{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr);gap:8px}
+  .plate{padding:8px 10px;gap:4px}
+  .plate-head{height:34px;padding-bottom:4px}
+  .vp{min-height:30px;font-size:13px}
+}
+@media (max-height:700px){
+  .t1-reads{display:none}
+}
+</style>
+</head>
+<body>
+<div class="gw-app">
+  <header class="gw-top">
+    <h1>4.2 汽化和液化（第1课时）· 蒸发吸热与影响因素</h1>
+    <span class="top-sep" aria-hidden="true"></span>
+    <div class="gw-tabs">
+      <button type="button" class="tab-btn on" data-tab="t1">① 蒸发吸热四组对照</button>
+      <button type="button" class="tab-btn" data-tab="t2">② 甲乙丙丁控制变量</button>
+    </div>
+    <span class="top-sp"></span>
+    <button type="button" class="btn" id="btnResetTop" title="重置当前实验（双击 0 键）">↺ 重置</button>
+    <button type="button" class="btn" id="btnFS" title="全屏投影（F）">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- TAB ①：蒸发吸热四组对照 -->
+    <section class="panel on" id="t1">
+      <div class="t1-grid">
+        <div class="gw-stage">
+          <svg id="svgFour" viewBox="0 0 740 480" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="t1-reads" id="t1Reads"></div>
+        </div>
+        <div class="t1-right">
+          <div class="t1-plot-box">
+            <svg id="svgCurve1" viewBox="0 0 680 390" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="gw-reveal" id="rev1">
+            <button type="button" class="gw-reveal-btn" data-rev="rev1">
+              <span>▸ 先猜后看：哪支降得最快？为什么给 B 干燥温度计扇风不降温？</span>
+              <span class="gw-reveal-prog" id="rev1Prog">0/2</span>
+            </button>
+            <div class="gw-reveal-body" id="rev1Body"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB ②：甲乙丙丁控制变量实验室 M3 -->
+    <section class="panel" id="t2">
+      <div class="t2-wrap">
+        <div class="gw-alert" id="t2Alert" role="alert">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3L2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg>
+          <strong id="t2AlertTitle">提示</strong>
+          <span id="t2AlertMsg"></span>
+          <button type="button" id="t2AlertClose">知道了</button>
+        </div>
+
+        <div class="plates" id="plateGrid"></div>
+
+        <div class="gw-judge" id="judgeBar"></div>
+
+        <div class="gw-reveal" id="rev2">
+          <button type="button" class="gw-reveal-btn" data-rev="rev2">
+            <span>▸ 先猜后看：检验「温度 / 流速」各选哪两组？为何不能选乙和丁？</span>
+            <span class="gw-reveal-prog" id="rev2Prog">0/2</span>
+          </button>
+          <div class="gw-reveal-body" id="rev2Body"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-ctl">
+    <div class="gw-tabs gw-tabs-inline">
+      <button type="button" class="tab-btn on" data-tab="t1">① 蒸发吸热对照</button>
+      <button type="button" class="tab-btn" data-tab="t2">② 控制变量实验室</button>
+    </div>
+    <span class="ctl-sep tab-sep" aria-hidden="true"></span>
+
+    <!-- 控制组 ① -->
+    <div class="ctl-grp on" id="ctl-t1">
+      <button type="button" class="btn on" id="btnStart1">▶ 开始</button>
+      <button type="button" class="btn" id="btnReset1">↺ 重置</button>
+      <div class="seg" id="spdSeg1">
+        <button type="button" class="on" data-spd="1">1×</button>
+        <button type="button" data-spd="2">2×</button>
+        <button type="button" data-spd="4">4×</button>
+      </div>
+      <span class="gw-time-read" id="timeRead1">t = 0.0 s</span>
+      <span class="done-tag" id="doneTag1" style="display:none">实验完成</span>
+      <span class="ctl-sp"></span>
+      <span style="font-size:14px;color:var(--ink-2)">室温 25.0 ℃ · 先观察曲线再按 R 揭晓</span>
+    </div>
+
+    <!-- 控制组 ② -->
+    <div class="ctl-grp" id="ctl-t2">
+      <button type="button" class="btn on" id="btnRun2">▶ 滴液对比计时</button>
+      <button type="button" class="btn" id="btnReset2">↺ 重置</button>
+      <span class="gw-time-read" id="timeRead2">t = 0.0 s</span>
+      <span class="ctl-sp"></span>
+      <span style="font-size:14px;color:var(--ink-2)">点击任意 2 张卡片或用下拉选单配对</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const isEmb = document.documentElement.classList.contains('is-embedded');
+
+  /* ===== 1. 物理模型（定性定量教学示意，请教师复核） ===== */
+  const ROOM_T = 25.0;
+  // 四组双编码：颜色 + 线型各异，保证黑白投影仍可分辨
+  const THERMS = [
+    { id: 'A', label: 'A 干燥·无风', color: '#1C1F24', dash: '',        w: 3.5, alcohol: false, fan: false },
+    { id: 'B', label: 'B 干燥·有风', color: '#862E9C', dash: '8 6',     w: 3.0, alcohol: false, fan: true  },
+    { id: 'C', label: 'C 酒精·无风', color: '#0E7490', dash: '10 4 2 4',w: 3.0, alcohol: true,  fan: false },
+    { id: 'D', label: 'D 酒精·有风', color: '#C2410C', dash: '4 3',     w: 3.2, alcohol: true,  fan: true  }
+  ];
+
+  // 固定步长分段模型（t in 0..40 s，倍速不产生跳变）
+  function getTemp(id, t) {
+    if (id === 'A' || id === 'B') return ROOM_T;
+    if (id === 'C') {
+      if (t <= 22) return ROOM_T - 5.5 * Math.sin((t / 22) * (Math.PI / 2));
+      return 19.5 + 5.5 * Math.min(1, (t - 22) / 14);
+    }
+    if (t <= 13) return ROOM_T - 9.5 * Math.sin((t / 13) * (Math.PI / 2));
+    return 15.5 + 9.5 * Math.min(1, (t - 13) / 12);
+  }
+  function getRemain(id, t) {
+    if (id === 'C') return Math.max(0, 1 - t / 22);
+    if (id === 'D') return Math.max(0, 1 - t / 13);
+    return 0;
+  }
+
+  const PLATES = {
+    '甲': { role: '基准组',   temp: '常温 25℃',  area: '小滴',   wind: '无风',     dryTime: 18.0 },
+    '乙': { role: '加热组',   temp: '取暖器加热', area: '小滴',   wind: '无风',     dryTime: 6.5  },
+    '丙': { role: '吹风组',   temp: '常温 25℃',  area: '小滴',   wind: '风扇吹风', dryTime: 8.0  },
+    '丁': { role: '摊开组',   temp: '常温 25℃',  area: '摊开大滴', wind: '无风',   dryTime: 9.0  }
+  };
+  const PLATE_IDS = ['甲', '乙', '丙', '丁'];
+
+  const REV_ITEMS = {
+    rev1: [
+      '（1）A 与 B 始终重合在 25.0 ℃：干燥温度计表面无液体蒸发，扇风只加快空气流动而不会降温。',
+      '（2）D 下降最快且最低（15.5 ℃）：酒精蒸发吸热＋扇风加快表面空气流动使蒸发吸热更快；蒸干后吸热回升至室温（学以致用第1题选 D，请教师复核）。'
+    ],
+    rev2: [
+      '（1）检验温度高低选「甲 + 乙」；检验空气流速选「甲 + 丙」（丙先干）。',
+      '（2）不能用「乙 + 丁」检验表面积大小：因为同时改变了液体温度和液体表面积，违反控制变量法（精讲第5题，请教师复核）。'
+    ]
+  };
+
+  const NS_SVG = document.getElementById('svgFour').namespaceURI;
+  const el = (tag, attrs = {}, text = '') => {
+    const n = document.createElementNS(NS_SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text !== '') n.textContent = text;
+    return n;
+  };
+
+  let activeTab = 't1';
+  const revProgress = { rev1: 0, rev2: 0 };
+
+  function updateReveal(id) {
+    const box = document.getElementById(id);
+    const prog = document.getElementById(id + 'Prog');
+    const body = document.getElementById(id + 'Body');
+    const list = REV_ITEMS[id];
+    const k = revProgress[id];
+    prog.textContent = `${k}/${list.length}`;
+    if (k === 0) { box.classList.remove('open'); body.innerHTML = ''; }
+    else { box.classList.add('open'); body.innerHTML = list.slice(0, k).map(s => `<p>${s}</p>`).join(''); }
+  }
+  function stepReveal(id) {
+    const max = REV_ITEMS[id].length;
+    revProgress[id] = revProgress[id] >= max ? 0 : revProgress[id] + 1;
+    updateReveal(id);
+  }
+  function resetReveals() {
+    Object.keys(revProgress).forEach(k => { revProgress[k] = 0; updateReveal(k); });
+  }
+  document.querySelectorAll('.gw-reveal-btn').forEach(b => b.addEventListener('click', () => stepReveal(b.dataset.rev)));
+
+  /* ===== 2. TAB ①：四组温度计对照 ===== */
+  let t1 = 0, running1 = false, speed1 = 1, raf1 = null, lastTs1 = 0;
+
+  function pauseAllAnimations() {
+    if (running1) {
+      running1 = false;
+      cancelAnimationFrame(raf1);
+      document.getElementById('btnStart1').textContent = t1 > 0 && t1 < 40 ? '▶ 继续' : '▶ 开始';
+    }
+    if (running2) {
+      running2 = false;
+      cancelAnimationFrame(raf2);
+    }
+  }
+
+  function switchTab(tabId) {
+    if (tabId !== activeTab) pauseAllAnimations();
+    activeTab = tabId;
+    document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tabId));
+    document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === tabId));
+    document.querySelectorAll('.ctl-grp').forEach(c => c.classList.toggle('on', c.id === 'ctl-' + tabId));
+    try { sessionStorage.setItem('gewu.tab.evap', tabId); } catch (e) {}
+  }
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+  function drawTab1() {
+    const svg = document.getElementById('svgFour');
+    svg.innerHTML = '';
+    const angle = (t1 * 210) % 360;
+
+    THERMS.forEach((th, idx) => {
+      const cx = 98 + idx * 180;
+      const temp = getTemp(th.id, t1);
+      const rem = getRemain(th.id, t1);
+
+      svg.appendChild(el('rect', { x: cx - 78, y: 14, width: 156, height: 452, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x: cx, y: 44, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: th.color }, th.label));
+      svg.appendChild(el('text', { x: cx, y: 74, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#1C1F24', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, temp.toFixed(1) + ' ℃'));
+
+      // 温度计竖杆（红液柱酒精温度计）
+      svg.appendChild(el('rect', { x: cx - 11, y: 94, width: 22, height: 244, rx: 10, fill: '#FFFFFF', stroke: '#4A4F57', 'stroke-width': 2 }));
+      const yTop = 316 - ((temp - 10) / 20) * 204;
+      svg.appendChild(el('rect', { x: cx - 4.5, y: yTop, width: 9, height: 350 - yTop, rx: 3, fill: '#C92A2A' }));
+      svg.appendChild(el('circle', { cx, cy: 354, r: 17, fill: '#C92A2A', stroke: '#4A4F57', 'stroke-width': 1.5 }));
+
+      for (let d = 15; d <= 25; d += 5) {
+        const y = 316 - ((d - 10) / 20) * 204;
+        svg.appendChild(el('line', { x1: cx + 11, y1: y, x2: cx + 20, y2: y, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+        svg.appendChild(el('text', { x: cx + 24, y: y + 5, 'font-size': 15, fill: '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(d)));
+      }
+
+      if (th.alcohol) {
+        svg.appendChild(el('circle', {
+          cx, cy: 354, r: 24,
+          fill: rem > 0 ? '#D9EAF2' : '#E7E6E0', opacity: rem > 0 ? String(0.35 + rem * 0.4) : '0.6',
+          stroke: rem > 0 ? '#0E7490' : '#6B6F76', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+        }));
+        svg.appendChild(el('text', { x: cx, y: 404, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: rem > 0 ? '#0E7490' : '#4A4F57' },
+          rem > 0 ? `酒精剩 ${Math.round(rem * 100)}%` : '酒精已蒸干→回温'));
+      } else {
+        svg.appendChild(el('text', { x: cx, y: 404, 'text-anchor': 'middle', 'font-size': 15, fill: '#6B6F76' }, '干燥无液体'));
+      }
+
+      // 扇风几何风叶 + 气流指示线（零 Emoji）
+      if (th.fan) {
+        const fx = cx + 48, fy = 354;
+        const g = el('g', { transform: `translate(${fx},${fy}) rotate(${running1 ? angle : 0})` });
+        for (let k = 0; k < 3; k++) {
+          g.appendChild(el('ellipse', { cx: 0, cy: -10, rx: 4.5, ry: 10, fill: '#1D5FA6', transform: `rotate(${k * 120})` }));
+        }
+        g.appendChild(el('circle', { cx: 0, cy: 0, r: 3.5, fill: '#1C1F24' }));
+        svg.appendChild(g);
+        svg.appendChild(el('text', { x: cx, y: 438, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, fill: '#1D5FA6' }, '扇风加快气流'));
+      }
+    });
+
+    // 读数卡片（等宽+温度降编码）
+    document.getElementById('t1Reads').innerHTML = THERMS.map(th => {
+      const val = getTemp(th.id, t1);
+      const diff = val - ROOM_T;
+      const dTxt = Math.abs(diff) < 0.05 ? '±0.0 ℃' : `↓${Math.abs(diff).toFixed(1)} ℃`;
+      return `<div class="gw-read">
+        <span class="r-lbl" style="color:${th.color}">${th.label}</span>
+        <span class="r-val">${val.toFixed(1)}<small style="font-size:14px">℃</small></span>
+        <span class="r-delta ${diff < -0.1 ? 'r-cold' : ''}">${dTxt}</span>
+      </div>`;
+    }).join('');
+
+    // 右侧双编码 T-t 曲线图
+    const csvg = document.getElementById('svgCurve1');
+    csvg.innerHTML = '';
+    const pL = 64, pR = 26, pT = 32, pB = 48, W = 680, H = 390;
+    const pw = W - pL - pR, ph = H - pT - pB;
+    const xOf = s => pL + (s / 40) * pw;
+    const yOf = v => pT + ((28 - v) / 14) * ph;
+
+    for (let v = 14; v <= 28; v += 2) {
+      const y = yOf(v);
+      if (v > 14) csvg.appendChild(el('line', { x1: pL, y1: y, x2: W - pR, y2: y, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      csvg.appendChild(el('line', { x1: pL - 6, y1: y, x2: pL, y2: y, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      csvg.appendChild(el('text', { x: pL - 10, y: y + 5, 'text-anchor': 'end', 'font-size': 15, fill: '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(v)));
+    }
+    for (let s = 0; s <= 40; s += 10) {
+      const x = xOf(s);
+      if (s > 0) csvg.appendChild(el('line', { x1: x, y1: pT, x2: x, y2: H - pB, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      csvg.appendChild(el('line', { x1: x, y1: H - pB, x2: x, y2: H - pB + 6, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      csvg.appendChild(el('text', { x, y: H - pB + 24, 'text-anchor': 'middle', 'font-size': 15, fill: '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(s)));
+    }
+
+    // 25℃ 室温参考线
+    const yr = yOf(ROOM_T);
+    csvg.appendChild(el('line', { x1: pL, y1: yr, x2: W - pR, y2: yr, stroke: '#6B6F76', 'stroke-width': 1.5, 'stroke-dasharray': '8 6' }));
+
+    // 坐标轴 1.5px + 箭头 + 轴标题
+    csvg.appendChild(el('line', { x1: pL, y1: H - pB, x2: W - pR + 14, y2: H - pB, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    csvg.appendChild(el('line', { x1: pL, y1: H - pB, x2: pL, y2: pT - 14, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    csvg.appendChild(el('polygon', { points: `${W - pR + 18},${H - pB} ${W - pR + 8},${H - pB - 5} ${W - pR + 8},${H - pB + 5}`, fill: '#1C1F24' }));
+    csvg.appendChild(el('polygon', { points: `${pL},${pT - 18} ${pL - 5},${pT - 8} ${pL + 5},${pT - 8}`, fill: '#1C1F24' }));
+    const yt = el('text', { x: pL + 10, y: pT - 10, 'font-size': 16, fill: '#1C1F24' });
+    yt.appendChild(el('tspan', { 'font-style': 'italic', 'font-weight': 700 }, 'T'));
+    yt.appendChild(el('tspan', {}, ' / ℃'));
+    csvg.appendChild(yt);
+    const xt = el('text', { x: W - pR + 10, y: H - pB + 38, 'text-anchor': 'end', 'font-size': 16, fill: '#1C1F24' });
+    xt.appendChild(el('tspan', { 'font-style': 'italic', 'font-weight': 700 }, 't'));
+    xt.appendChild(el('tspan', {}, ' / s'));
+    csvg.appendChild(xt);
+
+    // 曲线绘制
+    THERMS.forEach(th => {
+      if (t1 <= 0) return;
+      let d = `M ${xOf(0)} ${yOf(getTemp(th.id, 0))}`;
+      const steps = Math.max(1, Math.floor(t1 * 2));
+      for (let i = 1; i <= steps; i++) {
+        const tt = Math.min(t1, i * 0.5);
+        d += ` L ${xOf(tt)} ${yOf(getTemp(th.id, tt))}`;
+      }
+      csvg.appendChild(el('path', {
+        d, fill: 'none', stroke: th.color,
+        'stroke-width': th.w, 'stroke-dasharray': th.dash || 'none', 'stroke-linecap': 'round'
+      }));
+      csvg.appendChild(el('circle', { cx: xOf(t1), cy: yOf(getTemp(th.id, t1)), r: 5, fill: th.color, stroke: '#FFFFFF', 'stroke-width': 2 }));
+    });
+
+    // 右上角双编码图例
+    THERMS.forEach((th, i) => {
+      const lx = pL + 18 + (i % 2) * 280;
+      const ly = pT + 14 + Math.floor(i / 2) * 24;
+      csvg.appendChild(el('line', { x1: lx, y1: ly, x2: lx + 30, y2: ly, stroke: th.color, 'stroke-width': th.w, 'stroke-dasharray': th.dash || 'none' }));
+      csvg.appendChild(el('text', { x: lx + 36, y: ly + 5, 'font-size': 15, 'font-weight': 700, fill: th.color }, th.label));
+    });
+
+    document.getElementById('timeRead1').textContent = `t = ${t1.toFixed(1)} s`;
+    document.getElementById('doneTag1').style.display = t1 >= 40 ? 'inline-block' : 'none';
+  }
+
+  // 固定步长推进，倍速无跳变
+  function step1(ts) {
+    if (!running1) return;
+    if (!lastTs1) lastTs1 = ts;
+    let simDt = Math.min(0.1, (ts - lastTs1) / 1000) * speed1 * 1.4;
+    lastTs1 = ts;
+    const sub = 0.05;
+    while (simDt > 0 && t1 < 40) {
+      const inc = Math.min(sub, simDt);
+      t1 = Math.min(40, t1 + inc);
+      simDt -= inc;
+    }
+    drawTab1();
+    if (t1 < 40) raf1 = requestAnimationFrame(step1);
+    else {
+      running1 = false;
+      document.getElementById('btnStart1').textContent = '▶ 开始';
+    }
+  }
+  function toggleRun1() {
+    if (t1 >= 40) t1 = 0;
+    running1 = !running1;
+    document.getElementById('btnStart1').textContent = running1 ? '⏸ 暂停' : '▶ 继续';
+    if (running1) { lastTs1 = 0; raf1 = requestAnimationFrame(step1); }
+    else cancelAnimationFrame(raf1);
+  }
+  function reset1() {
+    running1 = false; cancelAnimationFrame(raf1); t1 = 0;
+    document.getElementById('btnStart1').textContent = '▶ 开始';
+    resetReveals();
+    drawTab1();
+  }
+  document.getElementById('btnStart1').addEventListener('click', toggleRun1);
+  document.getElementById('btnReset1').addEventListener('click', reset1);
+  document.getElementById('spdSeg1').addEventListener('click', e => {
+    const b = e.target.closest('button[data-spd]');
+    if (!b) return;
+    speed1 = Number(b.dataset.spd);
+    document.querySelectorAll('#spdSeg1 button').forEach(x => x.classList.toggle('on', x === b));
+  });
+
+  /* ===== 3. TAB ②：甲乙丙丁控制变量实验室（M3） ===== */
+  let selected = ['甲', '乙'];
+  let t2 = 0, running2 = false, raf2 = null, lastTs2 = 0, alertOkTimer = null;
+
+  function analyzePair(pair) {
+    const a = PLATES[pair[0]], b = PLATES[pair[1]];
+    const rows = [
+      { key: 'temp', label: '温度', diff: a.temp !== b.temp, full: '液体温度' },
+      { key: 'area', label: '表面积', diff: a.area !== b.area, full: '液体表面积' },
+      { key: 'wind', label: '风速', diff: a.wind !== b.wind, full: '表面空气流动快慢' }
+    ];
+    return { rows, diffs: rows.filter(r => r.diff) };
+  }
+
+  function showAlert(kind, title, msg, autoHide) {
+    clearTimeout(alertOkTimer);
+    const box = document.getElementById('t2Alert');
+    box.className = `gw-alert on ${kind}`;
+    document.getElementById('t2AlertTitle').textContent = title;
+    document.getElementById('t2AlertMsg').textContent = msg;
+    if (autoHide) alertOkTimer = setTimeout(() => { box.className = 'gw-alert'; }, 3000);
+  }
+  function hideAlert() {
+    clearTimeout(alertOkTimer);
+    document.getElementById('t2Alert').className = 'gw-alert';
+  }
+  document.getElementById('t2AlertClose').addEventListener('click', hideAlert);
+
+  function buildPlateCards() {
+    const grid = document.getElementById('plateGrid');
+    grid.innerHTML = PLATE_IDS.map(id => {
+      const p = PLATES[id];
+      return `<div class="plate" data-id="${id}" tabindex="0" role="button">
+        <div class="plate-head">
+          <span class="p-badge">${id}</span>
+          <span class="p-title">玻璃片 ${id}</span>
+          <span class="p-role">${p.role}</span>
+        </div>
+        <div class="p-pills">
+          <span class="vp" data-k="temp">温度：${p.temp}</span>
+          <span class="vp" data-k="area">表面积：${p.area}</span>
+          <span class="vp" data-k="wind">风速：${p.wind}</span>
+        </div>
+        <div class="p-svg"><svg id="svgPlate${id}" viewBox="0 0 320 185" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <div class="p-foot"><span>液滴状态</span><b id="plateState${id}">未滴液</b></div>
+      </div>`;
+    }).join('');
+  }
+
+  function drawPlateSvg(id, rem) {
+    const svg = document.getElementById('svgPlate' + id);
+    svg.innerHTML = '';
+    svg.appendChild(el('polygon', { points: '30,148 258,148 290,112 62,112', fill: '#E7E6E0', stroke: '#4A4F57', 'stroke-width': 2 }));
+    if (rem > 0.02) {
+      const rx = (id === '丁' ? 74 : 30) * Math.sqrt(rem);
+      const ry = (id === '丁' ? 14 : 11) * Math.sqrt(rem);
+      svg.appendChild(el('ellipse', { cx: 160, cy: 130, rx, ry, fill: '#D9EAF2', stroke: '#0E7490', 'stroke-width': 2 }));
+    } else {
+      svg.appendChild(el('text', { x: 160, y: 136, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#15803D' }, '✓ 已完全蒸发'));
+    }
+
+    if (id === '乙') {
+      svg.appendChild(el('rect', { x: 86, y: 12, width: 148, height: 28, rx: 4, fill: '#FDF3E1', stroke: '#C2410C' }));
+      svg.appendChild(el('text', { x: 160, y: 31, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, '取暖器加热（升温）'));
+      for (let x = 114; x <= 206; x += 23) {
+        svg.appendChild(el('line', { x1: x, y1: 46, x2: x, y2: 88, stroke: '#C2410C', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+      }
+    } else if (id === '丙') {
+      svg.appendChild(el('rect', { x: 86, y: 12, width: 148, height: 28, rx: 4, fill: '#E6EEF7', stroke: '#1D5FA6' }));
+      svg.appendChild(el('text', { x: 160, y: 31, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#1D5FA6' }, '风扇吹风（强气流）'));
+      for (let x = 114; x <= 206; x += 23) {
+        svg.appendChild(el('line', { x1: x, y1: 46, x2: x - 12, y2: 88, stroke: '#1D5FA6', 'stroke-width': 2, 'stroke-dasharray': '8 6' }));
+      }
+    } else if (id === '丁') {
+      svg.appendChild(el('rect', { x: 86, y: 12, width: 148, height: 28, rx: 4, fill: '#F8F7F3', stroke: '#0E7490' }));
+      svg.appendChild(el('text', { x: 160, y: 31, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, '摊开增大表面积'));
+      svg.appendChild(el('line', { x1: 94, y1: 96, x2: 226, y2: 96, stroke: '#0E7490', 'stroke-width': 2 }));
+    } else {
+      svg.appendChild(el('text', { x: 160, y: 42, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 500, fill: '#6B6F76' }, '常温 · 小滴 · 无风'));
+    }
+  }
+
+  function renderJudgeBar() {
+    const bar = document.getElementById('judgeBar');
+    const a = selected[0] || '甲', b = selected[1] || '甲';
+    const { rows, diffs } = analyzePair([a, b]);
+    const valid = selected.length === 2 && diffs.length === 1;
+    bar.classList.toggle('bad', selected.length === 2 && !valid);
+
+    const opts = cur => PLATE_IDS.map(id => `<option value="${id}"${id === cur ? ' selected' : ''}>${id}（${PLATES[id].role}）</option>`).join('');
+    const chips = rows.map(r => `<span class="j-chip ${r.diff ? 'diff' : ''}">${r.label} ${r.diff ? '不同' : '相同'}</span>`).join('');
+    let verdict = '请选择 2 块玻璃片';
+    if (selected.length === 2) {
+      verdict = valid
+        ? `✓ 只改变了一个变量：${diffs[0].full}`
+        : (diffs.length === 0 ? '未改变任何变量（同一组）' : `未控制单一变量：同时改变了 ${diffs.map(d => d.full).join('、')}`);
+    }
+    bar.innerHTML = `<span>比较</span>
+      <select id="selA" aria-label="对照组 A">${opts(a)}</select>
+      <span>与</span>
+      <select id="selB" aria-label="对照组 B">${opts(b)}</select>
+      ${chips}
+      <span class="j-verdict">${verdict}</span>`;
+
+    document.getElementById('selA').addEventListener('change', e => {
+      if (running2) return;
+      t2 = 0; hideAlert();
+      selected = [e.target.value, b];
+      refreshPlatesUI();
+    });
+    document.getElementById('selB').addEventListener('change', e => {
+      if (running2) return;
+      t2 = 0; hideAlert();
+      selected = [a, e.target.value];
+      refreshPlatesUI();
+    });
+  }
+
+  function refreshPlatesUI() {
+    const { rows } = selected.length === 2 ? analyzePair(selected) : { rows: [] };
+    const diffKeys = new Set(rows.filter(r => r.diff).map(r => r.key));
+    document.querySelectorAll('#plateGrid .plate').forEach(p => {
+      const id = p.dataset.id;
+      const isSel = selected.includes(id);
+      p.classList.toggle('sel', isSel);
+      p.querySelectorAll('.vp').forEach(vp => vp.classList.toggle('diff', isSel && diffKeys.has(vp.dataset.k)));
+      const rem = (running2 || t2 > 0) && isSel ? Math.max(0, 1 - t2 / PLATES[id].dryTime) : 1;
+      drawPlateSvg(id, rem);
+      const stEl = document.getElementById('plateState' + id);
+      if (stEl) {
+        if (!isSel) stEl.textContent = '未参试';
+        else if (t2 === 0) stEl.textContent = '待滴液';
+        else stEl.textContent = rem > 0.02 ? `剩余 ${Math.round(rem * 100)}%` : '✓ 已干';
+      }
+    });
+    document.getElementById('timeRead2').textContent = `t = ${t2.toFixed(1)} s`;
+    renderJudgeBar();
+  }
+
+  document.getElementById('plateGrid').addEventListener('click', e => {
+    const card = e.target.closest('.plate');
+    if (!card || running2) return;
+    const id = card.dataset.id;
+    t2 = 0; hideAlert();
+    if (selected.includes(id)) selected = selected.filter(x => x !== id);
+    else { if (selected.length >= 2) selected.shift(); selected.push(id); }
+    refreshPlatesUI();
+  });
+
+  function step2(ts) {
+    if (!running2) return;
+    if (!lastTs2) lastTs2 = ts;
+    let simDt = Math.min(0.1, (ts - lastTs2) / 1000) * 1.5;
+    lastTs2 = ts;
+    const sub = 0.05;
+    const [pA, pB] = selected;
+    while (simDt > 0 && t2 < PLATES[pA].dryTime && t2 < PLATES[pB].dryTime) {
+      const inc = Math.min(sub, simDt);
+      t2 += inc;
+      simDt -= inc;
+    }
+    refreshPlatesUI();
+    if (t2 < PLATES[pA].dryTime && t2 < PLATES[pB].dryTime) {
+      raf2 = requestAnimationFrame(step2);
+    } else {
+      running2 = false;
+      const winner = PLATES[pA].dryTime < PLATES[pB].dryTime ? pA : pB;
+      const { diffs } = analyzePair(selected);
+      const vName = diffs[0].full;
+      const concl = vName === '液体温度' ? '液体温度越高，蒸发越快'
+        : vName === '表面空气流动快慢' ? '液体表面空气流动越快，蒸发越快'
+        : '液体表面积越大，蒸发越快';
+      showAlert('ok', `装置【${winner}】先蒸干（${PLATES[winner].dryTime.toFixed(1)} s）`, `唯一变量：${vName} → 结论：其他条件相同时，${concl}（请教师复核）。`, true);
+    }
+  }
+
+  function runTab2() {
+    if (selected.length !== 2) {
+      showAlert('warn', '选组不足', '请先选择 2 块不同的玻璃片再开始对比计时。', false);
+      return;
+    }
+    const { diffs } = analyzePair(selected);
+    if (diffs.length !== 1) {
+      const detail = diffs.length === 0 ? '你选中了同一组玻璃片，没有任何变量差异。' : `同时改变了 ${diffs.map(d => d.full).join('、')}（精讲第5题第3问违反控制变量法）。`;
+      showAlert('danger', '没有控制单一变量', detail, false);
+      return;
+    }
+    hideAlert();
+    t2 = 0; running2 = true; lastTs2 = 0;
+    raf2 = requestAnimationFrame(step2);
+  }
+  function reset2() {
+    running2 = false; cancelAnimationFrame(raf2); t2 = 0; selected = ['甲', '乙'];
+    hideAlert();
+    resetReveals();
+    refreshPlatesUI();
+  }
+  document.getElementById('btnRun2').addEventListener('click', runTab2);
+  document.getElementById('btnReset2').addEventListener('click', reset2);
+  document.getElementById('btnResetTop').addEventListener('click', () => { if (activeTab === 't1') reset1(); else reset2(); });
+  document.getElementById('btnFS').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  /* ===== 4. 生命周期与键盘规范 ===== */
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pauseAllAnimations(); });
+  window.addEventListener('pagehide', pauseAllAnimations);
+
+  let lastZeroTs = 0;
+  window.addEventListener('keydown', e => {
+    const tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) return;
+    if (e.code === 'ArrowLeft' || e.code === 'ArrowRight') {
+      if (isEmb && window.parent) window.parent.postMessage({ type: 'gewu:nav', dir: e.code === 'ArrowLeft' ? -1 : 1 }, '*');
+      return;
+    }
+    if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      if (isEmb && window.parent) window.parent.postMessage({ type: 'gewu:focus' }, '*');
+      else if (!isEmb) document.getElementById('btnFS').click();
+      return;
+    }
+    if (e.key === '1') switchTab('t1');
+    else if (e.key === '2') switchTab('t2');
+    else if (e.key === 'r' || e.key === 'R') stepReveal(activeTab === 't1' ? 'rev1' : 'rev2');
+    else if (e.code === 'Space') {
+      if (tag === 'BUTTON') return;
+      e.preventDefault();
+      if (activeTab === 't1') toggleRun1(); else runTab2();
+    } else if (e.key === '0') {
+      const now = Date.now();
+      if (now - lastZeroTs < 1500) {
+        if (activeTab === 't1') reset1(); else reset2();
+        lastZeroTs = 0;
+      } else lastZeroTs = now;
+    }
+  });
+
+  buildPlateCards();
+  try {
+    const saved = sessionStorage.getItem('gewu.tab.evap');
+    if (saved && ['t1', 't2'].includes(saved)) switchTab(saved);
+  } catch (e) {}
+  drawTab1();
+  refreshPlatesUI();
+})();
+</script>
+</body>
+</html>

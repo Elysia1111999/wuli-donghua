@@ -1,0 +1,32 @@
+{
+  "name": "格物 · 初中物理动画馆",
+  "short_name": "格物物理",
+  "description": "苏科版初中物理课堂交互演示动画馆（共 38 个演示，支持安装与离线运行）",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1D5FA6",
+  "background_color": "#EEEDE8",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

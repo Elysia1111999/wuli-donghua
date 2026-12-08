@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>眼睛的调焦与视力矫正 · 课堂演示</title>
+<style>
+  :root{
+    --bg:#eef2f7; --card:#fff; --ink:#1f2d3d; --ink2:#5d6c7f; --ink3:#8b9aab;
+    --line:#dde5ee; --green:#15a34a; --amber:#e08411; --blue:#4a63e8; --ray:#efa22b;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:radial-gradient(1200px 560px at 50% -10%,#ffffff,#eef2f7) fixed;
+    font-family:"Microsoft YaHei","微软雅黑","Segoe UI",sans-serif;
+    color:var(--ink); -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1560px;margin:0 auto;padding:12px 16px 22px}
+
+  /* ---------- 顶部 ---------- */
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+  h1{font-size:22px;margin:0 0 4px;letter-spacing:.4px}
+  .sub{margin:0;color:var(--ink2);font-size:13px;line-height:1.5}
+  .sub b{color:#0f172a;background:linear-gradient(transparent 62%, #ffe9a8 62%);padding:0 2px}
+  .modes{display:flex;gap:6px;background:#e6ecf4;padding:4px;border-radius:12px}
+  .modes button{
+    border:0;background:transparent;color:#536177;font-size:14px;font-weight:600;
+    padding:8px 16px;border-radius:9px;cursor:pointer;transition:.18s;font-family:inherit;
+    display:flex;align-items:center;gap:6px;
+  }
+  .modes button:hover{background:#dde5ef}
+  .modes button.on{background:#fff;box-shadow:0 2px 8px rgba(31,45,61,.12)}
+  .modes button.on[data-mode="normal"]{color:var(--green)}
+  .modes button.on[data-mode="myopia"]{color:var(--amber)}
+  .modes button.on[data-mode="hyperopia"]{color:var(--blue)}
+  .modes i{width:7px;height:7px;border-radius:50%;background:currentColor;display:block;opacity:.85}
+
+  /* ---------- 舞台 ---------- */
+  .stage{position:relative;background:#fff;border-radius:16px;box-shadow:0 6px 26px rgba(31,45,61,.09);overflow:hidden}
+  svg#scene{display:block;width:100%;height:auto;max-height:56vh}
+
+  .hud{
+    position:absolute;left:16px;top:14px;width:min(430px,42%);
+    background:rgba(255,255,255,.94);backdrop-filter:blur(6px);
+    border-radius:13px;padding:12px 14px;box-shadow:0 4px 18px rgba(31,45,61,.10);
+    border-left:5px solid var(--green);transition:border-color .25s;
+  }
+  .hud .h1{font-size:17px;font-weight:700;display:flex;align-items:center;gap:7px;line-height:1.3}
+  .hud .h1 em{font-style:normal;font-size:13px;font-weight:600;padding:2px 7px;border-radius:6px;background:#eef2f7;color:var(--ink2)}
+  .hud .h2{font-size:13px;color:var(--ink2);margin-top:5px;line-height:1.55}
+  .hud .nums{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink2)}
+  .hud .nums b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .hud .nums span{display:flex;justify-content:space-between;gap:6px}
+
+  .vision{
+    position:absolute;right:14px;top:12px;width:124px;text-align:center;
+    background:rgba(255,255,255,.92);border-radius:14px;padding:8px 8px 5px;
+    box-shadow:0 4px 16px rgba(31,45,61,.09);
+  }
+  .vision svg{display:block;width:100%;height:auto}
+  .vision span{font-size:11.5px;color:var(--ink3);letter-spacing:.5px}
+
+  /* ---------- 控制条 ---------- */
+  .ctrl{
+    display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+    background:#fff;border-radius:14px;padding:10px 14px;margin-top:12px;
+    box-shadow:0 3px 14px rgba(31,45,61,.07);
+  }
+  .cblock{display:flex;align-items:center;gap:10px;flex:1 1 420px;min-width:300px}
+  .cblock label{font-size:13px;font-weight:600;color:var(--ink2);white-space:nowrap}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:3px;
+    background:linear-gradient(90deg,#cfe0f5,#f6d9a8 72%,#f3c07a);outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;
+    border:3px solid var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.25);cursor:grab;
+  }
+  .val{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;min-width:86px;text-align:right;color:var(--ink)}
+  .chips{display:flex;gap:5px}
+  .chips button{
+    font-family:inherit;font-size:12.5px;padding:5px 10px;border-radius:8px;cursor:pointer;
+    border:1px solid var(--line);background:#f7fafd;color:var(--ink2);transition:.15s;
+  }
+  .chips button:hover{background:#eef4fb;border-color:#c5d6e8;color:var(--ink)}
+  .chips button.on{background:#e8f1ff;border-color:#9dbcf0;color:#2b56b8;font-weight:700}
+
+  .tbtn{
+    font-family:inherit;font-size:13.5px;font-weight:600;padding:9px 15px;border-radius:10px;cursor:pointer;
+    border:1.5px solid var(--line);background:#f8fafc;color:var(--ink2);transition:.18s;white-space:nowrap;
+  }
+  .tbtn:hover{border-color:#c2d2e3;background:#fff}
+  .tbtn.on{border-color:#9dbcf0;background:#eaf2ff;color:#2b56b8}
+  .tbtn.warn{border-color:#f0b46a;background:#fff7ea;color:#a15c07}
+
+  /* ---------- 标尺 ---------- */
+  .gauges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+  @media (max-width:900px){.gauges{grid-template-columns:1fr}}
+  .gcard{background:#fff;border-radius:14px;padding:11px 16px 8px;box-shadow:0 3px 14px rgba(31,45,61,.07)}
+  .ghead{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;margin-bottom:9px}
+  .ghead b{font-weight:700}
+  .ghead span{font-size:11.5px;color:var(--ink3)}
+
+  .gtrack{position:relative;height:66px}
+  .grail{position:absolute;left:0;right:0;top:36px;height:5px;border-radius:3px;background:#eef3f9}
+  .gband{position:absolute;top:34px;height:9px;border-radius:5px}
+  .gband.gn{background:#dfe7f0;top:35px;height:7px}
+  .gband.ge{opacity:.95}
+  .gline{position:absolute;top:10px;height:40px;width:0;border-left:2px dashed #9bb0c7}
+  .gline i{position:absolute;top:44px;left:-34px;width:68px;text-align:center;font-size:10.5px;color:#93a3b5;font-style:normal;white-space:nowrap}
+  .gneedle{position:absolute;top:20px;width:0;height:30px;border-left:2px solid var(--ink)}
+  .gneedle::before{
+    content:"";position:absolute;top:-6px;left:-5px;width:0;height:0;
+    border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--ink);
+  }
+  .gneedle i{
+    position:absolute;top:-21px;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font-size:11.5px;font-style:normal;font-weight:700;color:var(--ink);
+    background:#fff;padding:1px 4px;border-radius:4px;
+  }
+  .gneedle.ghost{border-left-color:#a9b8c9}
+  .gneedle.ghost::before{border-top-color:#a9b8c9}
+  .gneedle.ghost i{color:#8194a8;font-weight:600}
+  .gaxis{position:relative;height:16px;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+
+  /* ---------- 讲解 ---------- */
+  .note{
+    margin-top:12px;background:#fff;border-radius:14px;padding:11px 16px;
+    border-left:5px solid #cbd8e6;font-size:13.5px;line-height:1.75;color:#31424f;
+    box-shadow:0 3px 14px rgba(31,45,61,.06);
+  }
+  .note b{color:#0f172a}
+  .note .tag{
+    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.5px;
+    background:#eef4fb;color:#3c6ea8;padding:2px 7px;border-radius:5px;margin-right:8px;vertical-align:1px;
+  }
+  .foot{margin:10px 2px 0;font-size:11.5px;color:#93a2b3;line-height:1.7}
+
+  /* 投影/矮屏：压紧版面，保证一屏看全 */
+  @media (max-height:840px){
+    .wrap{padding:8px 14px 12px}
+    h1{font-size:20px}
+    header{margin-bottom:6px}
+    svg#scene{max-height:52vh}
+    .ctrl{margin-top:8px;padding:8px 12px}
+    .gauges{margin-top:8px;gap:10px}
+    .gcard{padding:8px 14px 4px}
+    .gtrack{height:60px}
+    .note{margin-top:8px;padding:8px 14px;font-size:12.5px;line-height:1.6}
+    .foot{display:none}
+    .hud{padding:10px 12px}
+    .hud .nums{margin-top:6px;padding-top:6px}
+  }
+  .dstrip{
+    margin:8px 2px 0;font-size:11.5px;color:#7b8ea3;line-height:1.85;
+    font-variant-numeric:tabular-nums;
+  }
+  .dstrip b{color:#3a4f66;font-weight:700}
+  .dstrip em{font-style:normal;color:#c3cfdc;margin:0 7px}
+  .foot code{background:#e9eff6;padding:1px 5px;border-radius:4px;font-family:Consolas,monospace;color:#5b6b7f}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1>眼睛的“调焦”与视力矫正</h1>
+      <p class="sub">眼睛 ＝ 一台光具座：<b>透镜到光屏的距离固定不变</b>，物距改变时变的是<b>晶状体的焦距</b></p>
+    </div>
+    <div class="modes" id="modes">
+      <button data-mode="normal" class="on"><i></i>正常眼</button>
+      <button data-mode="myopia"><i></i>近视眼</button>
+      <button data-mode="hyperopia"><i></i>远视眼</button>
+    </div>
+  </header>
+
+  <section class="stage">
+    <svg id="scene" viewBox="0 0 1500 540" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <clipPath id="insetClip" clipPathUnits="userSpaceOnUse">
+          <circle id="insetClipC" cx="1215" cy="270" r="25.6"/>
+        </clipPath>
+      </defs>
+      <g id="dyn"></g>
+    </svg>
+    <div class="hud" id="hud">
+      <div class="h1" id="hTitle">像落在视网膜上</div>
+      <div class="h2" id="hSub"></div>
+      <div class="nums" id="hNums"></div>
+    </div>
+    <div class="vision">
+      <svg viewBox="0 0 110 110">
+        <defs>
+          <filter id="vb" x="-45%" y="-45%" width="190%" height="190%">
+            <feGaussianBlur id="vbAmt" stdDeviation="0"/>
+          </filter>
+          <clipPath id="vc"><circle cx="55" cy="55" r="41"/></clipPath>
+        </defs>
+        <circle cx="55" cy="55" r="41" fill="#fbfdff" stroke="#dbe4ee" stroke-width="1.5"/>
+        <g clip-path="url(#vc)" filter="url(#vb)">
+          <text x="55" y="79" text-anchor="middle" font-size="62" font-weight="700"
+                fill="#22313f" font-family="Georgia,'Times New Roman',serif">E</text>
+        </g>
+      </svg>
+      <span>看到的画面</span>
+    </div>
+  </section>
+
+  <section class="ctrl">
+    <div class="cblock">
+      <label for="uRange">物距 u</label>
+      <input id="uRange" type="range" min="0" max="1000" value="1000"/>
+      <span class="val" id="uVal">很远</span>
+      <div class="chips" id="presets">
+        <button data-u="inf" class="on">远处</button>
+        <button data-u="100">1 m</button>
+        <button data-u="25">25 cm</button>
+        <button data-u="10">10 cm</button>
+      </div>
+    </div>
+    <button class="tbtn" id="btnGlass">👓 戴上眼镜</button>
+    <button class="tbtn on" id="btnAcc">睫状体调节：开</button>
+  </section>
+
+  <section class="gauges">
+    <div class="gcard">
+      <div class="ghead"><b>焦距 f 的可调范围</b><span>虚线＝看清无限远所需的 f</span></div>
+      <div class="gtrack" id="trkF">
+        <div class="grail"></div>
+        <div class="gband gn" id="bFN"></div>
+        <div class="gband ge" id="bFE"></div>
+        <div class="gline" id="lFL"></div>
+        <div class="gneedle ghost" id="nF2"><i>需要</i></div>
+        <div class="gneedle" id="nF"><i>现在</i></div>
+      </div>
+      <div class="gaxis" id="axF"></div>
+    </div>
+    <div class="gcard">
+      <div class="ghead"><b>能看清的距离范围</b><span id="gUHead">近点 ↔ 远点</span></div>
+      <div class="gtrack" id="trkU">
+        <div class="grail"></div>
+        <div class="gband gn" id="bUN"></div>
+        <div class="gband ge" id="bUE"></div>
+        <div class="gneedle" id="nU"><i>u</i></div>
+      </div>
+      <div class="gaxis" id="axU"></div>
+    </div>
+  </section>
+
+  <p class="note" id="note"></p>
+
+  <p class="dstrip" id="dstrip"></p>
+
+  <p class="foot">
+    实际数据：眼轴 <code>24 mm</code>（成人正常 23.5–24 mm，新生儿约 16 mm）｜调节幅度 <code>12 D</code>、近点 <code>8.5 cm</code>（15 岁，Duane 调节力表）｜
+    近视 <code>−3.00 D</code>、远视 <code>+3.00 D</code>（低度屈光不正上限，《儿童青少年近视防控适宜技术指南》分级）｜镜眼距 <code>12 mm</code>（验光标准 VD）。
+    模型：薄透镜近轴，<code>1/u + 1/v = 1/f</code>、<code>度数(D) = 1/f(m) = 100/f(cm)</code>；像的位置由公式算出，不是画上去的。
+  </p>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 常量（实际数据） ================= */
+const NS = 'http://www.w3.org/2000/svg';
+const L      = 2.40;          // cm  眼轴（晶状体→视网膜），成人 24 mm
+const LPX    = 150;           // px  眼轴在画布上的长度（放大后眼球占画面约 1/5）
+const SCALE  = LPX / L;       // 62.5 px/cm
+const X_LENS = 1000;          // 晶状体横坐标
+const X_RET  = X_LENS + LPX;  // 视网膜（轴上点）
+const D_G    = 1.2;           // cm  物理模型用镜眼距（角膜前 12 mm）
+const D_GD   = 1.66;          // cm  画面上镜片位置（避开角膜，仅示意）
+const X_G    = X_LENS - D_GD * SCALE;
+const CY     = 268;           // 主光轴纵坐标
+const PUP    = 27;            // 瞳孔半高 px
+const OBJ_H  = 56;            // 物体高度 px
+const EK     = LPX / 104;     // 眼球各部件相对原稿的缩放系数
+const A_NEAR = 400;           // px  最近物距在画面上的长度（示意压缩）
+const A_FAR  = 700;           // px  无限远在画面上的长度
+
+/* ---------- 真实生理 / 临床数据 ---------- */
+const A_ACC  = 12;            // D   调节幅度（15 岁，Duane 表：15 岁 12 D、近点 8.5 cm）
+const RX_MY  = -3.00;         // D   近视：轻度上限 -3.00 D → 远点 33.3 cm
+const RX_HY  = +3.00;         // D   远视：低度上限 +3.00 D → 虚远点 33.3 cm
+const P_CORR = 100 / L;       // D   正视眼放松时屈光力 41.67 D
+
+const EYES = {
+  normal:    {Rx: 0,     name:'正常眼', c:'#15a34a', bg:'#e8f7ee'},
+  myopia:    {Rx: RX_MY, name:'近视眼', c:'#e08411', bg:'#fdf2df'},
+  hyperopia: {Rx: RX_HY, name:'远视眼', c:'#4a63e8', bg:'#e9ecfd'}
+};
+
+const st = { mode:'normal', t:1, glasses:false, acc:true, uFix:null };
+function curU(){ return st.uFix != null ? st.uFix : uFromT(st.t); }
+
+/* ================= 工具 ================= */
+const $ = s => document.querySelector(s);
+function el(tag, attrs){
+  const n = document.createElementNS(NS, tag);
+  if(attrs) for(const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function txt(x, y, s, opt){
+  const t = el('text', Object.assign({
+    x:x, y:y, 'font-size':13, fill:'#64748b', 'font-family':'"Microsoft YaHei",sans-serif'
+  }, opt||{}));
+  t.textContent = s;
+  return t;
+}
+function clamp(v,a,b){ return Math.min(b, Math.max(a,v)); }
+const isInf = u => !isFinite(u);
+
+/* 物距滑块 ↔ 真实物距（6 cm ~ 3 m，右端代表 ∞） */
+function uFromT(t){
+  if(t >= 0.965) return Infinity;
+  return 6.0 * Math.pow(300/6.0, t/0.965);
+}
+function tFromU(u){
+  if(!isFinite(u) || u >= 300) return 1;
+  return Math.log(u/6.0) / Math.log(300/6.0) * 0.965;
+}
+/* 物距 → 画面上的物距（横向压缩，只保留远近顺序，不按比例） */
+function aDrawOf(u){
+  const t = Math.log(clamp(u, 6, 300)/6) / Math.log(300/6);
+  return A_NEAR + (A_FAR - A_NEAR) * Math.pow(t, 0.85);
+}
+
+function fmtU(u){
+  if(isInf(u)) return '很远（＞3 m）';
+  if(u >= 100) return (u/100).toFixed(1) + ' m';
+  return u.toFixed(0) + ' cm';
+}
+
+/* ================= 眼的屈光模型（薄透镜） =================
+   P(D) = 100/L − 屈光不正度数；f(cm) = 100/P
+   正视眼放松：P = 41.67 D → f = 2.40 cm ＝ 眼轴
+   近视 Rx<0 → P 变大（f 变短）；远视 Rx>0 → P 变小（f 变长）
+   调节：P 增大 Δ，f 变小（晶状体变厚）                     */
+function eyeData(e){
+  const p0   = P_CORR - e.Rx;
+  const pMax = p0 + A_ACC;
+  return {
+    p0:    p0,
+    pMax:  pMax,
+    fMax:  100 / p0,                              // 放松（最扁）
+    fMin:  100 / pMax,                            // 最大调节（最厚）
+    near:  100 / (pMax - P_CORR),                 // 近点 cm
+    far:   e.Rx < 0 ? 100 / (-e.Rx) : Infinity,   // 实远点（近视）
+    farV:  e.Rx > 0 ? 100 / e.Rx : null           // 虚远点（远视，在眼后）
+  };
+}
+function uNearOf(e){ return eyeData(e).near; }
+function uFarOf(e){ return eyeData(e).far; }
+
+/* 当前系统（含眼镜）能看清的物距范围：逐点判定成像是否落在视网膜上 */
+function sysRange(eye){
+  const d = eyeData(eye);
+  if(!st.glasses) return {near: d.near, far: d.far};
+  const fg = glassF(eye);
+  const TOL = 0.02;                       // cm，与“清晰”判据一致
+
+  function uEyeOf(U){                     // 物方 U → 眼睛看到的物距
+    if(!isFinite(U)) return D_G - fg;     // 无穷远 → 镜片会聚点位置
+    if(Math.abs(U - fg) < 1e-9) return -1e6;
+    const uG = U - D_G;
+    return D_G - uG*fg/(uG - fg);
+  }
+  function ok(U){
+    const uE = uEyeOf(U);
+    if(!isFinite(uE)) return false;
+    if(Math.abs(uE + L) < 1e-9) return false;
+    const fn = uE*L/(uE + L);
+    return fn >= d.fMin - TOL && fn <= d.fMax + TOL;
+  }
+
+  const LO = 5, HI = 2000, N = 900;
+  const at = i => LO*Math.pow(HI/LO, i/(N-1));
+  let near = NaN;
+  for(let i=0;i<N;i++){ if(ok(at(i))){ near = at(i); break; } }
+  let far;
+  if(ok(Infinity)) far = Infinity;
+  else { far = NaN; for(let i=N-1;i>=0;i--){ if(ok(at(i))){ far = at(i); break; } } }
+  return {near:near, far:far};
+}
+
+/* 眼镜：近视镜把无穷远成到裸眼远点（含 12 mm 镜眼距）；远视镜取处方 +3.00 D */
+function glassF(e){
+  if(st.mode === 'myopia')    return -(eyeData(e).far - D_G);   // ≈ -32.1 cm（≈ -3.1 D）
+  if(st.mode === 'hyperopia') return  100 / e.Rx;               // ＝ +33.3 cm（+3.00 D）
+  return -100 / 3;                                              // 正常眼戴 -3.00 D 近视镜（对照）
+}
+
+/* ================= 计算 ================= */
+function compute(){
+  const eye = EYES[st.mode];
+  const d   = eyeData(eye);
+  const u   = curU();
+  const fg  = st.glasses ? glassF(eye) : Infinity;
+
+  let uEye, vG = null;
+  if(!st.glasses){
+    uEye = u;
+  }else{
+    const uG = u - D_G;                 // 物体 → 镜片
+    vG = isInf(u) ? fg : uG*fg/(uG-fg);
+    uEye = D_G - vG;                    // 像 → 晶状体
+  }
+
+  let fNeed;
+  if(isInf(uEye)) fNeed = L;
+  else if(Math.abs(uEye + L) < 1e-6) fNeed = 1e6;
+  else fNeed = uEye*L/(uEye + L);
+
+  const fMinCm = d.fMin, fMaxCm = d.fMax;
+  const fUsed  = st.acc ? clamp(fNeed, fMinCm, fMaxCm) : fMaxCm;
+
+  /* 实际用掉的调节量（D） */
+  const accUsed = st.acc ? (100/fUsed - d.p0) : 0;
+
+  let v;
+  if(isInf(uEye)) v = fUsed;
+  else if(Math.abs(uEye - fUsed) < 1e-6) v = 1e6;
+  else v = uEye*fUsed/(uEye - fUsed);
+
+  return {eye, d, u, fg, uEye, vG, fNeed, fUsed, v, accUsed};
+}
+
+/* 光线与视网膜（以晶状体为圆心的圆弧）交点 */
+function hitRetina(y0, m){
+  const A = 1 + m*m, B = 2*y0*m, C = y0*y0 - LPX*LPX;
+  const disc = Math.max(0, B*B - 4*A*C);
+  const t = (-B + Math.sqrt(disc)) / (2*A);
+  const x = X_LENS + t, y = y0 + m*t;
+  return {x:x, y:y, ang:Math.atan2(y, x - X_LENS)};
+}
+
+/* ================= 绘制 ================= */
+function arrowHead(x, y, ang, color, s){
+  const c = Math.cos(ang), n = Math.sin(ang), px = -n, py = c;
+  const d = 'M '+(x + s*c).toFixed(1)+' '+(y + s*n).toFixed(1)+
+            ' L '+(x - s*0.85*c + s*0.6*px).toFixed(1)+' '+(y - s*0.85*n + s*0.6*py).toFixed(1)+
+            ' L '+(x - s*0.85*c - s*0.6*px).toFixed(1)+' '+(y - s*0.85*n - s*0.6*py).toFixed(1)+' Z';
+  return el('path',{d:d, fill:color, opacity:.95});
+}
+
+function draw(r){
+  const d = $('#dyn');
+  d.innerHTML = '';
+
+  const {eye, u, fg, fUsed, v} = r;
+  const xg     = st.glasses ? X_G : X_LENS;
+  const b      = X_LENS - xg;
+  const aD     = isInf(u) ? A_FAR : aDrawOf(u);
+  const xObj   = X_LENS - aD;
+  const yEmit  = 0;                     // 发光点＝物体中心，落在主光轴上 → 像永远居中
+  const yTop   = -OBJ_H / 2;            // 物体顶端（轴上方）
+  const yBot   =  OBJ_H / 2;            // 物体底端（轴下方）
+  const vPx    = clamp(v*SCALE, 10, 1500);
+  const xImg   = X_LENS + vPx;
+  const dv     = (v - L) * SCALE;        // 正=像在视网膜后
+
+  /* 像高：按真实放大率算，与“物距压缩”无关 */
+  let yImg = 0;
+  if(!isInf(u)){
+    if(!st.glasses){
+      yImg = -yEmit * (v / u);
+    }else{
+      const ug = u - D_G;
+      const vg = Math.abs(ug - fg) < 1e-6 ? 1e6 : ug*fg/(ug - fg);
+      yImg = yEmit * ((vg*v) / (ug * Math.max(r.uEye, 0.25)));
+    }
+  }
+  yImg = clamp(yImg, -48, 48);
+
+  /* —— 主光轴 —— */
+  d.appendChild(el('line',{x1:24,y1:CY,x2:X_RET+62,y2:CY,stroke:'#d8e1eb','stroke-width':1.2,'stroke-dasharray':'3 7'}));
+
+  /* —— 眼球（底） —— */
+  d.appendChild(el('circle',{cx:X_LENS+34*EK,cy:CY,r:88*EK,fill:'#fdfefe',stroke:'#ccd7e3','stroke-width':2.2}));
+
+  /* —— 眼镜 —— */
+  if(st.glasses) d.appendChild(glassNode(xg, fg));
+
+  /* —— 光线 —— */
+  const targets = [-PUP, -PUP*0.55, 0, PUP*0.55, PUP];
+  const lands = [];
+  const rayPaths = [];
+
+  targets.forEach(function(Yt, idx){
+    let yg = 0;
+    if(st.glasses){
+      /* 镜片处的高度：先取“不打弯”的直线高度 y0，再按透镜性质偏折。
+         真实偏折只有 1° 左右，画面上看不出，故按固定比例放大；
+         凹透镜向光轴收（发散），凸透镜离光轴更远（会聚），中心光线不偏。 */
+      const a  = xg - xObj;
+      const y0 = isInf(u) ? Yt : yEmit + (Yt - yEmit) * (a / (a + b));
+      yg = y0 + (fg > 0 ? 0.35 : -0.35) * Yt;
+    }
+
+    /* 眼内这一段直接指向真实的像点：像距、光斑大小都由它决定 */
+    const M2 = (yImg - Yt) / vPx;
+    const land = hitRetina(Yt, M2);
+    lands.push(land);
+
+    const pts = [];
+    if(isInf(u)) pts.push([xObj, CY + (st.glasses ? yg : Yt)]);
+    else         pts.push([xObj, CY + yEmit]);
+    if(st.glasses) pts.push([xg, CY + yg]);
+    pts.push([X_LENS, CY + Yt]);
+    pts.push([land.x, CY + land.y]);
+    rayPaths.push({pts:pts});
+
+    d.appendChild(el('polyline',{
+      points: pts.map(p => p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),
+      fill:'none', stroke:'#efa22b', 'stroke-width':2.3,
+      'stroke-linejoin':'round', 'stroke-linecap':'round', opacity:.92
+    }));
+
+    /* 光线方向箭头：物方 1 个，眼内 1 个（外圈 3 条） */
+    const p0 = pts[0], p1 = pts[1];
+    const len0 = Math.hypot(p1[0]-p0[0], p1[1]-p0[1]);
+    if(len0 > 80 && (isInf(u) || idx === 0 || idx === 2 || idx === 4)){
+      /* 平行光排成一行；有限物距只用三条光线带箭头，错开位置免得挤在一起 */
+      const k = isInf(u) ? 0.52 : 0.42 + (idx/4)*0.26;
+      d.appendChild(arrowHead(p0[0]+(p1[0]-p0[0])*k, p0[1]+(p1[1]-p0[1])*k,
+                              Math.atan2(p1[1]-p0[1], p1[0]-p0[0]), '#e08a24', 7.2));
+    }
+    if(idx !== 1 && idx !== 3){
+      const q0 = pts[pts.length-2], q1 = pts[pts.length-1];
+      const len1 = Math.hypot(q1[0]-q0[0], q1[1]-q0[1]);
+      if(len1 > 55){
+        const k = 0.42;
+        d.appendChild(arrowHead(q0[0]+(q1[0]-q0[0])*k, q0[1]+(q1[1]-q0[1])*k,
+                                Math.atan2(q1[1]-q0[1], q1[0]-q0[0]), '#e08a24', 5.6));
+      }
+    }
+  });
+
+  /* —— 视网膜 —— */
+  const A0 = -0.80, A1 = 0.80;
+  d.appendChild(el('path',{
+    d: arcPath(LPX, A0, A1), fill:'none', stroke:'#e08a6d',
+    'stroke-width':9.5, 'stroke-linecap':'round', opacity:.85
+  }));
+  d.appendChild(el('path',{
+    d: arcPath(LPX, A0, A1), fill:'none', stroke:'#fbe3da',
+    'stroke-width':3.2, 'stroke-linecap':'round', opacity:.9
+  }));
+
+  /* —— 视网膜上的光斑 —— */
+  const angs = lands.map(p => p.ang).sort((x,y) => x-y);
+  const a0 = angs[0], a1 = angs[angs.length-1];
+  const spread = (a1 - a0) * LPX;
+  const focused = Math.abs(dv) < 1.5;
+  const spotC = focused ? '#15a34a' : eye.c;
+
+  if(spread < 3.0){
+    const mid = (a0 + a1)/2;
+    d.appendChild(el('circle',{
+      cx: X_LENS + LPX*Math.cos(mid), cy: CY + LPX*Math.sin(mid), r:9,
+      fill:'#15a34a', opacity:.25
+    }));
+    d.appendChild(el('circle',{
+      cx: X_LENS + LPX*Math.cos(mid), cy: CY + LPX*Math.sin(mid), r:5,
+      fill:'#15a34a'
+    }));
+  }else{
+    d.appendChild(el('path',{
+      d: arcPath(LPX, a0, a1), fill:'none', stroke:spotC,
+      'stroke-width':12, 'stroke-linecap':'round', opacity:.45
+    }));
+    lands.forEach(function(p){
+      d.appendChild(el('circle',{cx:p.x, cy:CY+p.y, r:3.4, fill:spotC, opacity:.85}));
+    });
+  }
+
+  /* —— 角膜 / 虹膜 / 晶状体 —— */
+  d.appendChild(el('path',{
+    d:'M '+(X_LENS-34*EK)+' '+(CY-40*EK)+' Q '+(X_LENS-66*EK)+' '+CY+' '+(X_LENS-34*EK)+' '+(CY+40*EK),
+    fill:'rgba(188,219,250,.32)', stroke:'#a7bfd8', 'stroke-width':2.8, 'stroke-linecap':'round'
+  }));
+
+  ['-47,-21','21,47'].forEach(function(seg){
+    const p = seg.split(',').map(function(x){ return (+x)*EK; });
+    d.appendChild(el('line',{
+      x1:X_LENS-13*EK, y1:CY+p[0], x2:X_LENS-13*EK, y2:CY+p[1],
+      stroke:'#65809e', 'stroke-width':11, 'stroke-linecap':'round'
+    }));
+  });
+
+  const half = 27*EK;
+  const w = clamp(3 + 13*(1.01 - fUsed/L)/0.17, 4, 17) * EK;
+  d.appendChild(el('path',{
+    d:'M '+X_LENS+' '+(CY-half)+' Q '+(X_LENS+w)+' '+CY+' '+X_LENS+' '+(CY+half)+
+      ' Q '+(X_LENS-w)+' '+CY+' '+X_LENS+' '+(CY-half)+' Z',
+    fill:'rgba(150,205,235,.55)', stroke:'#5f9fc4', 'stroke-width':2.6
+  }));
+
+  d.appendChild(el('path',{
+    d:'M '+(X_LENS+116*EK)+' '+(CY-11*EK)+' L '+(X_LENS+142*EK)+' '+(CY-14*EK)+
+      ' L '+(X_LENS+142*EK)+' '+(CY+14*EK)+' L '+(X_LENS+116*EK)+' '+(CY+11*EK)+' Z',
+    fill:'#f6d3c3', stroke:'#e2a890', 'stroke-width':1.8
+  }));
+
+  /* —— 像点 —— */
+  const behind = dv > 0.8;
+
+  if(behind){
+    lands.forEach(function(p){
+      d.appendChild(el('line',{
+        x1:p.x, y1:CY+p.y, x2:xImg, y2:CY+yImg,
+        stroke:eye.c, 'stroke-width':1.4, 'stroke-dasharray':'5 6', opacity:.55
+      }));
+    });
+  }
+
+  d.appendChild(el('circle',{
+    cx:xImg, cy:CY+yImg, r:6.2,
+    fill: behind ? '#fff' : eye.c,
+    stroke:eye.c, 'stroke-width':2.6
+  }));
+  d.appendChild(txt(xImg, CY+yImg-15, '像', {
+    'text-anchor':'middle', 'font-size':14.5, fill:eye.c, 'font-weight':700,
+    stroke:'#ffffff', 'stroke-width':4, 'paint-order':'stroke'
+  }));
+
+  /* —— 像与视网膜的偏差：真实差值只有几毫米，用红色量标＋数值点出来 —— */
+  const dvmm = (v - L) * 10;               // mm，正=像在视网膜后
+  if(Math.abs(dvmm) >= 0.2){
+    const xa = Math.min(xImg, X_RET), xb = Math.max(xImg, X_RET);
+    const gap = xb - xa, yM = CY + 16;    // 量标放在轴下方，右端留 3px 不压视网膜
+    d.appendChild(el('line',{
+      x1:xa, y1:yM, x2:Math.max(xa + 1.5, xb - 3), y2:yM,
+      stroke:'#d94a3d', 'stroke-width':gap >= 6 ? 4.6 : 2.6, 'stroke-linecap':'round'
+    }));
+    if(gap >= 6){
+      d.appendChild(el('line',{
+        x1:xa, y1:yM-7, x2:xa, y2:yM+7,
+        stroke:'#d94a3d', 'stroke-width':1.7, opacity:.9
+      }));
+    }
+    d.appendChild(el('path',{
+      d:'M '+(xb-1)+' '+(CY+8)+' L '+(xb-1)+' '+yM+
+         ' L '+(X_RET+14)+' '+(CY+30),
+      fill:'none', stroke:'#d94a3d', 'stroke-width':1.2,
+      'stroke-dasharray':'4 4', opacity:.8
+    }));
+    d.appendChild(txt(X_RET+19, CY+40, (dvmm < 0 ? '前 ' : '后 ') + Math.abs(dvmm).toFixed(1) + ' mm', {
+      'font-size':14, fill:'#c0392b', 'font-weight':700,
+      stroke:'#ffffff', 'stroke-width':4, 'paint-order':'stroke'
+    }));
+  }
+
+  /* —— 物体：整体以主光轴为中心，发光点就在轴心上 —— */
+  const yT = CY + yTop, yB = CY + yBot;
+  if(!isInf(u)){
+    d.appendChild(el('line',{x1:xObj,y1:yT+12,x2:xObj,y2:yB,stroke:'#3b4a5c','stroke-width':3.4}));
+    d.appendChild(el('path',{
+      d:'M '+(xObj-9)+' '+(yT+19)+' L '+xObj+' '+yT+' L '+(xObj+9)+' '+(yT+19)+' Z',
+      fill:'#3b4a5c'
+    }));
+    d.appendChild(el('line',{x1:xObj-10,y1:yB,x2:xObj+10,y2:yB,stroke:'#3b4a5c','stroke-width':3.4,'stroke-linecap':'round'}));
+    d.appendChild(el('circle',{cx:xObj,cy:CY,r:4,fill:'#efa22b'}));
+    d.appendChild(txt(xObj, yT-12, '物　u＝'+fmtU(u), {
+      'text-anchor':'middle', 'font-size':14, fill:'#46586c', 'font-weight':600
+    }));
+  }else{
+    d.appendChild(el('line',{x1:xObj,y1:yT+12,x2:xObj,y2:yB,stroke:'#aab8c8','stroke-width':3.4,'stroke-dasharray':'8 6'}));
+    d.appendChild(el('path',{
+      d:'M '+(xObj-9)+' '+(yT+19)+' L '+xObj+' '+yT+' L '+(xObj+9)+' '+(yT+19)+' Z',
+      fill:'#aab8c8'
+    }));
+    d.appendChild(el('line',{x1:xObj-10,y1:yB,x2:xObj+10,y2:yB,stroke:'#aab8c8','stroke-width':3.4,'stroke-linecap':'round'}));
+    d.appendChild(el('circle',{cx:xObj,cy:CY,r:3.6,fill:'#aab8c8'}));
+    d.appendChild(txt(xObj+16, yT-2, '物体在很远处　u＝∞', {
+      'text-anchor':'start', 'font-size':13.5, fill:'#7d8fa3'
+    }));
+  }
+
+  /* —— 标注 —— */
+  d.appendChild(leader(X_LENS-78, CY-168, X_LENS-4, CY-42, '晶状体（凸透镜）'));
+  d.appendChild(leader(X_LENS+118, CY-168, X_LENS+104, CY-112, '视网膜（光屏）'));
+
+  /* 眼轴尺寸线 */
+  const yd = CY + 158;
+  d.appendChild(el('line',{x1:X_LENS,y1:yd,x2:X_LENS,y2:yd-18,stroke:'#a9b8c9','stroke-width':1.4}));
+  d.appendChild(el('line',{x1:X_LENS+LPX,y1:yd,x2:X_LENS+LPX,y2:yd-18,stroke:'#a9b8c9','stroke-width':1.4}));
+  d.appendChild(el('line',{x1:X_LENS,y1:yd,x2:X_LENS+LPX,y2:yd,stroke:'#a9b8c9','stroke-width':1.6,'stroke-dasharray':'5 4'}));
+  d.appendChild(txt(X_LENS+LPX/2, yd+20, '2.40 cm 固定不变', {'text-anchor':'middle','font-size':13,fill:'#7f8fa3'}));
+
+  /* 示意说明 */
+  d.appendChild(txt(26, yd+20, '示意图：横向距离已压缩，只表示远近顺序', {'font-size':11.5, fill:'#a9b6c5'}));
+
+  drawInset(d, rayPaths, xImg, yImg, behind, a0, a1, spread, spotC, focused);
+  drawVision(spread, focused);
+}
+
+/* ---- 视网膜局部放大 ---- */
+const IX = 1330, IY = 352, IR = 76, KZ = 4.6;
+
+function drawInset(d, rayPaths, xImg, yImg, behind, a0, a1, spread, spotC, focused){
+  const cx0 = X_RET - 10;                       // 放大窗口中心（视网膜前 10 px）
+  const clipC = document.getElementById('insetClipC');
+  if(clipC){ clipC.setAttribute('cx', cx0); clipC.setAttribute('cy', CY); clipC.setAttribute('r', (IR-4)/KZ); }
+  d.appendChild(el('circle',{cx:IX,cy:IY,r:IR+6,fill:'#ffffff',stroke:'#e3eaf2','stroke-width':1.5}));
+  d.appendChild(el('circle',{cx:IX,cy:IY,r:IR+6,fill:'none',stroke:'#f2f6fa','stroke-width':7}));
+
+  const outer = el('g',{transform:'translate('+IX+','+IY+') scale('+KZ+') translate('+(-cx0)+','+(-CY)+')'});
+  const g = el('g',{'clip-path':'url(#insetClip)'});
+  g.appendChild(el('rect',{x:cx0-40,y:CY-40,width:80,height:80,fill:'#fdfeff'}));
+
+  g.appendChild(el('line',{x1:cx0-40,y1:CY,x2:cx0+40,y2:CY,stroke:'#e4ebf3','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+
+  rayPaths.forEach(function(rp){
+    g.appendChild(el('polyline',{
+      points: rp.pts.map(function(p){ return p[0].toFixed(1)+','+p[1].toFixed(1); }).join(' '),
+      fill:'none', stroke:'#efa22b', 'stroke-width':2.1, 'stroke-linejoin':'round',
+      'vector-effect':'non-scaling-stroke', opacity:.95
+    }));
+  });
+
+  g.appendChild(el('path',{
+    d:arcPath(LPX, -0.82, 0.82), fill:'none', stroke:'#e08a6d',
+    'stroke-width':8, 'stroke-linecap':'round', 'vector-effect':'non-scaling-stroke', opacity:.9
+  }));
+
+  if(spread < 2.2){
+    const mid = (a0+a1)/2;
+    g.appendChild(el('circle',{
+      cx:X_LENS+LPX*Math.cos(mid), cy:CY+LPX*Math.sin(mid), r:2.2,
+      fill: focused ? '#15a34a' : spotC, 'vector-effect':'non-scaling-stroke'
+    }));
+  }else{
+    g.appendChild(el('path',{
+      d:arcPath(LPX, a0, a1), fill:'none', stroke:spotC,
+      'stroke-width':9, 'stroke-linecap':'round', 'vector-effect':'non-scaling-stroke', opacity:.5
+    }));
+  }
+
+  if(behind){
+    g.appendChild(el('line',{
+      x1:X_RET, y1:CY, x2:xImg, y2:CY+yImg,
+      stroke:'#c9d5e2', 'stroke-width':1, 'stroke-dasharray':'3 4', 'vector-effect':'non-scaling-stroke'
+    }));
+  }
+
+  g.appendChild(el('circle',{
+    cx:xImg, cy:CY+yImg, r:1.8,
+    fill: behind ? '#fff' : spotC, stroke:spotC, 'stroke-width':1.4, 'vector-effect':'non-scaling-stroke'
+  }));
+
+  outer.appendChild(g);
+  d.appendChild(outer);
+
+  d.appendChild(txt(IX, IY+IR+22, '视网膜附近  ×'+KZ, {
+    'text-anchor':'middle','font-size':12, fill:'#93a3b5'
+  }));
+  d.appendChild(txt(IX, IY-IR-14, focused ? '像＝一个点' : '像＝一个光斑', {
+    'text-anchor':'middle','font-size':12.5, fill: focused?'#15a34a':'#a0662a','font-weight':700
+  }));
+}
+
+function arcPath(rad, a0, a1){
+  const p0x = X_LENS + rad*Math.cos(a0), p0y = CY + rad*Math.sin(a0);
+  const p1x = X_LENS + rad*Math.cos(a1), p1y = CY + rad*Math.sin(a1);
+  const large = Math.abs(a1-a0) > Math.PI ? 1 : 0;
+  const sweep = a1 > a0 ? 1 : 0;
+  return 'M '+p0x.toFixed(1)+' '+p0y.toFixed(1)+' A '+rad+' '+rad+' 0 '+large+' '+sweep+
+         ' '+p1x.toFixed(1)+' '+p1y.toFixed(1);
+}
+
+function leader(x1, y1, x2, y2, s){
+  const g = el('g');
+  g.appendChild(el('line',{x1:x1,y1:y1+5,x2:x2,y2:y2,stroke:'#b9c7d6','stroke-width':1.3}));
+  g.appendChild(el('circle',{cx:x2,cy:y2,r:2.6,fill:'#b9c7d6'}));
+  g.appendChild(txt(x1, y1, s, {'text-anchor':'middle','font-size':12.5,fill:'#71839a'}));
+  return g;
+}
+
+function glassNode(x, f){
+  const g = el('g');
+  const h = 52, conv = f > 0;
+  const d = conv
+    ? 'M '+(x-11)+' '+(CY-h)+' Q '+(x-11-18)+' '+CY+' '+(x-11)+' '+(CY+h)+
+      ' L '+(x+11)+' '+(CY+h)+' Q '+(x+11+18)+' '+CY+' '+(x+11)+' '+(CY-h)+' Z'
+    : 'M '+(x-11)+' '+(CY-h)+' Q '+(x+4)+' '+CY+' '+(x-11)+' '+(CY+h)+
+      ' L '+(x+11)+' '+(CY+h)+' Q '+(x-4)+' '+CY+' '+(x+11)+' '+(CY-h)+' Z';
+  g.appendChild(el('path',{d:d, fill:'rgba(160,210,245,.35)', stroke:'#5b93bd','stroke-width':2.2,'stroke-linejoin':'round'}));
+  g.appendChild(txt(x-42, CY+h+22, conv?'凸透镜':'凹透镜', {'text-anchor':'middle','font-size':12,fill:'#5b93bd','font-weight':700}));
+  return g;
+}
+
+function drawVision(spread, focused){
+  const sd = clamp((spread - 0.6) * 1.7, 0, 6.5);
+  $('#vbAmt').setAttribute('stdDeviation', sd.toFixed(2));
+}
+
+/* ================= HUD ================= */
+function updateHUD(r){
+  const {eye, d, u, fNeed, fUsed, v} = r;
+  const dv = (v - L) * 10;       // mm
+  const focused = Math.abs(v - L) < 0.02;
+  const hud = $('#hud');
+  let title, sub, color;
+
+  if(focused){
+    color = 'var(--green)';
+    title = '像正好落在视网膜上';
+    sub = '光线在视网膜上会聚成一点 —— 看得清。';
+  }else if(v < L){
+    color = 'var(--amber)';
+    title = '像落在视网膜<b>前</b> ' + Math.abs(dv).toFixed(1) + ' mm';
+    sub = '光线提前会聚，在视网膜上散成一个光斑 —— 看不清。';
+  }else{
+    color = 'var(--blue)';
+    title = '像落在视网膜<b>后</b> ' + Math.abs(dv).toFixed(1) + ' mm';
+    sub = '光线还没会聚就撞上视网膜，同样是个光斑 —— 看不清。';
+  }
+
+  hud.style.borderLeftColor = color;
+  const t = $('#hTitle');
+  t.innerHTML = title;
+  t.style.color = color;
+  $('#hSub').innerHTML = sub;
+
+  $('#hNums').innerHTML =
+    '<span>焦距 f<b>'+fUsed.toFixed(3)+' cm</b></span>' +
+    '<span>需要 f<b>'+(fNeed>5?'—':fNeed.toFixed(3))+' cm</b></span>' +
+    '<span>像距 v<b>'+(v>5?'—':v.toFixed(3))+' cm</b></span>' +
+    '<span>调节<b>'+r.accUsed.toFixed(1)+' D</b></span>';
+}
+
+/* ================= 标尺 ================= */
+const F_LO = 1.70, F_HI = 2.65;
+const pF = f => (f - F_LO)/(F_HI - F_LO)*100;
+
+function pU(u){
+  if(isInf(u)) return 100;
+  const a = Math.log(u/6)/Math.log(300/6);
+  return clamp(a*92, 0, 92);
+}
+
+function setLabel(node, pos){
+  const i = node.querySelector('i');
+  if(!i) return;
+  if(pos > 78)      i.style.transform = 'translateX(-100%)';
+  else if(pos < 10) i.style.transform = 'translateX(0)';
+  else              i.style.transform = 'translateX(-50%)';
+}
+
+function band(node, from, to){
+  const a = pF(from), b2 = pF(to);
+  node.style.left  = clamp(a,0,100) + '%';
+  node.style.width = clamp(b2-a, 0.6, 100) + '%';
+}
+function bandU(node, from, to){
+  const a = pU(from), b2 = pU(to);
+  node.style.left  = clamp(a,0,100) + '%';
+  node.style.width = clamp(b2-a, 1.2, 100) + '%';
+}
+
+function updateGauges(r){
+  const {eye, u, fNeed, fUsed} = r;
+  const d  = r.d || eyeData(eye);
+  const dn = eyeData(EYES.normal);
+
+  /* 焦距 */
+  band($('#bFN'), dn.fMin, dn.fMax);
+  band($('#bFE'), d.fMin, d.fMax);
+  const eF = $('#bFE');
+  eF.style.background = eye.c;
+  eF.style.opacity = (st.mode==='normal') ? 0.55 : 0.9;
+
+  const lFL = $('#lFL');
+  lFL.style.left = pF(L) + '%';
+
+  const nF = $('#nF');
+  nF.style.left = pF(fUsed) + '%';
+  nF.querySelector('i').textContent = '现在 ' + fUsed.toFixed(2);
+
+  const nF2 = $('#nF2');
+  const showNeed = isFinite(fNeed) && fNeed > 0 && fNeed < 5 && Math.abs(fNeed - fUsed) > 0.02;
+  nF2.style.display = showNeed ? 'block' : 'none';
+  if(showNeed){
+    const outOfRange = (fNeed >= d.fMax - 1e-6) || (fNeed <= d.fMin + 1e-6);
+    nF2.style.left = pF(fNeed) + '%';
+    const li = nF2.querySelector('i');
+    li.textContent = '需要 ' + fNeed.toFixed(2);
+    li.style.color = outOfRange ? '#c2410c' : '#8194a8';
+    nF2.style.borderLeftColor = outOfRange ? '#f0a56a' : '#a9b8c9';
+  }
+  setLabel(nF, pF(fUsed));
+  if(showNeed) setLabel(nF2, pF(fNeed));
+
+  /* 距离 */
+  bandU($('#bUN'), dn.near, Infinity);
+  const rg = sysRange(eye);
+  const okRange = isFinite(rg.near) && (rg.far > rg.near + 0.5);
+  const eU = $('#bUE');
+  eU.style.display = okRange ? 'block' : 'none';
+  if(okRange) bandU(eU, rg.near, rg.far);
+  eU.style.background = eye.c;
+  eU.style.opacity = (st.mode==='normal') ? 0.55 : 0.9;
+  $('#gUHead').textContent = st.glasses
+    ? '戴镜后：' + (okRange
+        ? rg.near.toFixed(1)+' cm ~ ' + (isInf(rg.far) ? '∞' : rg.far.toFixed(1)+' cm')
+        : '没有能看清的距离')
+    : '近点 ' + eyeData(eye).near.toFixed(1) + ' cm ↔ 远点 ' +
+      (isInf(eyeData(eye).far) ? '∞' : eyeData(eye).far.toFixed(1)+' cm');
+
+  const nU = $('#nU');
+  const pu = pU(u);
+  nU.style.left = pu + '%';
+  nU.querySelector('i').textContent = 'u＝' + (isInf(u) ? '∞' : fmtU(u));
+  setLabel(nU, pu);
+}
+
+/* 刻度 */
+function buildAxes(){
+  const axF = $('#axF');
+  axF.innerHTML = '';
+  [1.8, 2.0, 2.2, 2.4, 2.6].forEach(function(f){
+    const s = document.createElement('span');
+    s.textContent = f.toFixed(2) + (f===2.4 ? '＝眼轴' : '');
+    s.style.cssText = 'position:absolute;transform:translateX(-50%);left:'+pF(f)+'%';
+    axF.appendChild(s);
+  });
+
+  const axU = $('#axU');
+  axU.innerHTML = '';
+  [[8,'8 cm'],[15,'15 cm'],[25,'25 cm'],[50,'50 cm'],[100,'1 m'],[300,'3 m'],[Infinity,'∞']].forEach(function(p){
+    const s = document.createElement('span');
+    s.textContent = p[1];
+    s.style.cssText = 'position:absolute;transform:translateX(-50%);left:'+pU(p[0])+'%';
+    axU.appendChild(s);
+  });
+}
+
+/* ================= 讲解 ================= */
+function updateNote(r){
+  const {eye, d, u, fNeed, fUsed, v, accUsed} = r;
+  const dv = v - L;
+  const nearTxt = d.near.toFixed(1) + ' cm';
+  const farTxt  = isInf(d.far) ? '∞' : d.far.toFixed(1) + ' cm';
+  const fMaxTxt = d.fMax.toFixed(2), fMinTxt = d.fMin.toFixed(2);
+  const RxTxt   = (eye.Rx > 0 ? '+' : '') + eye.Rx.toFixed(2) + ' D';
+  const accTxt  = accUsed.toFixed(1) + ' D';
+  const fNeedNaked = isInf(u) ? L : u*L/(u+L);
+  const accNaked   = Math.max(0, 100/fNeedNaked - d.p0);
+  let s = '';
+
+  if(!st.acc){
+    /* ---------- 睫状体不调节 ---------- */
+    s = Math.abs(dv) < 0.02
+      ? '睫状体<b>放松</b>：晶状体最扁，f 固定在 <b>'+fMaxTxt+' cm</b>。物体正好在这个焦距对应的位置上，像落在视网膜上。'
+      : '睫状体<b>放松</b>（不调节）：晶状体最扁，f 固定在 <b>'+fMaxTxt+' cm</b>，不随物距改变。'+
+        '物体一移近，像就'+(dv>0?'落到视网膜<b>后面</b>':'跑到视网膜<b>前面</b>')+
+        ' —— 所以看近处必须靠睫状体收缩来“调焦”。';
+  }else if(!st.glasses){
+    /* ---------- 不戴镜 ---------- */
+    if(dv < -0.02){
+      s = '看 <b>'+fmtU(u)+'</b>：需要 f ＝ '+fNeed.toFixed(2)+' cm；但'+eye.name+'放松时 f 最大只有 <b>'+fMaxTxt+
+          ' cm</b>（'+RxTxt+'，远点 '+farTxt+'）。焦距“不够长”，光线提前会聚 —— <b>像落在视网膜前</b>，看不清。';
+    }else if(dv > 0.02){
+      s = '看 <b>'+fmtU(u)+'</b>：需要 f ＝ '+fNeed.toFixed(2)+' cm；但晶状体压到最厚，f 也只有 <b>'+fMinTxt+
+          ' cm</b>（近点 '+nearTxt+'）。焦距“不够短”，光线还没会聚就撞上视网膜 —— <b>像落在视网膜后</b>。'+
+          (u < d.near - 0.3 ? '这个物体比近点还近，已经<b>超出调节能力</b>。' : '');
+    }else{
+      if(st.mode === 'normal'){
+        s = isInf(u)
+          ? '看 <b>很远</b>：睫状体完全放松，f ＝ 2.40 cm ＝ 眼轴长，平行光正好会聚在视网膜上 —— 这是眼睛最省力的状态。'
+          : '看 <b>'+fmtU(u)+'</b>：视网膜到晶状体 2.40 cm 动不了，只能把 f 从 2.40 cm 压到 <b>'+fUsed.toFixed(2)+
+            ' cm</b>，用掉 <b>'+accTxt+'</b> 的调节，像仍落在视网膜上 —— 这就是“调焦”：<b>变焦距，不变像距</b>。';
+      }else if(st.mode === 'myopia'){
+        s = '看 <b>'+fmtU(u)+'</b>：在远点（'+farTxt+'）以内，f 从 '+fMaxTxt+' cm 调到 <b>'+fUsed.toFixed(2)+
+            ' cm</b>，像落在视网膜上。近视眼的焦距范围整体偏小，所以<b>“看近清楚、看远模糊”</b>。';
+      }else{
+        s = '看 <b>'+fmtU(u)+'</b>：f 调到 <b>'+fUsed.toFixed(2)+' cm</b>（用了 '+accTxt+' 调节），像落在视网膜上。'+
+            '但远视眼连看无限远都要先花 '+eye.Rx.toFixed(1)+' D 调节，储备被占掉，<b>看近更吃力</b>。';
+      }
+    }
+  }else{
+    /* ---------- 戴镜 ---------- */
+    if(Math.abs(dv) < 0.02){
+      if(st.mode === 'myopia'){
+        s = '戴上<b>凹透镜</b>（f ＝ −32.1 cm，约 −3.1 D）：它让光线先<b>发散</b>，把“无限远”搬到远点 '+farTxt+
+            ' 处。眼睛用 f ＝ '+fUsed.toFixed(2)+' cm 就看清楚了，<b>像后移回到视网膜上</b>。';
+      }else if(st.mode === 'hyperopia'){
+        const over = accNaked > A_ACC + 0.05;
+        s = '戴上<b>凸透镜</b>（f ＝ +33.3 cm ＝ +3.00 D）：它让光线先<b>会聚</b>，相当于把物体“推远”。'+
+            '看 '+fmtU(u)+'，裸眼需要 <b>'+accNaked.toFixed(1)+' D</b>'+(over?'（已超过 12 D 的调节幅度，根本做不到）':'')+
+            '，戴镜后只需 <b>'+accTxt+'</b>，像<b>回落到视网膜上</b>'+
+            (over ? ' —— 是镜片把它救回来的。' : '，眼睛不那么累了。');
+      }else{
+        s = '正常眼戴 <b>−3.00 D</b> 近视镜：光线被过度发散，本来要落到视网膜<b>前</b>；好眼睛只能额外花 <b>'+accTxt+
+            '</b> 的调节把它硬拉回来 —— 等于把好眼睛变成了近视眼。把“睫状体调节”关掉试试。';
+      }
+    }else if(dv < 0){
+      s = (st.mode === 'normal')
+        ? '正常眼戴 −3.00 D 近视镜：光线被<b>过度发散</b>，像落到视网膜<b>前</b> —— 反而看不清。眼镜必须按屈光状态配。'
+        : '这副镜片太强（矫正过头），像被拉到视网膜<b>前</b>了：换更弱的镜片。';
+    }else{
+      s = '这副镜片还不够：像仍落在视网膜<b>后</b>，需要更强的镜片，或把物体移远一些。';
+    }
+  }
+
+  $('#note').innerHTML = '<span class="tag">讲解</span>' + s;
+}
+
+/* ================= 实际数据条 ================= */
+function dataStrip(r){
+  const {eye, d, fg} = r;
+  const RxTxt = eye.Rx === 0 ? '正视 0 D' : ((eye.Rx>0?'+':'') + eye.Rx.toFixed(2) + ' D');
+  const farTxt = isInf(d.far) ? '∞' : d.far.toFixed(1) + ' cm';
+  const farSub = d.farV ? '（虚像在眼后 ' + d.farV.toFixed(1) + ' cm）' : '';
+  let s = '实际数据　<b>'+eye.name+'</b> '+RxTxt +
+    '<em>|</em>眼轴 <b>24 mm</b>' +
+    '<em>|</em>调节幅度 <b>12 D</b>（15 岁）' +
+    '<em>|</em>f 可调 <b>'+d.fMin.toFixed(2)+'–'+d.fMax.toFixed(2)+' cm</b>' +
+    '<em>|</em>近点 <b>'+d.near.toFixed(1)+' cm</b>' +
+    '<em>|</em>远点 <b>'+farTxt+'</b>'+farSub;
+  if(st.glasses)
+    s += '<em>|</em>镜片 f = <b>'+(fg>0?'+':'')+fg.toFixed(1)+' cm</b>（≈ '+(100/fg).toFixed(1)+' D）';
+  return s;
+}
+
+/* ================= 主更新 ================= */
+function update(){
+  const r = compute();
+  draw(r);
+  updateHUD(r);
+  updateGauges(r);
+  updateNote(r);
+
+  $('#uVal').textContent = fmtU(r.u);
+  $('#dstrip').innerHTML = dataStrip(r);
+
+  const eye = r.eye;
+  document.querySelectorAll('#modes button').forEach(function(b){
+    b.classList.toggle('on', b.dataset.mode === st.mode);
+  });
+
+  const bg = $('#btnGlass');
+  const conv = (st.mode === 'hyperopia');
+  bg.textContent = st.glasses ? '👓 摘下眼镜' : '👓 戴上' + (conv ? '凸透镜（远视镜）' : '凹透镜（近视镜）');
+  bg.classList.toggle('on', st.glasses);
+
+  const ba = $('#btnAcc');
+  ba.textContent = '睫状体调节：' + (st.acc ? '开' : '关（放松）');
+  ba.classList.toggle('on', st.acc);
+  ba.classList.toggle('warn', !st.acc);
+}
+
+/* ================= 交互 ================= */
+$('#modes').addEventListener('click', function(e){
+  const b = e.target.closest('button');
+  if(!b) return;
+  st.mode = b.dataset.mode;
+  st.glasses = false;
+  update();
+});
+
+$('#uRange').addEventListener('input', function(e){
+  st.t = (+e.target.value)/1000;
+  st.uFix = null;
+  document.querySelectorAll('#presets button').forEach(function(b){ b.classList.remove('on'); });
+  update();
+});
+
+$('#presets').addEventListener('click', function(e){
+  const b = e.target.closest('button');
+  if(!b) return;
+  const raw = b.dataset.u;
+  const u = raw === 'inf' ? Infinity : +raw;
+  st.uFix = u;
+  st.t = tFromU(u);
+  $('#uRange').value = Math.round(st.t*1000);
+  document.querySelectorAll('#presets button').forEach(function(x){ x.classList.remove('on'); });
+  b.classList.add('on');
+  update();
+});
+
+$('#btnGlass').addEventListener('click', function(){
+  st.glasses = !st.glasses;
+  update();
+});
+
+$('#btnAcc').addEventListener('click', function(){
+  st.acc = !st.acc;
+  update();
+});
+
+/* ================= 启动 ================= */
+buildAxes();
+update();
+
+})();
+</script>
+</body>
+</html>

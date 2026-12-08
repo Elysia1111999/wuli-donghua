@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光的折射 · 360° 转动入射光线 · 量角器读折射角</title>
+<style>
+  :root{
+    --amber:#fbbf24;
+    --cyan:#22d3ee;
+    --violet:#a78bfa;
+    --edge:rgba(120,170,255,.18);
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    background:radial-gradient(1100px 620px at 50% -10%, #12233c 0%, #070d17 58%, #04070c 100%);
+    color:#e8eefc;
+    font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+    padding:11px 18px 13px;
+  }
+  header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:0 2px}
+  h1{
+    margin:0;font-size:24px;letter-spacing:1.2px;font-weight:800;
+    background:linear-gradient(90deg,#eaf3ff,#8fc4ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .sub{margin:0;font-size:14px;color:#8fa6c6}
+  .stage{
+    position:relative;flex:1 1 auto;min-height:250px;
+    border-radius:15px;overflow:hidden;background:#060e19;
+    border:1px solid var(--edge);
+    box-shadow:inset 0 0 80px rgba(8,20,38,.9), 0 14px 44px rgba(0,0,0,.45);
+  }
+  svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  svg.is-drag{cursor:grabbing}
+  #handle .halo{animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.05}50%{opacity:.18}}
+  #ghostPath{transition:opacity .9s ease}
+  .fsbtn{
+    position:absolute;right:10px;top:10px;z-index:9;
+    background:rgba(14,28,48,.78);color:#c9dcf5;border:1px solid var(--edge);
+    border-radius:9px;padding:5px 11px;font-size:12.5px;cursor:pointer;
+    font-family:inherit;
+  }
+  .fsbtn:hover{background:rgba(30,56,92,.9);color:#fff}
+
+  .readout{display:flex;align-items:stretch;gap:12px;flex-wrap:wrap}
+  .card{
+    display:flex;align-items:center;gap:10px;
+    padding:7px 15px;border-radius:12px;
+    background:linear-gradient(180deg,rgba(31,50,80,.9),rgba(15,27,45,.9));
+    border:1px solid var(--edge);
+  }
+  .card .k{font-size:13.5px;color:#9fb3d1;letter-spacing:.4px}
+  .card .v{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.05}
+  .card.inc .v{color:var(--amber)}
+  .card.ref .v{color:var(--cyan)}
+  .card.ref .v.tir{color:var(--violet);font-size:19px}
+  .note{
+    flex:1 1 300px;display:flex;align-items:center;
+    padding:7px 15px;border-radius:12px;font-size:14.5px;line-height:1.5;color:#bcd0ea;
+    background:rgba(20,38,62,.55);border:1px solid rgba(120,170,255,.14);
+  }
+  .note b{color:#ffe08a;font-weight:700}
+  .note i{color:#7ff0ff;font-style:normal;font-weight:700}
+  .note .warn{color:#c4b5fd;font-weight:700}
+
+  .bottom{display:grid;grid-template-columns:minmax(460px,1fr) minmax(320px,430px);gap:14px;align-items:start}
+  .controls{
+    display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    padding:9px 13px;border-radius:12px;
+    background:rgba(17,31,52,.72);border:1px solid var(--edge);
+  }
+  .slwrap{display:flex;align-items:center;gap:9px;flex:1 1 230px;min-width:200px}
+  .slwrap label{font-size:13px;color:#9fb3d1;white-space:nowrap}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;flex:1;height:6px;border-radius:4px;
+    background:linear-gradient(90deg,#fbbf24 0%,#fbbf24 50%,#24405f 50%,#24405f 100%);
+    outline:none;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:19px;height:19px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%,#fff8e1,#f59e0b);
+    border:2px solid #1a2740;box-shadow:0 0 10px rgba(251,191,36,.65);cursor:grab;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:17px;height:17px;border-radius:50%;background:#f59e0b;border:2px solid #1a2740;
+  }
+  button{
+    font-family:inherit;font-size:13.5px;color:#cadcf3;cursor:pointer;
+    background:linear-gradient(180deg,rgba(41,66,102,.95),rgba(24,42,68,.95));
+    border:1px solid rgba(120,170,255,.24);border-radius:9px;
+    padding:7px 13px;transition:.16s;white-space:nowrap;
+  }
+  button:hover{color:#fff;border-color:rgba(140,195,255,.5);transform:translateY(-1px)}
+  button.on{
+    color:#06202b;font-weight:700;
+    background:linear-gradient(180deg,#67e8f9,#22d3ee);
+    border-color:#67e8f9;box-shadow:0 0 14px rgba(34,211,238,.4);
+  }
+  button.warm.on{
+    background:linear-gradient(180deg,#fde68a,#fbbf24);border-color:#fde68a;
+    box-shadow:0 0 14px rgba(251,191,36,.4);color:#2a1e00;
+  }
+  button.flip{
+    background:linear-gradient(180deg,rgba(124,92,220,.95),rgba(86,60,168,.95));
+    border-color:rgba(167,139,250,.55);color:#ede9fe;font-weight:700;
+  }
+  button.flip:hover{border-color:#c4b5fd;box-shadow:0 0 14px rgba(167,139,250,.45)}
+
+  .records{padding:8px 12px 9px;border-radius:12px;background:rgba(17,31,52,.72);border:1px solid var(--edge)}
+  .rec-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+  .rec-top span{font-size:13px;color:#9fb3d1;letter-spacing:.5px;margin-right:auto}
+  .rec-top button{padding:4px 10px;font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{color:#8ea5c4;font-weight:600;font-size:12px;padding:2px 5px;border-bottom:1px solid rgba(120,170,255,.16)}
+  td{padding:2.5px 5px;text-align:center;font-variant-numeric:tabular-nums;color:#dbe8fb}
+  tbody tr:nth-child(odd){background:rgba(120,170,255,.045)}
+  td.g{color:#7ff0ff;font-weight:700}
+  td.dir{color:#94a9c6;font-size:12px}
+  .tip{margin:0;font-size:12.5px;color:#7690b0;line-height:1.5;padding-left:2px}
+  .tip b{color:#9db8da}
+
+  /* 对比快照面板 */
+  .snapPanel{
+    position:absolute;right:10px;top:46px;bottom:12px;width:246px;
+    display:none;flex-direction:column;gap:6px;
+    background:rgba(7,16,28,.9);
+    border:1px solid rgba(120,170,255,.22);
+    border-radius:12px;padding:8px 8px 6px;
+    box-shadow:0 12px 34px rgba(0,0,0,.5);
+    backdrop-filter:blur(8px);
+    z-index:4;overflow:hidden;
+  }
+  .snapPanel.show{display:flex}
+  .snapHead{display:flex;align-items:center;gap:8px;padding:0 2px 1px}
+  .snapHead span{font-size:12.5px;color:#9db8da;letter-spacing:.5px;margin-right:auto;font-weight:700}
+  .snapHead button{padding:3px 9px;font-size:11.5px;border-radius:7px}
+  #snapList{display:flex;flex-direction:column;gap:7px;overflow-y:auto;flex:1;min-height:0;padding-right:2px}
+  .snapCard{position:relative;border-radius:10px;overflow:hidden;
+    border:1px solid rgba(120,170,255,.2);background:#0a1626;flex:0 0 auto}
+  .snapCard img{display:block;width:100%;height:auto}
+  .snapCard .cap{padding:4px 7px 5px;font-size:11.5px;line-height:1.35;color:#9fb3d1}
+  .snapCard .cap b{display:block;color:#e2ecfb;font-size:12px;font-weight:700;margin-bottom:1px}
+  .snapCard .gv{color:#7ff0ff;font-weight:700}
+  .snapCard .del{
+    position:absolute;right:4px;top:4px;width:19px;height:19px;line-height:1;
+    padding:0;border-radius:50%;font-size:13px;color:#cbd5e1;
+    background:rgba(6,14,24,.78);border:1px solid rgba(120,170,255,.3);
+  }
+  .snapCard .del:hover{color:#fff;background:rgba(214,58,80,.9);border-color:transparent}
+  .snapHint{
+    font-size:11.5px;line-height:1.5;color:#7e93b0;
+    background:rgba(30,52,82,.5);border-radius:8px;padding:5px 7px;flex:0 0 auto;
+  }
+  .snapHint b{color:#ffd98a}
+  .snapHint.act{color:#bdf5dd;background:rgba(16,66,54,.55)}
+  .snapHint.act b{color:#6ee7b7}
+
+  /* 三线共面：可翻折光屏（伪 3D） */
+  .cp-layer{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    background:radial-gradient(900px 520px at 50% 30%, #10233d 0%, #070f1b 70%, #050a12 100%);
+    z-index:7;
+  }
+  .cp-layer.show{display:flex}
+  #cpSvg{flex:1 1 auto;width:100%;min-height:0;display:block}
+  .cp-bar{
+    flex:0 0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+    padding:8px 16px;background:rgba(12,24,40,.9);
+    border-top:1px solid rgba(120,170,255,.16);
+  }
+  .cp-bar label{font-size:13.5px;color:#9fb3d1;white-space:nowrap}
+  .cp-bar input[type=range]{flex:0 1 300px;min-width:150px}
+  .cp-bar .val{
+    font-size:22px;font-weight:800;color:#7ff0ff;font-variant-numeric:tabular-nums;
+    min-width:66px;text-align:center;
+  }
+  .cp-tip{
+    flex:0 0 auto;padding:9px 16px 11px;font-size:14.5px;line-height:1.5;color:#c3d5ee;
+    background:rgba(8,18,30,.92);border-top:1px solid rgba(120,170,255,.1);
+  }
+  .cp-tip b{color:#ffe08a}
+  .cp-tip i{color:#7ff0ff;font-style:normal;font-weight:700}
+  .cp-tip.bad b{color:#fca5a5}
+  .cp-tip.ok b{color:#6ee7b7}
+  @media (max-width:1040px){
+    .cp-tip{font-size:12.5px}
+    .cp-bar{gap:8px;padding:7px 10px}
+  }
+
+  @media (max-width:1040px){
+    .bottom{grid-template-columns:1fr}
+    h1{font-size:20px}
+    .sub{font-size:12.5px}
+    .snapPanel{width:190px;top:42px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>光的折射 · 360° 转动入射光线</h1>
+    <p class="sub">光可以绕着入射点转一圈：上半圈是「空气→水」，下半圈是「水→空气」——把光反过来送回去，看它是不是原路返回</p>
+  </header>
+
+  <div class="stage" id="stage">
+    <svg id="scene" viewBox="0 0 1600 640" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0a1526"/>
+          <stop offset="100%" stop-color="#10243d"/>
+        </linearGradient>
+        <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0b2c48"/>
+          <stop offset="100%" stop-color="#04101c"/>
+        </linearGradient>
+        <radialGradient id="lampGrad" cx="50%" cy="0%" r="80%">
+          <stop offset="0%" stop-color="#4ea8ff" stop-opacity="0.14"/>
+          <stop offset="100%" stop-color="#4ea8ff" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+          <feGaussianBlur stdDeviation="3.2" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- 背景 -->
+      <rect x="0" y="0" width="1600" height="322" fill="url(#skyGrad)"/>
+      <rect x="0" y="322" width="1600" height="318" fill="url(#waterGrad)"/>
+      <rect x="0" y="322" width="1600" height="150" fill="url(#lampGrad)"/>
+
+      <!-- 界面 -->
+      <line x1="0" y1="322" x2="1600" y2="322" stroke="#7fd4ff" stroke-width="8" opacity="0.07"/>
+      <line x1="0" y1="322" x2="1600" y2="322" stroke="#4ea8ff" stroke-width="2.2" opacity="0.9"/>
+
+      <!-- 量角器（JS 构建，会随折射方向翻到上方/下方） -->
+      <g id="protractor"></g>
+
+      <!-- 法线 -->
+      <line x1="800" y1="56" x2="800" y2="618" stroke="#c9d8ef" stroke-width="1.7"
+            stroke-dasharray="9 9" opacity="0.55"/>
+      <text x="800" y="42" fill="#c9d8ef" opacity="0.75" font-size="17" font-weight="700"
+            text-anchor="middle" dominant-baseline="middle">N</text>
+      <text x="800" y="632" fill="#c9d8ef" opacity="0.75" font-size="17" font-weight="700"
+            text-anchor="middle" dominant-baseline="middle">N′</text>
+
+      <!-- 折射角扇区 -->
+      <path id="sector" fill="#22d3ee" opacity="0"/>
+
+      <!-- 反向演示的残影（旧光路） -->
+      <g id="ghostPath" opacity="0">
+        <line id="gp1" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
+        <line id="gp2" stroke="#e2e8f0" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
+      </g>
+
+      <!-- 若不折射的延长线 -->
+      <line id="ghost" stroke="#93a9c6" stroke-width="1.5" stroke-dasharray="7 8" opacity="0.42"/>
+
+      <!-- 角弧 -->
+      <path id="arcIn" fill="none" stroke="#fbbf24" stroke-width="2.6" opacity="0.95"/>
+      <path id="arcRef" fill="none" stroke="#22d3ee" stroke-width="2.6" opacity="0.95"/>
+
+      <!-- 光线（辉光 + 主线） -->
+      <line id="incGlow" stroke="#fbbf24" stroke-width="13" stroke-linecap="round" opacity="0.10"/>
+      <line id="refGlow" stroke="#22d3ee" stroke-width="13" stroke-linecap="round" opacity="0.10"/>
+      <line id="incident" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round"/>
+      <line id="refracted" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- 全反射时的反射光 -->
+      <line id="reflectLine" stroke="#a78bfa" stroke-width="2.8" stroke-linecap="round" opacity="0"/>
+      <path id="arrowRef" fill="#a78bfa" opacity="0"/>
+
+      <!-- 箭头 -->
+      <path id="arrowIn" fill="#fbbf24"/>
+      <path id="arrowOut" fill="#22d3ee"/>
+
+      <!-- 光点 -->
+      <circle id="dotIn" r="5.4" fill="#fff4cf" filter="url(#softGlow)"/>
+      <circle id="dotOut" r="5.4" fill="#d6fbff" filter="url(#softGlow)"/>
+
+      <!-- 入射光线可拖手柄 -->
+      <g id="handle">
+        <circle class="halo" r="21" fill="#fbbf24" opacity="0.10"/>
+        <circle r="12.5" fill="rgba(251,191,36,0.16)" stroke="#fbbf24" stroke-width="2"/>
+        <circle r="4.2" fill="#fde68a"/>
+      </g>
+
+      <!-- 折射角读数（点开"显示读数"才出现，贴在 γ 角弧外侧） -->
+      <text id="ansText" fill="#a5f3fc" font-size="18" font-weight="800"
+            text-anchor="middle" dominant-baseline="middle" opacity="0"></text>
+
+      <!-- 文字标注 -->
+      <g id="labels">
+        <text x="54" y="66" fill="#7f9ab9" font-size="21" font-weight="700" dominant-baseline="middle">空气</text>
+        <text x="54" y="600" fill="#79a9c9" font-size="21" font-weight="700" dominant-baseline="middle">水</text>
+        <text x="300" y="304" fill="#6ea6cf" font-size="14.5" dominant-baseline="middle">水面（分界面 MM′）</text>
+        <text id="lbO" x="816" y="294" fill="#dbe8fb" font-size="17" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">入射点 O</text>
+        <text id="lbInc" fill="#fcd34d" font-size="19" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">入射光线</text>
+        <text id="lbRef" fill="#67e8f9" font-size="19" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">折射光线</text>
+        <text id="lbA" fill="#fde68a" font-size="22" font-weight="800"
+              text-anchor="middle" dominant-baseline="middle">α = 45°</text>
+        <text id="lbG" fill="#a5f3fc" font-size="26" font-weight="800"
+              text-anchor="middle" dominant-baseline="middle">γ</text>
+        <text id="lbGhost" fill="#93a9c6" font-size="14" text-anchor="middle"
+              dominant-baseline="middle" opacity="0.75">若不折射，光会沿这条虚线走</text>
+        <text id="lbProt" fill="#9db8da" font-size="14" text-anchor="end"
+              dominant-baseline="middle" opacity="0.8">量角器（0° 对准法线）</text>
+      </g>
+    </svg>
+    <button class="fsbtn" id="btnFs">⛶ 全屏</button>
+
+    <!-- 对比快照面板 -->
+    <div class="snapPanel" id="snapPanel">
+      <div class="snapHead">
+        <span>对比快照</span>
+        <button id="btnClearShots" title="清空所有快照">清空</button>
+      </div>
+      <div id="snapList"></div>
+      <div class="snapHint" id="snapHint">拍一张 → 点【⇄ 光路反向】→ 再拍一张，两图对比</div>
+    </div>
+
+    <!-- 三线共面：可翻折光屏 -->
+    <div class="cp-layer" id="cpLayer">
+      <svg id="cpSvg" viewBox="0 0 900 620" preserveAspectRatio="xMidYMid meet">
+        <defs>
+          <linearGradient id="cpBoard" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#8fdcff" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#8fdcff" stop-opacity="0.05"/>
+          </linearGradient>
+          <filter id="cpGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="3.4" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+
+        <!-- 水面 -->
+        <path id="cpWater" fill="rgba(46,130,190,0.18)" stroke="rgba(110,190,240,0.5)" stroke-width="1.6"/>
+        <text id="cpLbWater" fill="#6ea6cf" font-size="15" dominant-baseline="middle">水面</text>
+
+        <!-- 右板折转前的位置（虚线参考，画在板后） -->
+        <path id="cpRightGhost" fill="none" stroke="rgba(150,210,255,0.30)" stroke-width="1.4"
+              stroke-dasharray="5 6" opacity="0"/>
+        <!-- 右半光屏（可折转，先画，位于后方） -->
+        <path id="cpRight" fill="url(#cpBoard)" stroke="rgba(150,210,255,0.6)" stroke-width="1.8"/>
+        <!-- 左半光屏 -->
+        <path id="cpLeft" fill="url(#cpBoard)" stroke="rgba(150,210,255,0.6)" stroke-width="1.8"/>
+
+        <!-- 板面分界（法线位置） -->
+        <line id="cpSeam" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" stroke-dasharray="4 5"/>
+
+        <!-- 法线 -->
+        <line id="cpNormal" stroke="#dbe8fb" stroke-width="2.2" stroke-dasharray="9 8" opacity="0.95"/>
+        <circle id="cpNdot" r="3.4" fill="#dbe8fb"/>
+        <text id="cpLbN" fill="#dbe8fb" font-size="16" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">N</text>
+
+        <!-- 入射光线（在左板上） -->
+        <line id="cpInBand" stroke="#fbbf24" stroke-width="11" stroke-linecap="round" opacity="0.16"/>
+        <line id="cpInRay" stroke="#fbbf24" stroke-width="3.2" stroke-linecap="round" filter="url(#cpGlow)"/>
+        <path id="cpInArrow" fill="#fbbf24"/>
+
+        <!-- 折射光线（在右板上；折转后板上消失） -->
+        <line id="cpRefBand" stroke="#22d3ee" stroke-width="11" stroke-linecap="round" opacity="0.16"/>
+        <line id="cpRefRay" stroke="#22d3ee" stroke-width="3.2" stroke-linecap="round" filter="url(#cpGlow)"/>
+        <path id="cpRefArrow" fill="#22d3ee"/>
+        <!-- 光的实际位置（折转后可选显示） -->
+        <line id="cpRefGhost" stroke="#7dd3fc" stroke-width="2.2" stroke-dasharray="7 7"
+              stroke-linecap="round" opacity="0"/>
+
+        <!-- 入射点 -->
+        <circle id="cpO" r="5.6" fill="#ffe9a8" filter="url(#cpGlow)"/>
+        <text id="cpLbO" fill="#ffe9a8" font-size="16" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">O</text>
+
+        <!-- 文字标注 -->
+        <text id="cpLbLeft" fill="#9fc3e6" font-size="14.5" text-anchor="middle"
+              dominant-baseline="middle">光屏（固定）</text>
+        <text id="cpLbRight" fill="#9fc3e6" font-size="14.5" text-anchor="middle"
+              dominant-baseline="middle">光屏（可折转）</text>
+        <text id="cpLbIn" fill="#fcd34d" font-size="17" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">入射光线</text>
+        <text id="cpLbRef" fill="#67e8f9" font-size="17" font-weight="700"
+              text-anchor="middle" dominant-baseline="middle">折射光线</text>
+
+        <!-- 板上"看不到光"的提示 -->
+        <g id="cpLost" opacity="0">
+          <text id="cpLostTxt" fill="#fca5a5" font-size="19" font-weight="800"
+                text-anchor="middle" dominant-baseline="middle">板上看不到折射光线</text>
+        </g>
+      </svg>
+
+      <div class="cp-bar">
+        <label for="cpSlider">光屏折转角度</label>
+        <input id="cpSlider" type="range" min="0" max="90" step="1" value="0">
+        <span class="val" id="cpAngleVal">0°</span>
+        <button id="cpBtn0">合拢（0°）</button>
+        <button id="cpBtn30">折开 30°</button>
+        <button id="cpBtnGhost" title="显示折射光在空间中的实际位置（课堂上讲'光去哪了'用）">显示光的实际位置</button>
+        <button id="cpBtnExit">← 返回</button>
+      </div>
+      <div class="cp-tip ok" id="cpTip">
+        <b>光屏合拢：</b>入射光线、法线、折射光线都落在<b>同一块板面</b>上——三条线清清楚楚。
+      </div>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="card inc">
+      <span class="k">入射角 α</span><span class="v" id="valA">45°</span>
+    </div>
+    <div class="card ref">
+      <span class="k">折射角 γ（量角器读数）</span><span class="v" id="valG">？</span>
+    </div>
+    <div class="note" id="noteText">
+      光从空气斜射入水中，折射光线<b>偏向法线</b>，所以折射角 <i>γ &lt; α</i>。
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="controls">
+      <div class="slwrap">
+        <label for="slider">入射角</label>
+        <input id="slider" type="range" min="0" max="86" step="1" value="45">
+      </div>
+      <button id="btnAuto">▶ 自动演示</button>
+      <button id="btnFlip" class="flip" title="把光的传播方向反过来：原来的折射光变入射光，看它是否原路返回">⇄ 光路反向</button>
+      <button id="btnZero" title="让光沿法线垂直射入，观察传播方向是否改变">垂直入射</button>
+      <button id="btnSnap" class="on" title="拖动光线时自动吸附到 5° 的整数倍">吸附 5°</button>
+      <button id="btnShot" title="把当前画面定格成缩略图，放进右侧对比栏">📷 定格对比</button>
+      <button id="btnCoplanar" title="用可翻折光屏演示「三线共面」">📐 三线共面</button>
+      <button id="btnProt" class="on">量角器</button>
+      <button id="btnAns" class="warm">显示读数</button>
+      <button id="btnReset">重置</button>
+    </div>
+
+    <div class="records">
+      <div class="rec-top">
+        <span>课堂数据记录</span>
+        <button id="btnRec">＋ 记录</button>
+        <button id="btnClear">清空</button>
+      </div>
+      <table>
+        <thead>
+          <tr><th style="width:38px">次数</th><th style="width:80px">光路</th><th>α</th><th>γ（读量角器）</th></tr>
+        </thead>
+        <tbody id="recBody">
+          <tr><td colspan="4" style="padding:8px 0;color:#5f7a9b">还没有数据，调好角度后点【＋ 记录】</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="tip">
+    <b>怎么用：</b>① 拖动黄色入射光线（界面上下都能拖，光可绕 O 点转一整圈）；
+    ② 看折射光落在量角器的哪一刻度，读出折射角 γ；
+    ③ 调好一个角度后点【⇄ 光路反向】，让光沿原路反着走——路径完全重合，这就是<b>光路可逆</b>；
+    ④ 点【＋ 记录】积累数据，最后点【显示读数】核对。
+    <br><b>做对比图：</b>在 α=30° 时点【📷 定格对比】拍下第一张 → 点【⇄ 光路反向】→ 再拍一张，
+    右侧两幅图会并排显示，能一眼看出「第一幅的 α 变成第二幅的 γ」。
+  </p>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const VB = { w: 1600, h: 640 };
+  const O = { x: 800, y: 322 };
+  const R_PROT = 220;
+  const L_IN = 252;
+  const L_REF = 274;
+  const N_WATER = 1.333;
+  const N_AIR = 1.0;
+  const MAX_A = 86;
+  const R_ARC_IN = 96;
+  const R_ARC_REF = 112;
+  const CRITICAL = Math.asin(N_AIR / N_WATER) * 180 / Math.PI;
+
+  const svg = document.getElementById("scene");
+
+  const el = {
+    protractor: document.getElementById("protractor"),
+    sector: document.getElementById("sector"),
+    ghost: document.getElementById("ghost"),
+    ghostPath: document.getElementById("ghostPath"),
+    gp1: document.getElementById("gp1"),
+    gp2: document.getElementById("gp2"),
+    arcIn: document.getElementById("arcIn"),
+    arcRef: document.getElementById("arcRef"),
+    incident: document.getElementById("incident"),
+    refracted: document.getElementById("refracted"),
+    incGlow: document.getElementById("incGlow"),
+    refGlow: document.getElementById("refGlow"),
+    reflectLine: document.getElementById("reflectLine"),
+    arrowRef: document.getElementById("arrowRef"),
+    arrowIn: document.getElementById("arrowIn"),
+    arrowOut: document.getElementById("arrowOut"),
+    dotIn: document.getElementById("dotIn"),
+    dotOut: document.getElementById("dotOut"),
+    handle: document.getElementById("handle"),
+    ansText: document.getElementById("ansText"),
+    lbO: document.getElementById("lbO"),
+    lbInc: document.getElementById("lbInc"),
+    lbRef: document.getElementById("lbRef"),
+    lbA: document.getElementById("lbA"),
+    lbG: document.getElementById("lbG"),
+    lbGhost: document.getElementById("lbGhost"),
+    lbProt: document.getElementById("lbProt"),
+    valA: document.getElementById("valA"),
+    valG: document.getElementById("valG"),
+    noteText: document.getElementById("noteText"),
+    slider: document.getElementById("slider"),
+    btnAuto: document.getElementById("btnAuto"),
+    btnFlip: document.getElementById("btnFlip"),
+    btnZero: document.getElementById("btnZero"),
+    btnSnap: document.getElementById("btnSnap"),
+    btnProt: document.getElementById("btnProt"),
+    btnAns: document.getElementById("btnAns"),
+    btnReset: document.getElementById("btnReset"),
+    btnRec: document.getElementById("btnRec"),
+    btnClear: document.getElementById("btnClear"),
+    btnFs: document.getElementById("btnFs"),
+    btnShot: document.getElementById("btnShot"),
+    snapPanel: document.getElementById("snapPanel"),
+    snapList: document.getElementById("snapList"),
+    snapHint: document.getElementById("snapHint"),
+    btnClearShots: document.getElementById("btnClearShots"),
+    btnCoplanar: document.getElementById("btnCoplanar"),
+    cpLayer: document.getElementById("cpLayer"),
+    cpWater: document.getElementById("cpWater"),
+    cpLbWater: document.getElementById("cpLbWater"),
+    cpRightGhost: document.getElementById("cpRightGhost"),
+    cpRight: document.getElementById("cpRight"),
+    cpLeft: document.getElementById("cpLeft"),
+    cpSeam: document.getElementById("cpSeam"),
+    cpNormal: document.getElementById("cpNormal"),
+    cpNdot: document.getElementById("cpNdot"),
+    cpLbN: document.getElementById("cpLbN"),
+    cpInBand: document.getElementById("cpInBand"),
+    cpInRay: document.getElementById("cpInRay"),
+    cpInArrow: document.getElementById("cpInArrow"),
+    cpRefBand: document.getElementById("cpRefBand"),
+    cpRefRay: document.getElementById("cpRefRay"),
+    cpRefArrow: document.getElementById("cpRefArrow"),
+    cpRefGhost: document.getElementById("cpRefGhost"),
+    cpO: document.getElementById("cpO"),
+    cpLbO: document.getElementById("cpLbO"),
+    cpLbLeft: document.getElementById("cpLbLeft"),
+    cpLbRight: document.getElementById("cpLbRight"),
+    cpLbIn: document.getElementById("cpLbIn"),
+    cpLbRef: document.getElementById("cpLbRef"),
+    cpLost: document.getElementById("cpLost"),
+    cpLostTxt: document.getElementById("cpLostTxt"),
+    cpSlider: document.getElementById("cpSlider"),
+    cpAngleVal: document.getElementById("cpAngleVal"),
+    cpBtn0: document.getElementById("cpBtn0"),
+    cpBtn30: document.getElementById("cpBtn30"),
+    cpBtnGhost: document.getElementById("cpBtnGhost"),
+    cpBtnExit: document.getElementById("cpBtnExit"),
+    cpTip: document.getElementById("cpTip"),
+    recBody: document.getElementById("recBody"),
+    stage: document.getElementById("stage")
+  };
+
+  const state = {
+    theta: -135,
+    showProt: true,
+    showAns: false,
+    snap: true,
+    auto: false,
+    autoDir: -1,
+    records: [],
+    dragging: false,
+    phase: 0
+  };
+
+  /* ============ 物理与几何 ============ */
+  function computeAt(thetaDeg){
+    const th = thetaDeg * Math.PI / 180;
+    const cx = Math.cos(th), cy = Math.sin(th);
+    const A = { x: O.x + L_IN * cx, y: O.y + L_IN * cy };
+    const side = cx >= 0 ? 1 : -1;
+    const alpha = Math.atan2(Math.abs(cx), Math.abs(cy)) * 180 / Math.PI;
+    const fromAir = cy < 0;
+    const dirSign = fromAir ? 1 : -1;
+    const u = { x: -cx, y: -cy };
+
+    let gamma = null, tir = false, v = null;
+    if (fromAir){
+      const s = N_AIR * Math.sin(alpha * Math.PI / 180) / N_WATER;
+      gamma = Math.asin(Math.min(1, s)) * 180 / Math.PI;
+      const gr = gamma * Math.PI / 180;
+      v = { x: -side * Math.sin(gr), y: Math.cos(gr) };
+    } else {
+      const s = N_WATER * Math.sin(alpha * Math.PI / 180) / N_AIR;
+      if (s >= 1){
+        tir = true;
+      } else {
+        gamma = Math.asin(s) * 180 / Math.PI;
+        const gr = gamma * Math.PI / 180;
+        v = { x: -side * Math.sin(gr), y: -Math.cos(gr) };
+      }
+    }
+
+    const B = v ? { x: O.x + L_REF * v.x, y: O.y + L_REF * v.y } : null;
+    const C = { x: O.x + L_REF * u.x, y: O.y + L_REF * u.y };
+    const vr = { x: -cx, y: cy };
+    return { theta: thetaDeg, A, u, alpha, side, fromAir, dirSign, gamma, tir, v, B, C, vr };
+  }
+
+  function compute(){ return computeAt(state.theta); }
+
+  function thetaFromAlpha(alpha, fromAir, side){
+    return fromAir ? (-90 + side * alpha) : (90 - side * alpha);
+  }
+
+  function clampTheta(th){
+    const rad = th * Math.PI / 180;
+    const c = Math.cos(rad), s = Math.sin(rad);
+    const alpha = Math.atan2(Math.abs(c), Math.abs(s)) * 180 / Math.PI;
+    if (alpha <= MAX_A) return th;
+    const fromAir = s < 0;
+    const side = c >= 0 ? 1 : -1;
+    return thetaFromAlpha(MAX_A, fromAir, side);
+  }
+
+  /* ============ 量角器（随方向重建） ============ */
+  let protDir = 0;
+
+  function mk(tag, attrs){
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    return n;
+  }
+
+  function buildProtractor(dir){
+    const g = el.protractor;
+    while (g.firstChild) g.removeChild(g.firstChild);
+    const R = R_PROT;
+    const sweep = dir === 1 ? 0 : 1;
+
+    g.appendChild(mk("path", {
+      d: `M ${O.x - R} ${O.y} A ${R} ${R} 0 0 ${sweep} ${O.x + R} ${O.y} Z`,
+      fill: "rgba(150,200,255,0.05)",
+      stroke: "rgba(186,220,255,0.32)",
+      "stroke-width": "1.5"
+    }));
+    g.appendChild(mk("line", {
+      x1: O.x - R, y1: O.y, x2: O.x + R, y2: O.y,
+      stroke: "rgba(186,220,255,0.26)", "stroke-width": "1.5"
+    }));
+
+    for (let phi = -90; phi <= 90; phi++){
+      const rad = phi * Math.PI / 180;
+      const isTen = phi % 10 === 0;
+      const isFive = phi % 5 === 0;
+      const len = isTen ? 19 : (isFive ? 13 : 7);
+      const op = isTen ? 0.88 : (isFive ? 0.58 : 0.34);
+      const w = isTen ? 2.0 : (isFive ? 1.5 : 1.05);
+      const sin = Math.sin(rad), cos = Math.cos(rad) * dir;
+      g.appendChild(mk("line", {
+        x1: O.x + sin * R, y1: O.y + cos * R,
+        x2: O.x + sin * (R - len), y2: O.y + cos * (R - len),
+        stroke: `rgba(214,232,255,${op})`,
+        "stroke-width": w,
+        "stroke-linecap": "round"
+      }));
+      if (isTen){
+        const tr = R - 39;
+        g.appendChild(mk("text", {
+          x: O.x + sin * tr, y: O.y + cos * tr,
+          fill: "rgba(212,231,253,0.90)",
+          "font-size": "16.5",
+          "font-weight": "700",
+          "text-anchor": "middle",
+          "dominant-baseline": "middle"
+        })).textContent = String(Math.abs(phi));
+      }
+    }
+
+    g.appendChild(mk("line", {
+      x1: O.x - 13, y1: O.y, x2: O.x + 13, y2: O.y,
+      stroke: "rgba(255,214,140,0.55)", "stroke-width": "1.4"
+    }));
+    g.appendChild(mk("line", {
+      x1: O.x, y1: O.y - 13, x2: O.x, y2: O.y + 13,
+      stroke: "rgba(255,214,140,0.55)", "stroke-width": "1.4"
+    }));
+    g.appendChild(mk("circle", {
+      cx: O.x, cy: O.y, r: 4.2, fill: "rgba(255,214,140,0.9)"
+    }));
+  }
+
+  function ensureProtractor(dir){
+    if (protDir === dir) return;
+    protDir = dir;
+    buildProtractor(dir);
+  }
+
+  /* ============ 绘图工具 ============ */
+  function lineTo(node, a, b){
+    node.setAttribute("x1", a.x.toFixed(2));
+    node.setAttribute("y1", a.y.toFixed(2));
+    node.setAttribute("x2", b.x.toFixed(2));
+    node.setAttribute("y2", b.y.toFixed(2));
+  }
+
+  function arrow(node, tip, dir, size, half){
+    size = size || 15; half = half || 6.6;
+    const l = Math.hypot(dir.x, dir.y) || 1;
+    const ux = dir.x / l, uy = dir.y / l;
+    const bx = tip.x - ux * size, by = tip.y - uy * size;
+    const px = -uy, py = ux;
+    node.setAttribute("d",
+      `M ${tip.x.toFixed(2)} ${tip.y.toFixed(2)} ` +
+      `L ${(bx + px * half).toFixed(2)} ${(by + py * half).toFixed(2)} ` +
+      `L ${(bx - px * half).toFixed(2)} ${(by - py * half).toFixed(2)} Z`);
+  }
+
+  function arcPath(node, r, startAng, endAng){
+    const steps = Math.max(6, Math.round(Math.abs(endAng - startAng) / (Math.PI / 90)));
+    let d = "";
+    for (let i = 0; i <= steps; i++){
+      const t = startAng + (endAng - startAng) * i / steps;
+      d += (i === 0 ? "M " : "L ") + (O.x + Math.cos(t) * r).toFixed(2) + " " +
+           (O.y + Math.sin(t) * r).toFixed(2) + " ";
+    }
+    node.setAttribute("d", d.trim());
+  }
+
+  function polar(r, angRad){
+    return { x: O.x + Math.cos(angRad) * r, y: O.y + Math.sin(angRad) * r };
+  }
+
+  function sectorPath(node, r, a0, a1){
+    const steps = Math.max(8, Math.round(Math.abs(a1 - a0) / (Math.PI / 90)));
+    let d = `M ${O.x} ${O.y} L ${(O.x + Math.cos(a0) * r).toFixed(2)} ${(O.y + Math.sin(a0) * r).toFixed(2)} `;
+    for (let i = 1; i <= steps; i++){
+      const t = a0 + (a1 - a0) * i / steps;
+      d += "L " + (O.x + Math.cos(t) * r).toFixed(2) + " " + (O.y + Math.sin(t) * r).toFixed(2) + " ";
+    }
+    node.setAttribute("d", d + "Z");
+  }
+
+  let lastGeom = null;
+
+  /* ============ 主更新 ============ */
+  function update(){
+    const G = compute();
+    lastGeom = G;
+    const { A, u, alpha, side, fromAir, dirSign, gamma, tir, v, B, C, vr } = G;
+
+    const pd = tir ? -dirSign : dirSign;
+    ensureProtractor(pd);
+
+    lineTo(el.incident, A, O);
+    lineTo(el.incGlow, A, O);
+    el.handle.setAttribute("transform", "translate(" + A.x.toFixed(2) + "," + A.y.toFixed(2) + ")");
+    arrow(el.arrowIn, { x: O.x - u.x * 74, y: O.y - u.y * 74 }, u);
+
+    if (!tir && v && B){
+      lineTo(el.refracted, O, B);
+      lineTo(el.refGlow, O, B);
+      arrow(el.arrowOut, { x: O.x + v.x * 168, y: O.y + v.y * 168 }, v);
+      el.refracted.setAttribute("opacity", "1");
+      el.refGlow.setAttribute("opacity", "0.10");
+      el.arrowOut.setAttribute("opacity", "1");
+      el.dotOut.setAttribute("opacity", "1");
+      el.reflectLine.setAttribute("opacity", "0");
+      el.arrowRef.setAttribute("opacity", "0");
+    } else {
+      el.refracted.setAttribute("opacity", "0");
+      el.refGlow.setAttribute("opacity", "0");
+      el.arrowOut.setAttribute("opacity", "0");
+      el.dotOut.setAttribute("opacity", "0");
+      const Rr = { x: O.x + vr.x * L_REF, y: O.y + vr.y * L_REF };
+      lineTo(el.reflectLine, O, Rr);
+      arrow(el.arrowRef, { x: O.x + vr.x * 120, y: O.y + vr.y * 120 }, vr);
+      el.reflectLine.setAttribute("opacity", "0.9");
+      el.arrowRef.setAttribute("opacity", "0.9");
+    }
+
+    lineTo(el.ghost, O, C);
+
+    // 入射角弧：从「入射侧法线」到 A 的方向
+    const incNormAng = -Math.PI / 2 * dirSign;
+    const aAng = Math.atan2(A.y - O.y, A.x - O.x);
+    if (alpha > 0.4){
+      arcPath(el.arcIn, R_ARC_IN, incNormAng, aAng);
+      el.arcIn.setAttribute("opacity", "0.95");
+    } else {
+      el.arcIn.setAttribute("opacity", "0");
+    }
+
+    if (alpha > 3){
+      let d = aAng - incNormAng;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      const mid = incNormAng + d / 2;
+      const p = polar(R_ARC_IN + 30, mid);
+      el.lbA.setAttribute("x", p.x.toFixed(1));
+      el.lbA.setAttribute("y", p.y.toFixed(1));
+      el.lbA.setAttribute("opacity", "1");
+      el.lbA.textContent = "α = " + Math.round(alpha) + "°";
+    } else {
+      el.lbA.setAttribute("x", (O.x + side * 96).toFixed(1));
+      el.lbA.setAttribute("y", (O.y - dirSign * 118).toFixed(1));
+      el.lbA.setAttribute("opacity", "0.95");
+      el.lbA.textContent = "α = 0°";
+    }
+
+    // 折射角弧 / 扇区 / γ 标签
+    const refNormAng = Math.PI / 2 * dirSign;
+    let gPos = null;
+    if (!tir && v && gamma > 0.4){
+      const vAng = Math.atan2(v.y, v.x);
+      arcPath(el.arcRef, R_ARC_REF, refNormAng, vAng);
+      el.arcRef.setAttribute("opacity", "0.95");
+      sectorPath(el.sector, R_PROT - 6, refNormAng, vAng);
+      el.sector.setAttribute("opacity", "0.10");
+
+      let d = vAng - refNormAng;
+      while (d > Math.PI) d -= 2 * Math.PI;
+      while (d < -Math.PI) d += 2 * Math.PI;
+      const mid = refNormAng + d / 2;
+      gPos = polar(R_ARC_REF + 25, mid);
+    } else {
+      el.arcRef.setAttribute("opacity", "0");
+      el.sector.setAttribute("opacity", "0");
+    }
+
+    // 文字标签（角度很小时把标签推远一点，避免压在近竖直的光线上）
+    const pushInc = alpha < 26 ? 54 : 24;
+    el.lbInc.setAttribute("x", (O.x + (A.x - O.x) * 0.78 + side * pushInc).toFixed(1));
+    el.lbInc.setAttribute("y", (O.y + (A.y - O.y) * 0.78 - dirSign * 17).toFixed(1));
+
+    if (!tir && v && B){
+      const pushRef = gamma < 26 ? 54 : 24;
+      el.lbRef.setAttribute("x", (O.x + (B.x - O.x) * 0.90 - side * pushRef).toFixed(1));
+      el.lbRef.setAttribute("y", (O.y + (B.y - O.y) * 0.90 + dirSign * 17).toFixed(1));
+      el.lbRef.setAttribute("opacity", "1");
+    } else {
+      el.lbRef.setAttribute("opacity", "0");
+    }
+
+    el.lbGhost.setAttribute("x", (C.x + (side > 0 ? 30 : -30)).toFixed(1));
+    el.lbGhost.setAttribute("y", (C.y + (fromAir ? -20 : 22)).toFixed(1));
+    el.lbGhost.setAttribute("opacity", (alpha > 14 && alpha < 72) ? "0.68" : "0");
+
+    el.lbO.setAttribute("x", (O.x - side * 50).toFixed(1));
+    el.lbO.setAttribute("y", (O.y - dirSign * 30).toFixed(1));
+
+    el.lbProt.setAttribute("x", (O.x + Math.sin(-74 * Math.PI / 180) * (R_PROT + 24)).toFixed(1));
+    el.lbProt.setAttribute("y", (O.y + Math.cos(-74 * Math.PI / 180) * (R_PROT + 24) * pd).toFixed(1));
+    el.lbProt.setAttribute("opacity", state.showProt ? "0.8" : "0");
+
+    // 折射角读数：贴在 γ 角弧外侧（与入射角 α 的呈现对称），不再压在折射光线上
+    const showNum = state.showAns && state.showProt && !tir && !!gPos;
+    if (showNum){
+      el.ansText.setAttribute("x", gPos.x.toFixed(1));
+      el.ansText.setAttribute("y", gPos.y.toFixed(1));
+      el.ansText.textContent = "γ = " + Math.round(gamma) + "°";
+      el.ansText.setAttribute("opacity", "1");
+    } else {
+      el.ansText.setAttribute("opacity", "0");
+    }
+    // 单独的角度符号 γ：有读数时让位
+    if (gPos){
+      el.lbG.setAttribute("x", gPos.x.toFixed(1));
+      el.lbG.setAttribute("y", gPos.y.toFixed(1));
+      el.lbG.setAttribute("opacity", showNum ? "0" : (gamma > 6 ? "1" : "0"));
+    } else {
+      el.lbG.setAttribute("opacity", "0");
+    }
+
+    // HUD
+    el.valA.textContent = Math.round(alpha) + "°";
+    if (tir){
+      el.valG.textContent = "全反射";
+      el.valG.classList.add("tir");
+    } else {
+      el.valG.textContent = state.showAns ? (Math.round(gamma) + "°") : "？";
+      el.valG.classList.remove("tir");
+    }
+
+    if (tir){
+      el.noteText.innerHTML =
+        "入射角已超过<b>临界角 " + CRITICAL.toFixed(1) +
+        "°</b>，光没有进入空气，<span class=\"warn\">全部反射回水中</span>——初中不要求，先见个面。";
+    } else if (alpha < 0.5){
+      el.noteText.innerHTML = "光<b>垂直</b>射入，传播方向<b>不变</b>（三线重合，折射角为 0°）。";
+    } else if (fromAir){
+      el.noteText.innerHTML = "光从空气斜射入水中，折射光线<b>偏向法线</b>，所以折射角 <i>γ &lt; α</i>。";
+    } else {
+      el.noteText.innerHTML = "光从水斜射入空气，折射光线<b>偏离法线</b>，所以折射角 <i>γ &gt; α</i>——正好是上一条的逆过程。";
+    }
+
+    el.slider.value = Math.round(alpha);
+    el.slider.style.background =
+      "linear-gradient(90deg,#fbbf24 0%,#fbbf24 " + (alpha / MAX_A * 100).toFixed(1) +
+      "%,#24405f " + (alpha / MAX_A * 100).toFixed(1) + "%,#24405f 100%)";
+  }
+
+  /* ============ 光点 ============ */
+  function updateDots(){
+    if (!lastGeom) return;
+    const { A, B, v } = lastGeom;
+    const p = state.phase;
+    el.dotIn.setAttribute("cx", (A.x + (O.x - A.x) * p).toFixed(2));
+    el.dotIn.setAttribute("cy", (A.y + (O.y - A.y) * p).toFixed(2));
+    const fade = Math.abs(p - 0.5) * 0.9 + 0.25;
+    el.dotIn.setAttribute("opacity", fade.toFixed(2));
+
+    if (B && v){
+      el.dotOut.setAttribute("cx", (O.x + (B.x - O.x) * p).toFixed(2));
+      el.dotOut.setAttribute("cy", (O.y + (B.y - O.y) * p).toFixed(2));
+      el.dotOut.setAttribute("opacity", fade.toFixed(2));
+    } else {
+      el.dotOut.setAttribute("opacity", "0");
+    }
+  }
+
+  /* ============ 记录表 ============ */
+  function renderRecords(){
+    if (!state.records.length){
+      el.recBody.innerHTML =
+        '<tr><td colspan="4" style="padding:8px 0;color:#5f7a9b">还没有数据，调好角度后点【＋ 记录】</td></tr>';
+      return;
+    }
+    el.recBody.innerHTML = state.records.map(function(rec, i){
+      const G = computeAt(rec.theta);
+      const dirTxt = G.tir ? "水→空气" : (G.fromAir ? "空气→水" : "水→空气");
+      const gTxt = G.tir ? "—" : (state.showAns ? (Math.round(G.gamma) + "°") : "＿＿");
+      return '<tr><td>' + (i + 1) + '</td>' +
+             '<td class="dir">' + dirTxt + '</td>' +
+             '<td>' + Math.round(G.alpha) + '°</td>' +
+             '<td class="g">' + gTxt + '</td></tr>';
+    }).join("");
+  }
+
+  /* ============ 对比快照 ============ */
+  const shots = [];
+
+  function snapshot(){
+    const clone = svg.cloneNode(true);
+
+    // 定格图里不要交互/动态元素
+    ["handle", "dotIn", "dotOut", "ghostPath", "ansText", "lbProt"].forEach(function(id){
+      const n = clone.querySelector("#" + id);
+      if (n) n.setAttribute("display", "none");
+    });
+
+    // 裁剪到光路核心区域
+    clone.setAttribute("viewBox", "480 24 640 620");
+    clone.setAttribute("width", "640");
+    clone.setAttribute("height", "620");
+    clone.setAttribute("xmlns", NS);
+
+    const style = document.createElementNS(NS, "style");
+    style.textContent = 'text{font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif}';
+    clone.insertBefore(style, clone.firstChild);
+
+    let markup;
+    try {
+      markup = new XMLSerializer().serializeToString(clone);
+    } catch (err){
+      return;
+    }
+    const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup);
+
+    const img = new Image();
+    img.onload = function(){
+      const W = 500, H = Math.round(W * 620 / 640);
+      const cv = document.createElement("canvas");
+      cv.width = W; cv.height = H;
+      const ctx = cv.getContext("2d");
+      ctx.fillStyle = "#08111e";
+      ctx.fillRect(0, 0, W, H);
+      try {
+        ctx.drawImage(img, 0, 0, W, H);
+        addShot(cv.toDataURL("image/png"));
+      } catch (err){
+        addShot(svgUrl);
+      }
+    };
+    img.onerror = function(){ addShot(svgUrl); };
+    img.src = svgUrl;
+  }
+
+  function addShot(url){
+    const G = compute();
+    shots.push({
+      url: url,
+      dirTxt: G.tir ? "水 → 空气（全反射）" : (G.fromAir ? "空气 → 水" : "水 → 空气"),
+      alpha: G.alpha,
+      gamma: G.gamma,
+      tir: G.tir,
+      fromAir: G.fromAir
+    });
+    if (shots.length > 4) shots.shift();
+    renderShots();
+  }
+
+  function renderShots(){
+    if (!shots.length){
+      el.snapPanel.classList.remove("show");
+      el.snapList.innerHTML = "";
+      el.snapHint.className = "snapHint";
+      el.snapHint.innerHTML = "拍一张 → 点【⇄ 光路反向】→ 再拍一张，两图对比";
+      return;
+    }
+    el.snapPanel.classList.add("show");
+    el.snapList.innerHTML = shots.map(function(s, i){
+      const gtxt = s.tir ? "全反射" : ("γ = " + (state.showAns ? (Math.round(s.gamma) + "°") : "？"));
+      return '<div class="snapCard">' +
+        '<button class="del" data-i="' + i + '" title="删除这张">×</button>' +
+        '<img src="' + s.url + '" alt="定格画面" title="点击可保存这张图">' +
+        '<div class="cap"><b>' + (i + 1) + "　" + s.dirTxt + '</b>' +
+        "α = " + Math.round(s.alpha) + "°　·　<span class=\"gv\">" + gtxt + "</span></div>" +
+        '</div>';
+    }).join("");
+
+    const hasAW = shots.some(function(s){ return !s.tir && s.fromAir; });
+    const hasWA = shots.some(function(s){ return !s.tir && !s.fromAir; });
+    if (hasAW && hasWA){
+      el.snapHint.className = "snapHint act";
+      el.snapHint.innerHTML = "第一幅的 <b>α</b> 成了第二幅的 <b>γ</b>，<b>γ</b> 成了 <b>α</b>——同一条路径，光反着走，这就是<b>光路可逆</b>。";
+    } else {
+      el.snapHint.className = "snapHint";
+      el.snapHint.innerHTML = "再点【⇄ 光路反向】后拍第二张，就能看到两条光路完全重合。";
+    }
+  }
+
+  /* ============ 交互 ============ */
+  function toSvg(ev){
+    const r = svg.getBoundingClientRect();
+    const s = Math.min(r.width / VB.w, r.height / VB.h);
+    const ox = (r.width - VB.w * s) / 2;
+    const oy = (r.height - VB.h * s) / 2;
+    return {
+      x: (ev.clientX - r.left - ox) / s,
+      y: (ev.clientY - r.top - oy) / s
+    };
+  }
+
+  function applyPoint(p){
+    const dx = p.x - O.x, dy = p.y - O.y;
+    if (Math.hypot(dx, dy) < 26) return;
+    let ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (state.snap) ang = Math.round(ang / 5) * 5;
+    state.theta = clampTheta(ang);
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+    update();
+  }
+
+  svg.addEventListener("pointerdown", function(e){
+    const p = toSvg(e);
+    if (Math.hypot(p.x - O.x, p.y - O.y) < 26) return;
+    state.dragging = true;
+    svg.classList.add("is-drag");
+    try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    applyPoint(p);
+    e.preventDefault();
+  });
+
+  svg.addEventListener("pointermove", function(e){
+    if (!state.dragging) return;
+    applyPoint(toSvg(e));
+    e.preventDefault();
+  });
+
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function(t){
+    svg.addEventListener(t, function(){
+      state.dragging = false;
+      svg.classList.remove("is-drag");
+    });
+  });
+
+  el.slider.addEventListener("input", function(){
+    const G = compute();
+    state.theta = thetaFromAlpha(Number(el.slider.value), G.fromAir && !G.tir, G.side);
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+    update();
+  });
+
+  el.btnAuto.addEventListener("click", function(){
+    state.auto = !state.auto;
+    el.btnAuto.classList.toggle("on", state.auto);
+    el.btnAuto.textContent = state.auto ? "⏸ 暂停演示" : "▶ 自动演示";
+    if (state.auto){
+      if (state.theta > -90 || state.theta < -170) state.theta = -90;
+      state.autoDir = -1;
+    }
+  });
+
+  el.btnFlip.addEventListener("click", function(){
+    const G = compute();
+    if (G.tir || !G.v) return;
+
+    const oldA = { x: G.A.x, y: G.A.y };
+    const oldB = { x: G.B.x, y: G.B.y };
+
+    const ang = Math.atan2(G.v.y, G.v.x) * 180 / Math.PI;
+    state.theta = clampTheta(ang);
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+
+    update();
+
+    lineTo(el.gp1, oldA, O);
+    lineTo(el.gp2, O, oldB);
+    el.ghostPath.style.transition = "none";
+    el.ghostPath.setAttribute("opacity", "0.6");
+    requestAnimationFrame(function(){
+      el.ghostPath.style.transition = "opacity 1.1s ease";
+      setTimeout(function(){ el.ghostPath.setAttribute("opacity", "0"); }, 180);
+    });
+
+    el.noteText.innerHTML =
+      "光反着走：原来<b>折射光</b>的方向变成了入射光，结果它沿原路射出——<b>路径完全重合</b>，这就是<i>光路可逆</i>。";
+  });
+
+  el.btnZero.addEventListener("click", function(){
+    const G = compute();
+    state.theta = thetaFromAlpha(0, G.fromAir, G.side);
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+    update();
+  });
+
+  el.btnSnap.addEventListener("click", function(){
+    state.snap = !state.snap;
+    el.btnSnap.classList.toggle("on", state.snap);
+  });
+
+  el.btnProt.addEventListener("click", function(){
+    state.showProt = !state.showProt;
+    el.btnProt.classList.toggle("on", state.showProt);
+    el.protractor.setAttribute("opacity", state.showProt ? "1" : "0.06");
+    el.lbProt.setAttribute("opacity", state.showProt ? "0.8" : "0");
+    if (!state.showProt) el.ansText.setAttribute("opacity", "0");
+    update();
+  });
+
+  el.btnAns.addEventListener("click", function(){
+    state.showAns = !state.showAns;
+    el.btnAns.classList.toggle("on", state.showAns);
+    if (state.showAns && !state.showProt){
+      state.showProt = true;
+      el.btnProt.classList.add("on");
+      el.protractor.setAttribute("opacity", "1");
+      el.lbProt.setAttribute("opacity", "0.8");
+    }
+    renderRecords();
+    renderShots();
+    update();
+  });
+
+  el.btnReset.addEventListener("click", function(){
+    state.theta = -135;
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+    el.ghostPath.setAttribute("opacity", "0");
+    update();
+  });
+
+  el.btnRec.addEventListener("click", function(){
+    state.records.push({ theta: state.theta });
+    if (state.records.length > 8) state.records.shift();
+    renderRecords();
+  });
+
+  el.btnClear.addEventListener("click", function(){
+    state.records.length = 0;
+    renderRecords();
+  });
+
+  // —— 定格对比 ——
+  el.btnShot.addEventListener("click", snapshot);
+
+  el.btnClearShots.addEventListener("click", function(){
+    shots.length = 0;
+    renderShots();
+  });
+
+  el.snapList.addEventListener("click", function(e){
+    const btn = e.target.closest(".del");
+    if (btn){
+      shots.splice(Number(btn.dataset.i), 1);
+      renderShots();
+      return;
+    }
+    // 点图片即可保存
+    if (e.target.tagName === "IMG"){
+      const a = document.createElement("a");
+      a.href = e.target.src;
+      a.download = "光的折射-光路图-" + Date.now() + ".png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  });
+
+  el.btnFs.addEventListener("click", function(){
+    if (!document.fullscreenElement){
+      if (el.stage.requestFullscreen) el.stage.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  });
+
+  window.addEventListener("keydown", function(e){
+    const k = e.key;
+    if (k === "ArrowLeft" || k === "ArrowRight" || k === "ArrowUp" || k === "ArrowDown"){
+      const step = e.shiftKey ? 5 : 1;
+      const dir = (k === "ArrowRight" || k === "ArrowDown") ? 1 : -1;
+      state.theta = clampTheta(state.theta + step * dir);
+      state.auto = false;
+      el.btnAuto.classList.remove("on");
+      el.btnAuto.textContent = "▶ 自动演示";
+      update();
+      e.preventDefault();
+    } else if (k === " " || k === "Enter"){
+      el.btnAuto.click();
+      e.preventDefault();
+    } else if (k === "f" || k === "F"){
+      el.btnFlip.click();
+      e.preventDefault();
+    } else if (k === "r" || k === "R"){
+      el.btnReset.click();
+    } else if (k === "p" || k === "P"){
+      el.btnProt.click();
+    } else if (k === "a" || k === "A"){
+      el.btnAns.click();
+    } else if (k === "s" || k === "S"){
+      el.btnShot.click();
+      e.preventDefault();
+    }
+  });
+
+  /* ============ 三线共面：可翻折光屏 ============ */
+  const CP = {
+    ox: 450, oy: 404,
+    kz: 0.46, ky: 0.27,
+    BW: 248, BY0: -205, BY1: 300,
+    alpha: 45, Lref: 232,
+    theta: 0,
+    ghost: false
+  };
+
+  function cpP(x, y, z){
+    return { x: CP.ox + x + z * CP.kz, y: CP.oy - y - z * CP.ky };
+  }
+  function cpD(pts){
+    return "M " + pts.map(function(p){ return p.x.toFixed(1) + " " + p.y.toFixed(1); }).join(" L ") + " Z";
+  }
+  function cpGamma(){
+    return Math.asin(Math.sin(CP.alpha * Math.PI / 180) / N_WATER) * 180 / Math.PI;
+  }
+
+  function cpRender(){
+    const th = CP.theta * Math.PI / 180;
+    const cs = Math.cos(th), sn = Math.sin(th);
+
+    // 水面
+    el.cpWater.setAttribute("d", cpD([cpP(-380,0,-120), cpP(380,0,-120), cpP(380,0,120), cpP(-380,0,120)]));
+    const wl = cpP(258, 0, 132);
+    el.cpLbWater.setAttribute("x", wl.x.toFixed(1));
+    el.cpLbWater.setAttribute("y", wl.y.toFixed(1));
+
+    // 左板（固定）
+    el.cpLeft.setAttribute("d", cpD([
+      cpP(-CP.BW, CP.BY0, 0), cpP(0, CP.BY0, 0), cpP(0, CP.BY1, 0), cpP(-CP.BW, CP.BY1, 0)
+    ]));
+
+    // 右板（绕法线折转）
+    el.cpRight.setAttribute("d", cpD([
+      cpP(0, CP.BY0, 0),
+      cpP(CP.BW * cs, CP.BY0, CP.BW * sn),
+      cpP(CP.BW * cs, CP.BY1, CP.BW * sn),
+      cpP(0, CP.BY1, 0)
+    ]));
+
+    // 右板原位置（虚线参考）
+    el.cpRightGhost.setAttribute("d", cpD([
+      cpP(0, CP.BY0, 0), cpP(CP.BW, CP.BY0, 0), cpP(CP.BW, CP.BY1, 0), cpP(0, CP.BY1, 0)
+    ]));
+    el.cpRightGhost.setAttribute("opacity", CP.theta > 1 ? "1" : "0");
+
+    // 法线
+    const n1 = cpP(0, -150, 0), n2 = cpP(0, 332, 0);
+    lineTo(el.cpNormal, n1, n2);
+    el.cpNdot.setAttribute("cx", n2.x.toFixed(1));
+    el.cpNdot.setAttribute("cy", n2.y.toFixed(1));
+    el.cpLbN.setAttribute("x", n2.x.toFixed(1));
+    el.cpLbN.setAttribute("y", (n2.y - 20).toFixed(1));
+
+    // 板缝（两板交界，即法线在板上的位置）
+    lineTo(el.cpSeam, cpP(0, CP.BY0, 0), cpP(0, CP.BY1, 0));
+
+    // 入射光线（始终在左板上）
+    const ar = CP.alpha * Math.PI / 180;
+    const A = cpP(-250 * Math.sin(ar), 250 * Math.cos(ar), 0);
+    const O = cpP(0, 0, 0);
+    lineTo(el.cpInBand, A, O);
+    lineTo(el.cpInRay, A, O);
+    arrow(el.cpInArrow, { x: O.x - (O.x - A.x) * 0.26, y: O.y - (O.y - A.y) * 0.26 },
+          { x: O.x - A.x, y: O.y - A.y }, 14, 6.4);
+
+    // 折射光线（固定在空间的同一平面；板折转后不在板上）
+    const g = cpGamma();
+    const gr = g * Math.PI / 180;
+    const B = cpP(CP.Lref * Math.sin(gr), -CP.Lref * Math.cos(gr), 0);
+    lineTo(el.cpRefBand, O, B);
+    lineTo(el.cpRefRay, O, B);
+    arrow(el.cpRefArrow, { x: O.x + (B.x - O.x) * 0.62, y: O.y + (B.y - O.y) * 0.62 },
+          { x: B.x - O.x, y: B.y - O.y }, 14, 6.4);
+    lineTo(el.cpRefGhost, O, B);
+
+    const onBoard = CP.theta < 1.2;
+    el.cpRefBand.setAttribute("opacity", onBoard ? "0.16" : "0");
+    el.cpRefRay.setAttribute("opacity", onBoard ? "1" : "0");
+    el.cpRefArrow.setAttribute("opacity", onBoard ? "1" : "0");
+    el.cpRefGhost.setAttribute("opacity", (!onBoard && CP.ghost) ? "0.75" : "0");
+    el.cpLbRef.setAttribute("opacity", onBoard ? "1" : "0");
+
+    // 入射点
+    el.cpO.setAttribute("cx", O.x.toFixed(1));
+    el.cpO.setAttribute("cy", O.y.toFixed(1));
+    el.cpLbO.setAttribute("x", (O.x + 22).toFixed(1));
+    el.cpLbO.setAttribute("y", (O.y + 20).toFixed(1));
+
+    // 文字标注
+    const lp = cpP(-CP.BW * 0.5, CP.BY1 - 26, 0);
+    el.cpLbLeft.setAttribute("x", lp.x.toFixed(1));
+    el.cpLbLeft.setAttribute("y", lp.y.toFixed(1));
+    const rp = cpP(CP.BW * 0.5 * cs, CP.BY1 - 26, CP.BW * 0.5 * sn);
+    el.cpLbRight.setAttribute("x", rp.x.toFixed(1));
+    el.cpLbRight.setAttribute("y", rp.y.toFixed(1));
+
+    el.cpLbIn.setAttribute("x", ((A.x + O.x) / 2 - 74).toFixed(1));
+    el.cpLbIn.setAttribute("y", ((A.y + O.y) / 2 - 14).toFixed(1));
+    el.cpLbRef.setAttribute("x", ((O.x + B.x) / 2 + 78).toFixed(1));
+    el.cpLbRef.setAttribute("y", ((O.y + B.y) / 2 + 16).toFixed(1));
+
+    // "看不到"提示
+    if (!onBoard){
+      const mp = cpP(CP.BW * 0.5 * cs, CP.BY1 * 0.56, CP.BW * 0.5 * sn + 18);
+      el.cpLostTxt.setAttribute("x", mp.x.toFixed(1));
+      el.cpLostTxt.setAttribute("y", mp.y.toFixed(1));
+      el.cpLost.setAttribute("opacity", CP.ghost ? "0" : "1");
+    } else {
+      el.cpLost.setAttribute("opacity", "0");
+    }
+
+    // 界面文案
+    el.cpAngleVal.textContent = Math.round(CP.theta) + "°";
+    el.cpSlider.value = Math.round(CP.theta);
+    if (onBoard){
+      el.cpTip.className = "cp-tip ok";
+      el.cpTip.innerHTML =
+        "<b>光屏合拢：</b>入射光线、法线、折射光线都落在<b>同一块板面</b>上——三条线清清楚楚，说明它们共面。";
+    } else if (CP.ghost){
+      el.cpTip.className = "cp-tip bad";
+      el.cpTip.innerHTML =
+        "板转开了，但<i>光还在原来的平面上</i>（虚线）——它并没有跟着板走。板上看不到，是因为它已经不在板面上。";
+    } else {
+      el.cpTip.className = "cp-tip bad";
+      el.cpTip.innerHTML =
+        "<b>板上看不到折射光线了！</b>左板的入射光线、法线都还在，唯独右板上的折射光消失了——说明折射光线<i>不在折转后的这个平面上</i>。";
+    }
+  }
+
+  el.btnCoplanar.addEventListener("click", function(){
+    state.auto = false;
+    el.btnAuto.classList.remove("on");
+    el.btnAuto.textContent = "▶ 自动演示";
+    el.cpLayer.classList.add("show");
+    svg.style.opacity = "0.06";
+    svg.style.pointerEvents = "none";
+    cpRender();
+  });
+
+  el.cpBtnExit.addEventListener("click", function(){
+    el.cpLayer.classList.remove("show");
+    svg.style.opacity = "";
+    svg.style.pointerEvents = "";
+  });
+
+  el.cpSlider.addEventListener("input", function(){
+    CP.theta = Number(el.cpSlider.value);
+    cpRender();
+  });
+
+  el.cpBtn0.addEventListener("click", function(){ CP.theta = 0; cpRender(); });
+  el.cpBtn30.addEventListener("click", function(){ CP.theta = 30; cpRender(); });
+  el.cpBtnGhost.addEventListener("click", function(){
+    CP.ghost = !CP.ghost;
+    el.cpBtnGhost.classList.toggle("on", CP.ghost);
+    cpRender();
+  });
+
+  /* ============ 主循环 ============ */
+  let last = 0;
+  function loop(t){
+    if (!last) last = t;
+    const dt = Math.min(60, t - last);
+    last = t;
+
+    if (state.auto){
+      state.theta += state.autoDir * dt * 0.013;
+      if (state.theta <= -170){ state.theta = -170; state.autoDir = 1; }
+      if (state.theta >= -90){ state.theta = -90; state.autoDir = -1; }
+      update();
+    }
+
+    state.phase += dt * 0.00028;
+    if (state.phase > 1) state.phase -= 1;
+    updateDots();
+
+    requestAnimationFrame(loop);
+  }
+
+  /* ============ 启动 ============ */
+  buildProtractor(1);
+  protDir = 1;
+  update();
+  updateDots();
+  renderRecords();
+  renderShots();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
