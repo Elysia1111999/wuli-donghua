@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>水沸腾实验与沸腾条件 · 课堂演示</title>
+<!-- 母版：M4(双Tab) + M2(左装置45% ┊ 右T-t图像62%与横向记录表38%)
+     物理数据来源（请教师复核）：
+     1. 导学案99℃预设：初温90℃、每隔1min升温2℃至5min达99℃后恒温（完全对应莲水八上4.2第2课时导学案精讲1数据表）；
+     2. 标准大气压水沸点100℃、高原(低气压)取85℃示意、家用高压锅取120℃示意、无水乙醇(酒精)常压沸点78℃；
+     3. 撤灯后石棉网余温短暂续沸约0.5min（演示等效约4s）后降温；带孔硬纸板减少热损失使升温更快；
+     4. Tab②套杯模型：B沸腾恒温100℃时，A装水达100℃因ΔT=0℃无法继续吸热而不沸腾（但仍缓慢蒸发液面下降）；A装酒精78℃<100℃可持续吸热而沸腾。
+     快捷键：1/2 切Tab｜Space 开始/暂停｜R 先猜后看｜0 双击重置｜F 独立态全屏｜←/→ 交由整合版外壳切课 -->
+<script>
+(() => {
+  const sp = new URLSearchParams(location.search);
+  let emb = false;
+  try { emb = window.self !== window.top; } catch (e) { emb = true; }
+  if (sp.get('embed') === '1') emb = true;
+  if (sp.get('standalone') === '1') emb = false;
+  document.documentElement.classList.add(emb ? 'is-embedded' : 'is-standalone');
+})();
+</script>
+<style>
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+  --tnum-font:Consolas,"Microsoft YaHei","微软雅黑",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{
+  background:var(--bg-0);color:var(--ink-1);
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+}
+.num{font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+button,select{font-family:inherit;color:var(--ink-1)}
+button:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.on:focus-visible,.tab-btn.on:focus-visible,.seg button.on:focus-visible{outline-color:var(--ink-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.gw-app{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg-0)}
+html.is-embedded .gw-app{padding:0;gap:0;background:var(--bg-stage)}
+
+/* 顶栏：仅独立态显示 */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-top h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sep{width:1px;height:22px;background:var(--line-1);flex:0 0 auto}
+.gw-tabs{display:flex;gap:0}
+.tab-btn{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;margin-left:-1px;
+}
+.tab-btn:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.tab-btn:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.tab-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+.top-sp{flex:1}
+.btn{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.gw-top .btn{min-height:40px}
+@media (hover:hover){.btn:hover,.tab-btn:hover,.seg button:hover{background:var(--bg-1)}.btn.on:hover,.tab-btn.on:hover,.seg button.on:hover{background:var(--accent-hover)}}
+.btn:active,.tab-btn:active,.seg button:active{background:var(--bg-sunken)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+/* 主区 */
+.gw-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0}
+.panel.on{display:flex;flex-direction:column;gap:8px}
+html.is-embedded .panel.on{padding:8px}
+
+/* 底部控制条 */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+.ctl-sep{width:2px;height:28px;background:var(--line-2);flex:0 0 auto}
+html.is-standalone .gw-tabs-inline,html.is-standalone .tab-sep{display:none}
+html.is-embedded .gw-tabs-inline{display:flex}
+.ctl-grp{display:none;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.ctl-grp.on{display:flex}
+.ctl-sp{flex:1}
+
+.seg{display:flex}
+.seg button{
+  min-height:44px;padding:0 10px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;margin-left:-1px;white-space:nowrap;
+}
+.seg button:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.seg button:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+
+.gw-time-read{
+  font-size:17px;font-weight:700;color:var(--ink-1);
+  min-width:9ch;text-align:right;font-family:var(--tnum-font);font-variant-numeric:tabular-nums;
+}
+.done-tag{
+  padding:4px 10px;border-radius:var(--r-1);background:#E8F3EC;border:1px solid var(--ok);
+  color:var(--ok);font-size:14px;font-weight:700;white-space:nowrap;
+}
+
+/* M2 两栏：左装置 45% ┊ 右数据区 55% */
+.m2-grid{
+  flex:1;min-height:0;display:grid;grid-template-columns:45fr 55fr;gap:12px;
+}
+.gw-stage{
+  min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+.gw-stage svg{display:block;width:100%;height:100%;max-height:100%}
+
+.m2-right{min-height:0;display:flex;flex-direction:column;gap:8px}
+.reads-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:0 0 auto}
+.gw-read{
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:6px 10px;display:flex;flex-direction:column;gap:2px;
+}
+.gw-read .r-lbl{font-size:13px;font-weight:700;color:var(--ink-2);white-space:nowrap}
+.gw-read .r-val{font-size:24px;font-weight:700;line-height:1.15;font-family:var(--tnum-font);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gw-read .r-sub{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-hot{color:var(--hot)}.r-cold{color:var(--cold)}.r-ok{color:var(--ok)}.r-danger{color:var(--danger)}
+
+.plot-box{
+  flex:62 1 0;min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:6px 8px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.plot-box svg{width:100%;height:100%;max-height:100%}
+
+/* 横向数据表：冻结首列 + 当前列高亮 + 写入闪烁 */
+.tbl-wrap{
+  flex:38 1 0;min-height:84px;max-height:132px;background:var(--bg-stage);
+  border:1px solid var(--line-1);border-radius:var(--r-3);overflow-x:auto;overflow-y:hidden;
+  display:flex;align-items:center;
+}
+.data-tbl{width:100%;border-collapse:collapse;font-size:15px;font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+.data-tbl th,.data-tbl td{
+  border-right:1px solid var(--line-1);border-bottom:1px solid var(--line-1);
+  padding:6px 8px;text-align:center;white-space:nowrap;min-width:50px;
+}
+.data-tbl tr:last-child td,.data-tbl tr:last-child th{border-bottom:0}
+.data-tbl th.sticky,.data-tbl td.sticky{
+  position:sticky;left:0;background:var(--bg-1);font-family:"Microsoft YaHei","微软雅黑",sans-serif;
+  font-weight:700;color:var(--ink-2);z-index:2;border-right:2px solid var(--line-2);min-width:94px;
+}
+.data-tbl th{background:var(--bg-1);color:var(--ink-2);font-weight:700}
+.data-tbl td.col-cur{background:var(--accent-weak);font-weight:700;color:var(--accent)}
+.data-tbl td.flash{background:var(--amber-bg)!important;color:var(--amber);transition:background .6s}
+
+/* 先猜后看 */
+.gw-reveal{
+  flex:0 0 auto;background:var(--bg-1);border:1px dashed var(--line-2);border-radius:var(--r-2);overflow:hidden;
+}
+.gw-reveal button.rev-hd{
+  width:100%;min-height:44px;padding:6px 12px;border:0;background:transparent;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;text-align:left;font-size:15px;font-weight:700;color:var(--ink-1);
+}
+.gw-reveal.open{border-style:solid;border-color:var(--accent);border-left-width:3px;background:var(--accent-weak)}
+.rev-ans{display:none;padding:0 12px 8px;font-size:16px;font-weight:700;color:var(--accent)}
+.gw-reveal.open .rev-ans{display:block}
+.rev-hint{font-size:13px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+
+/* Tab 2 条件判定卡 */
+.cond-card{
+  flex:0 0 auto;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.cond-pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{
+  padding:4px 10px;border-radius:var(--r-1);border:1px solid var(--line-2);background:var(--bg-1);
+  font-size:14px;font-weight:700;white-space:nowrap;
+}
+.pill.yes{background:#E8F3EC;border-color:var(--ok);color:var(--ok)}
+.pill.no{background:#FBEAEA;border-color:var(--danger);color:var(--danger)}
+.cond-verdict{font-size:16px;font-weight:700}
+
+/* 1366 窄屏或低高度自适应 */
+@media (max-width:1400px),(max-height:780px){
+  .gw-ctl{min-height:52px;padding:4px 10px;gap:6px}
+  .btn,.seg button,.tab-btn{min-height:40px;font-size:13px;padding:0 8px}
+  .gw-read{padding:4px 8px}
+  .gw-read .r-val{font-size:22px}
+  .gw-read .r-sub{display:none}
+  .tbl-wrap{max-height:92px;min-height:74px}
+  .data-tbl th,.data-tbl td{padding:4px 6px;font-size:14px}
+  .gw-reveal button.rev-hd{min-height:40px;font-size:14px}
+  .rev-ans{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="gw-app">
+  <!-- 独立态单行顶栏 -->
+  <header class="gw-top">
+    <h1>水沸腾实验与沸腾条件</h1>
+    <div class="top-sep"></div>
+    <nav class="gw-tabs" aria-label="子实验切换">
+      <button type="button" class="tab-btn on" data-tab="0">① 水沸腾与 T-t 曲线</button>
+      <button type="button" class="tab-btn" data-tab="1">② 沸腾两条件 · 套杯沙盒</button>
+    </nav>
+    <div class="top-sp"></div>
+    <button type="button" class="btn" id="btnResetTop" title="快捷键：双击 0">↺ 重置</button>
+    <button type="button" class="btn" id="btnFullTop" title="快捷键：F">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- ==================== TAB 1：水沸腾与 T-t 曲线 ==================== -->
+    <section class="panel on" id="panel0" aria-label="水沸腾与T-t曲线">
+      <div class="m2-grid">
+        <!-- 左：实验装置 45% -->
+        <div class="gw-stage">
+          <svg id="svg1" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid meet" aria-label="水沸腾实验装置">
+            <!-- 铁架台底座与立柱 -->
+            <rect x="64" y="654" width="380" height="22" rx="3" fill="#4A4F57"/>
+            <rect x="96" y="48" width="16" height="608" rx="2" fill="#4A4F57"/>
+
+            <!-- 铁夹 A（上部，悬吊温度计） -->
+            <rect x="92" y="102" width="194" height="12" rx="2" fill="#6B6F76"/>
+            <rect x="278" y="96" width="22" height="24" rx="2" fill="#4A4F57"/>
+            <text x="64" y="114" font-size="22" font-weight="700" fill="#1D5FA6">A</text>
+            <line x1="82" y1="108" x2="94" y2="108" stroke="#1D5FA6" stroke-width="2"/>
+
+            <!-- 铁圈 B 与石棉网（下部，承托烧杯） -->
+            <rect x="92" y="458" width="290" height="12" rx="2" fill="#4A4F57"/>
+            <rect id="meshPlate" x="190" y="450" width="188" height="9" rx="2" fill="#6B6F76"/>
+            <text x="64" y="470" font-size="22" font-weight="700" fill="#1D5FA6">B</text>
+            <line x1="82" y1="464" x2="94" y2="464" stroke="#1D5FA6" stroke-width="2"/>
+
+            <!-- 组装顺序提示胶囊 -->
+            <g id="orderTag">
+              <rect x="124" y="54" width="276" height="34" rx="4" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="1.5"/>
+              <text x="136" y="77" font-size="16" font-weight="700" fill="#1D5FA6">组装：自下而上（先定 B 再定 A）</text>
+            </g>
+
+            <!-- 酒精灯 -->
+            <g id="burnerGroup">
+              <path d="M234 654 L244 590 L324 590 L334 654 Z" fill="#F8F7F3" stroke="#1C1F24" stroke-width="2.5"/>
+              <rect x="252" y="608" width="64" height="34" rx="2" fill="#D9EAF2"/>
+              <rect x="271" y="576" width="26" height="14" rx="2" fill="#6B6F76" stroke="#1C1F24" stroke-width="2"/>
+              <rect x="280" y="554" width="8" height="22" fill="#4A4F57"/>
+              <!-- 火焰（无渐变纯色多边形） -->
+              <g id="flameSvg">
+                <path id="flameOuter" d="M284 480 C266 512 264 544 284 556 C304 544 302 512 284 480 Z" fill="#C2410C"/>
+                <path id="flameInner" d="M284 504 C274 522 273 542 284 552 C295 542 294 522 284 504 Z" fill="#FDF3E1"/>
+              </g>
+              <text id="flameLbl" x="346" y="616" font-size="17" font-weight="700" fill="#C2410C">正常火</text>
+            </g>
+
+            <!-- 烧杯与水 -->
+            <rect id="waterFill" x="202" y="294" width="164" height="154" fill="#D9EAF2"/>
+            <!-- 水面波纹 -->
+            <line id="waterTopLine" x1="202" y1="294" x2="366" y2="294" stroke="#0E7490" stroke-width="2.5"/>
+            <!-- 烧杯外壁轮廓 -->
+            <path d="M196 228 L202 238 L202 448 L366 448 L366 238 L372 228" fill="none" stroke="#1C1F24" stroke-width="3" stroke-linejoin="round"/>
+
+            <!-- 气泡层与水蒸气层 -->
+            <g id="bubblesLayer"></g>
+            <g id="vaporLayer"></g>
+
+            <!-- 带孔硬纸板 -->
+            <g id="lidGroup">
+              <rect x="192" y="226" width="184" height="11" rx="2" fill="#B45309" stroke="#1C1F24" stroke-width="1.5"/>
+              <rect x="275" y="226" width="28" height="11" fill="#FFFFFF"/>
+              <text x="384" y="236" font-size="15" font-weight="700" fill="#4A4F57">带孔硬纸板</text>
+            </g>
+
+            <!-- 温度计主体（玻璃泡悬于水中，不触底不触壁） -->
+            <g id="thermMain">
+              <rect x="283" y="88" width="12" height="314" rx="6" fill="#FFFFFF" stroke="#1C1F24" stroke-width="2"/>
+              <rect id="thermCol" x="286" y="220" width="6" height="180" fill="#C2410C"/>
+              <circle cx="289" cy="408" r="10" fill="#C2410C" stroke="#1C1F24" stroke-width="2"/>
+            </g>
+
+            <!-- 右侧放大读数窗 -->
+            <g id="zoomWindow">
+              <rect x="444" y="64" width="174" height="316" rx="8" fill="#F8F7F3" stroke="#1D5FA6" stroke-width="2"/>
+              <text x="458" y="92" font-size="17" font-weight="700" fill="#1D5FA6">温度计放大</text>
+              <rect x="478" y="108" width="22" height="248" rx="11" fill="#FFFFFF" stroke="#1C1F24" stroke-width="2"/>
+              <rect id="zoomMercury" x="484" y="180" width="10" height="174" fill="#C2410C"/>
+              <g id="zoomTicks"></g>
+              <line x1="300" y1="220" x2="444" y2="170" stroke="#1D5FA6" stroke-width="1.5" stroke-dasharray="6 5"/>
+            </g>
+
+            <!-- 气泡说明签 -->
+            <g id="bubbleNoteBox">
+              <rect x="424" y="408" width="196" height="96" rx="6" fill="#FFFFFF" stroke="#D6D4CC" stroke-width="1.5"/>
+              <text x="438" y="434" font-size="16" font-weight="700" fill="#1C1F24">沸腾现象观察：</text>
+              <text id="bubbleNote1" x="438" y="462" font-size="15" fill="#4A4F57">尚未沸腾，水温上升</text>
+              <text id="bubbleNote2" x="438" y="488" font-size="15" font-weight="700" fill="#0E7490">水蒸气气泡未大量上升</text>
+            </g>
+
+            <!-- 撤灯余温状态条 -->
+            <g id="meshStatusBox">
+              <rect x="424" y="520" width="196" height="58" rx="6" fill="#FFFFFF" stroke="#D6D4CC" stroke-width="1.5"/>
+              <text x="438" y="544" font-size="15" font-weight="700" fill="#4A4F57">石棉网温度：</text>
+              <text id="meshTempTxt" x="438" y="568" font-size="16" font-weight="700" fill="#C2410C">加热中（＞沸点）</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右：读数 + T-t 图表 + 横向数据表 + 先猜后看 55% -->
+        <div class="m2-right">
+          <div class="reads-row">
+            <div class="gw-read">
+              <span class="r-lbl">当前水温 <i>T</i></span>
+              <span class="r-val r-hot" id="r1Temp">90.0<small> ℃</small></span>
+              <span class="r-sub" id="r1State">升温吸热阶段</span>
+            </div>
+            <div class="gw-read">
+              <span class="r-lbl">预设沸点（气压）</span>
+              <span class="r-val" id="r1Bp">99.0<small> ℃</small></span>
+              <span class="r-sub" id="r1Pres">略低于 1 标准大气压</span>
+            </div>
+            <div class="gw-read">
+              <span class="r-lbl">记录时间 <i>t</i></span>
+              <span class="r-val" id="r1Time">0.0<small> min</small></span>
+              <span class="r-sub" id="r1FlameDesc">正常火加热</span>
+            </div>
+          </div>
+
+          <div class="plot-box">
+            <svg id="plot1" viewBox="0 0 760 320" preserveAspectRatio="xMidYMid meet" aria-label="水沸腾T-t曲线"></svg>
+          </div>
+
+          <div class="tbl-wrap">
+            <table class="data-tbl" aria-label="水沸腾实验记录表">
+              <thead>
+                <tr id="tbl1Head">
+                  <th class="sticky">时间 <i>t</i> / min</th>
+                  <th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr id="tbl1Row">
+                  <th class="sticky">温度 <i>T</i> / ℃</th>
+                  <td data-m="0">90</td><td data-m="1">—</td><td data-m="2">—</td><td data-m="3">—</td>
+                  <td data-m="4">—</td><td data-m="5">—</td><td data-m="6">—</td><td data-m="7">—</td><td data-m="8">—</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="gw-reveal" id="rev1">
+            <button type="button" class="rev-hd">
+              <span>▸ 先猜后看：水沸腾后①调大火力水温会怎样？②撤掉酒精灯会立刻停沸吗？</span>
+              <span class="rev-hint">点击或按 R 揭晓</span>
+            </button>
+            <div class="rev-ans">① 火力加大水温仍保持在沸点不变（只是沸腾更剧烈）；② 不会立刻停沸，石棉网余温仍高于沸点，水还能短暂继续吸热。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2：沸腾两条件 · 套杯沙盒 ==================== -->
+    <section class="panel" id="panel1" aria-label="沸腾两条件套杯沙盒">
+      <div class="m2-grid">
+        <!-- 左：套杯实验装置 45% -->
+        <div class="gw-stage">
+          <svg id="svg2" viewBox="0 0 640 720" preserveAspectRatio="xMidYMid meet" aria-label="套杯沸腾条件装置">
+            <rect x="64" y="654" width="380" height="22" rx="3" fill="#4A4F57"/>
+            <rect x="96" y="48" width="16" height="608" rx="2" fill="#4A4F57"/>
+
+            <!-- 上部夹持小烧杯 A（悬空不触底） -->
+            <rect x="92" y="138" width="164" height="12" rx="2" fill="#6B6F76"/>
+            <text x="64" y="150" font-size="20" font-weight="700" fill="#0E7490">悬空夹</text>
+
+            <!-- 下部铁圈与石棉网 -->
+            <rect x="92" y="468" width="318" height="12" rx="2" fill="#4A4F57"/>
+            <rect x="176" y="460" width="224" height="9" rx="2" fill="#6B6F76"/>
+
+            <!-- 酒精灯 -->
+            <path d="M238 654 L248 594 L328 594 L338 654 Z" fill="#F8F7F3" stroke="#1C1F24" stroke-width="2.5"/>
+            <rect x="256" y="612" width="64" height="32" rx="2" fill="#D9EAF2"/>
+            <rect x="275" y="580" width="26" height="14" rx="2" fill="#6B6F76" stroke="#1C1F24" stroke-width="2"/>
+            <path d="M288 492 C270 524 268 554 288 566 C308 554 306 524 288 492 Z" fill="#C2410C"/>
+            <path d="M288 516 C278 532 277 550 288 560 C299 550 298 532 288 516 Z" fill="#FDF3E1"/>
+
+            <!-- 大烧杯 B（水） -->
+            <rect id="bWater" x="186" y="254" width="204" height="204" fill="#D9EAF2"/>
+            <line id="bSurf" x1="186" y1="254" x2="390" y2="254" stroke="#C2410C" stroke-width="2.5"/>
+            <path d="M178 192 L186 204 L186 458 L390 458 L390 204 L398 192" fill="none" stroke="#1C1F24" stroke-width="3" stroke-linejoin="round"/>
+            <g id="bBubbles"></g>
+            <text x="196" y="442" font-size="18" font-weight="700" fill="#C2410C">大烧杯 B（水）</text>
+
+            <!-- 小烧杯 A（悬空在 B 水中） -->
+            <rect id="aLiquid" x="242" y="280" width="92" height="122" fill="#E6EEF7"/>
+            <line id="aSurf" x1="242" y1="280" x2="334" y2="280" stroke="#0E7490" stroke-width="2.5"/>
+            <path d="M238 198 L242 206 L242 402 L334 402 L334 206 L338 198" fill="none" stroke="#1C1F24" stroke-width="2.5" stroke-linejoin="round"/>
+            <g id="aBubbles"></g>
+            <g id="aEvapLayer"></g>
+            <text id="aCupLabel" x="248" y="388" font-size="16" font-weight="700" fill="#0E7490">小烧杯 A</text>
+
+            <!-- 两支温度计 -->
+            <rect x="206" y="132" width="10" height="288" rx="5" fill="#FFFFFF" stroke="#1C1F24" stroke-width="1.5"/>
+            <rect id="tbCol" x="208" y="210" width="6" height="208" fill="#C2410C"/>
+            <circle cx="211" cy="422" r="8" fill="#C2410C" stroke="#1C1F24" stroke-width="1.5"/>
+            <text x="198" y="122" font-size="16" font-weight="700" fill="#C2410C">T_B</text>
+
+            <rect x="283" y="110" width="10" height="252" rx="5" fill="#FFFFFF" stroke="#1C1F24" stroke-width="1.5"/>
+            <rect id="taCol" x="285" y="196" width="6" height="164" fill="#0E7490"/>
+            <circle cx="288" cy="366" r="8" fill="#0E7490" stroke="#1C1F24" stroke-width="1.5"/>
+            <text x="275" y="100" font-size="16" font-weight="700" fill="#0E7490">T_A</text>
+
+            <!-- 温差与热传递示意 -->
+            <g id="heatArrowBox">
+              <rect x="424" y="112" width="196" height="148" rx="6" fill="#F8F7F3" stroke="#D6D4CC" stroke-width="1.5"/>
+              <text x="438" y="142" font-size="17" font-weight="700" fill="#1C1F24">吸热判断（看 ΔT）</text>
+              <text id="dTTxt" x="438" y="178" font-size="24" font-weight="700" fill="#1D5FA6">ΔT = 2.0 ℃</text>
+              <text id="heatDirTxt" x="438" y="212" font-size="16" font-weight="700" fill="#15803D">B → A 正在吸热</text>
+              <text id="evapNoteTxt" x="438" y="242" font-size="15" fill="#4A4F57">液面：表面持续蒸发</text>
+            </g>
+
+            <g id="aSummaryBox">
+              <rect x="424" y="286" width="196" height="122" rx="6" fill="#FFFFFF" stroke="#D6D4CC" stroke-width="1.5"/>
+              <text x="438" y="314" font-size="16" font-weight="700" fill="#1C1F24">小烧杯 A 状态：</text>
+              <text id="aStLine1" x="438" y="346" font-size="16" font-weight="700" fill="#0E7490">正在升温中</text>
+              <text id="aStLine2" x="438" y="378" font-size="15" fill="#4A4F57">尚未达到沸点</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- 右：读数 + 两条件判定 + B/A双曲线 + 先猜后看 55% -->
+        <div class="m2-right">
+          <div class="reads-row">
+            <div class="gw-read">
+              <span class="r-lbl">大烧杯 B（水）</span>
+              <span class="r-val r-hot" id="r2TB">88.0<small> ℃</small></span>
+              <span class="r-sub">沸点 100 ℃</span>
+            </div>
+            <div class="gw-read">
+              <span class="r-lbl" id="r2ALbl">小烧杯 A（水）</span>
+              <span class="r-val r-cold" id="r2TA">84.0<small> ℃</small></span>
+              <span class="r-sub" id="r2ABp">沸点 100 ℃</span>
+            </div>
+            <div class="gw-read">
+              <span class="r-lbl">温差 Δ<i>T</i> = <i>T</i><sub>B</sub> − <i>T</i><sub>A</sub></span>
+              <span class="r-val" id="r2DT">4.0<small> ℃</small></span>
+              <span class="r-sub" id="r2Heat">有温差，能吸热</span>
+            </div>
+          </div>
+
+          <div class="cond-card">
+            <div class="cond-pills">
+              <span class="pill" id="condReach">① 达到沸点：未达</span>
+              <span class="pill" id="condHeat">② 继续吸热：可吸热</span>
+            </div>
+            <div class="cond-verdict" id="condVerdict">A 正在升温…</div>
+          </div>
+
+          <div class="plot-box">
+            <svg id="plot2" viewBox="0 0 760 340" preserveAspectRatio="xMidYMid meet" aria-label="套杯B与A温度对比曲线"></svg>
+          </div>
+
+          <div class="gw-reveal" id="rev2">
+            <button type="button" class="rev-hd">
+              <span>▸ 先猜后看：小烧杯 A 装水能沸腾吗？水会不会变少？若改用酒精呢？</span>
+              <span class="rev-hint">点击或按 R 揭晓</span>
+            </button>
+            <div class="rev-ans">装水：不能沸腾（虽达 100 ℃ 但 ΔT=0 ℃ 无法继续吸热），但液面仍在缓慢蒸发所以会减少！改用酒精（78 ℃＜100 ℃）：能持续吸热，剧烈沸腾！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部统一控制条 -->
+  <footer class="gw-ctl">
+    <div class="gw-tabs gw-tabs-inline" aria-label="子实验切换">
+      <button type="button" class="tab-btn on" data-tab="0">① 水沸腾与 T-t</button>
+      <button type="button" class="tab-btn" data-tab="1">② 套杯两条件</button>
+    </div>
+    <div class="ctl-sep tab-sep"></div>
+
+    <!-- Tab 1 控件 -->
+    <div class="ctl-grp on" id="ctl0">
+      <button type="button" class="btn on" id="btnPlay0">▶ 开始</button>
+      <div class="seg" id="segSpd0" aria-label="倍速">
+        <button type="button" class="on" data-spd="1">1×</button>
+        <button type="button" data-spd="2">2×</button>
+        <button type="button" data-spd="4">4×</button>
+      </div>
+      <div class="seg" id="segPreset" aria-label="预设沸点">
+        <button type="button" class="on" data-pre="guide99">导学案99℃</button>
+        <button type="button" data-pre="std100">标准100℃</button>
+        <button type="button" data-pre="plat85">高原85℃</button>
+        <button type="button" data-pre="pot120">高压锅120℃</button>
+      </div>
+      <div class="seg" id="segFire" aria-label="火力控制">
+        <button type="button" class="on" data-fire="normal">正常火</button>
+        <button type="button" data-fire="high">加大火力</button>
+        <button type="button" data-fire="off">撤灯</button>
+      </div>
+      <button type="button" class="btn on" id="btnLid">带孔纸板 ✓</button>
+      <div class="seg" id="segDraw" aria-label="绘制样式">
+        <button type="button" data-draw="dots">描点</button>
+        <button type="button" class="on" data-draw="line">折线</button>
+        <button type="button" data-draw="smooth">平滑</button>
+      </div>
+      <div class="ctl-sp"></div>
+      <span class="done-tag" id="done0" hidden>实验完成</span>
+      <span class="gw-time-read" id="timeLbl0">t = 0.0 m</span>
+      <button type="button" class="btn" id="btnReset0">↺ 重置</button>
+    </div>
+
+    <!-- Tab 2 控件 -->
+    <div class="ctl-grp" id="ctl1">
+      <button type="button" class="btn on" id="btnPlay1">▶ 开始</button>
+      <div class="seg" id="segSpd1" aria-label="倍速">
+        <button type="button" class="on" data-spd="1">1×</button>
+        <button type="button" data-spd="2">2×</button>
+        <button type="button" data-spd="4">4×</button>
+      </div>
+      <div class="seg" id="segLiqA" aria-label="小烧杯液体">
+        <button type="button" class="on" data-liq="water">小烧杯 A：装水（100℃）</button>
+        <button type="button" data-liq="alcohol">小烧杯 A：装酒精（78℃）</button>
+      </div>
+      <div class="ctl-sp"></div>
+      <span class="done-tag" id="done1" hidden>观察就绪</span>
+      <span class="gw-time-read" id="timeLbl1">t = 0.0 m</span>
+      <button type="button" class="btn" id="btnReset1">↺ 重置</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== 1. 物理常量与纯模型（单位：min / ℃） ==================== */
+  const PRESETS = {
+    guide99: { name:'导学案99℃', t0:90, bp:99, pres:'略低于 1 标准大气压', rate:2.0 },
+    std100:  { name:'标准100℃',  t0:90, bp:100, pres:'1 标准大气压', rate:2.0 },
+    plat85:  { name:'高原85℃',   t0:75, bp:85,  pres:'气压低于标准大气压', rate:2.0 },
+    pot120:  { name:'高压锅120℃', t0:90, bp:120, pres:'锅内气压高于标准大气压', rate:5.5 }
+  };
+
+  function lerpHex(hexA, hexB, f) {
+    const k = Math.max(0, Math.min(1, f));
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const r = Math.round(((a >> 16) & 255) * (1 - k) + ((b >> 16) & 255) * k);
+    const g = Math.round(((a >> 8) & 255) * (1 - k) + ((b >> 8) & 255) * k);
+    const bl = Math.round((a & 255) * (1 - k) + (b & 255) * k);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + bl).toString(16).slice(1);
+  }
+
+  /* ==================== 2. 全局状态与环境 ==================== */
+  let activeTab = 0;
+  let rafId = null;
+  let lastTs = 0;
+  let resetConfirm0 = 0;
+  let resetConfirm1 = 0;
+
+  const s0 = {
+    running: false, startedOnce: false, done: false,
+    speed: 1, preset: 'guide99', fire: 'normal', lid: true, draw: 'line',
+    tMin: 0, temp: 90, meshHeat: 1.0, // meshHeat: 1=高温, 撤灯后逐渐降到0
+    offTimer: 0,
+    pts: [{ t: 0, T: 90 }],
+    tableVals: { 0: 90 },
+    bubbles: [],
+    vapors: []
+  };
+
+  const s1 = {
+    running: false, startedOnce: false, done: false,
+    speed: 1, liq: 'water',
+    tMin: 0, tempB: 88, tempA: 84,
+    levelA: 122, // 小烧杯液柱像素高度（蒸发微降）
+    pts: [{ t: 0, B: 88, A: 84 }],
+    bBubbles: [], aBubbles: [], aEvap: []
+  };
+
+  function makeBubbles(n, xMin, xMax, yBot, yTop) {
+    const arr = [];
+    for (let i = 0; i < n; i++) {
+      arr.push({
+        x: xMin + Math.random() * (xMax - xMin),
+        y: yTop + Math.random() * (yBot - yTop),
+        v: 42 + Math.random() * 48,
+        rBase: 2.2 + Math.random() * 1.4,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    return arr;
+  }
+
+  function initBubbles0() {
+    s0.bubbles = makeBubbles(22, 214, 354, 442, 298);
+    s0.vapors = Array.from({ length: 10 }, (_, i) => ({
+      x: 224 + i * 13, y: 278 - Math.random() * 45, vy: 28 + Math.random() * 18, alpha: 0.9
+    }));
+  }
+
+  function initBubbles1() {
+    s1.bBubbles = makeBubbles(18, 196, 380, 452, 260);
+    s1.aBubbles = makeBubbles(14, 250, 326, 396, 286);
+    s1.aEvap = Array.from({ length: 7 }, (_, i) => ({
+      x: 250 + i * 12, y: 274 - Math.random() * 36, vy: 22 + Math.random() * 14
+    }));
+  }
+
+  /* ==================== 3. 物理步进模型 ==================== */
+  // 1 秒真实时间默认推进 0.50 min（1× 下 16 秒跑完 8 min）
+  const MIN_PER_SEC = 0.50;
+
+  function stepTab0(dtReal) {
+    const cfg = PRESETS[s0.preset];
+    const dtMin = dtReal * MIN_PER_SEC * s0.speed;
+    if (s0.tMin >= 8.0) {
+      s0.tMin = 8.0;
+      s0.running = false;
+      s0.done = true;
+      return;
+    }
+    const nextTMin = Math.min(8.0, s0.tMin + dtMin);
+    const dM = nextTMin - s0.tMin;
+    s0.tMin = nextTMin;
+
+    // 火力与石棉网余温
+    if (s0.fire === 'off') {
+      s0.offTimer += dM;
+      s0.meshHeat = Math.max(0, 1 - s0.offTimer / 0.55); // 撤灯后石棉网余温持续约 0.55 min
+    } else {
+      s0.offTimer = 0;
+      s0.meshHeat = 1.0;
+    }
+
+    const lidMul = s0.lid ? 1.0 : 0.68;
+    const fireMul = s0.fire === 'high' ? 1.45 : (s0.fire === 'normal' ? 1.0 : 0.0);
+    const activeHeat = s0.fire === 'off' ? (s0.meshHeat > 0.25 ? 0.45 : 0) : (fireMul * lidMul);
+
+    if (activeHeat > 0) {
+      // 导学案99℃默认路径下（normal + lid），0->5min 精确走 90,92,94,96,98,99
+      if (s0.preset === 'guide99' && s0.fire === 'normal' && s0.lid && s0.tMin <= 5.0) {
+        if (s0.tMin <= 4.0) s0.temp = 90 + 2 * s0.tMin;
+        else s0.temp = 98 + (s0.tMin - 4.0);
+      } else {
+        s0.temp = Math.min(cfg.bp, s0.temp + cfg.rate * activeHeat * dM);
+      }
+    } else {
+      // 撤火且石棉网散热后缓慢降温
+      s0.temp = Math.max(cfg.t0 - 10, s0.temp - 2.4 * dM);
+    }
+
+    const isBoiling = s0.temp >= cfg.bp - 0.05 && activeHeat > 0;
+    const lastPt = s0.pts[s0.pts.length - 1];
+    if (s0.tMin - lastPt.t >= 0.12 || s0.tMin >= 8.0) {
+      s0.pts.push({ t: s0.tMin, T: s0.temp });
+    }
+
+    // 写入整分钟数据表
+    const mIdx = Math.floor(s0.tMin + 1e-6);
+    if (mIdx >= 1 && mIdx <= 8 && s0.tableVals[mIdx] === undefined) {
+      s0.tableVals[mIdx] = Math.round(s0.temp * 10) / 10;
+      const cell = document.querySelector('#tbl1Row td[data-m="' + mIdx + '"]');
+      if (cell) {
+        cell.textContent = Number.isInteger(s0.tableVals[mIdx]) ? s0.tableVals[mIdx] : s0.tableVals[mIdx].toFixed(1);
+        cell.classList.add('flash');
+        setTimeout(() => cell.classList.remove('flash'), 600);
+      }
+    }
+
+    // 气泡与水蒸气动画：只在沸腾时呈现气泡上升变大，不画沸腾前气泡先缩
+    const speedScale = s0.fire === 'high' ? 1.45 : (s0.fire === 'off' ? 0.55 : 1.0);
+    for (const b of s0.bubbles) {
+      if (isBoiling) {
+        b.y -= b.v * speedScale * dtReal * Math.min(s0.speed, 2.5);
+        if (b.y < 296) {
+          b.y = 442;
+          b.x = 214 + Math.random() * 140;
+        }
+      }
+    }
+    for (const v of s0.vapors) {
+      if (isBoiling) {
+        v.y -= v.vy * dtReal * Math.min(s0.speed, 2.5);
+        if (v.y < 208) v.y = 286;
+      }
+    }
+  }
+
+  function stepTab1(dtReal) {
+    const dtMin = dtReal * MIN_PER_SEC * s1.speed;
+    if (s1.tMin >= 8.0) {
+      s1.tMin = 8.0;
+      s1.running = false;
+      s1.done = true;
+      return;
+    }
+    const nextTMin = Math.min(8.0, s1.tMin + dtMin);
+    const dM = nextTMin - s1.tMin;
+    s1.tMin = nextTMin;
+
+    // 大烧杯 B 水升温到 100℃ 沸腾并恒温
+    s1.tempB = Math.min(100, s1.tempB + 3.8 * dM);
+    const bpA = s1.liq === 'water' ? 100 : 78;
+
+    // 小烧杯 A 通过温差传热；达沸点且 ΔT > 0 才维持沸腾，否则卡在停沸
+    if (s1.tempA < bpA) {
+      const rateA = Math.max(0.4, (s1.tempB - s1.tempA) * 0.9 + 1.8);
+      s1.tempA = Math.min(bpA, Math.min(s1.tempB, s1.tempA + rateA * dM));
+    }
+
+    // 小烧杯 A 液面：蒸发缓慢减少；若沸腾(酒精)减少更快
+    const aBoiling = s1.tempA >= bpA - 0.05 && (s1.tempB - s1.tempA) > 0.2;
+    s1.levelA = Math.max(76, s1.levelA - (aBoiling ? 4.2 : 1.1) * dM);
+
+    const last = s1.pts[s1.pts.length - 1];
+    if (s1.tMin - last.t >= 0.12 || s1.tMin >= 8.0) {
+      s1.pts.push({ t: s1.tMin, B: s1.tempB, A: s1.tempA });
+    }
+
+    const bBoil = s1.tempB >= 99.95;
+    for (const b of s1.bBubbles) {
+      if (bBoil) {
+        b.y -= b.v * dtReal * Math.min(s1.speed, 2.5);
+        if (b.y < 258) {
+          b.y = 452;
+          b.x = Math.random() < 0.5 ? (194 + Math.random() * 40) : (340 + Math.random() * 40);
+        }
+      }
+    }
+    const surfY = 402 - s1.levelA;
+    for (const b of s1.aBubbles) {
+      if (aBoiling) {
+        b.y -= b.v * dtReal * Math.min(s1.speed, 2.5);
+        if (b.y < surfY + 4) {
+          b.y = 396;
+          b.x = 250 + Math.random() * 76;
+        }
+      }
+    }
+    for (const e of s1.aEvap) {
+      e.y -= e.vy * dtReal * Math.min(s1.speed, 2.5);
+      if (e.y < surfY - 56) e.y = surfY - 4;
+    }
+  }
+
+  /* ==================== 4. SVG 渲染辅助 ==================== */
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  function renderZoomTicks() {
+    const g = document.getElementById('zoomTicks');
+    g.innerHTML = '';
+    // 刻度范围 70℃ ~ 125℃
+    for (let deg = 70; deg <= 125; deg += 5) {
+      const y = 342 - ((deg - 70) / 55) * 224;
+      const major = deg % 10 === 0;
+      g.appendChild(el('line', {
+        x1: 502, y1: y, x2: major ? 520 : 513, y2: y,
+        stroke: '#1C1F24', 'stroke-width': major ? 2 : 1.5
+      }));
+      if (major) {
+        g.appendChild(el('text', {
+          x: 526, y: y + 5, 'font-size': 15, 'font-weight': 700, fill: '#1C1F24',
+          'font-family': 'Consolas,Microsoft YaHei,sans-serif'
+        }, String(deg)));
+      }
+    }
+  }
+
+  function renderTab0() {
+    const cfg = PRESETS[s0.preset];
+    const isHeat = s0.fire !== 'off' || s0.meshHeat > 0.25;
+    const isBoiling = s0.temp >= cfg.bp - 0.05 && isHeat;
+
+    // 读数卡
+    document.getElementById('r1Temp').innerHTML = s0.temp.toFixed(1) + '<small> ℃</small>';
+    document.getElementById('r1Bp').innerHTML = cfg.bp.toFixed(1) + '<small> ℃</small>';
+    document.getElementById('r1Pres').textContent = cfg.pres;
+    document.getElementById('r1Time').innerHTML = s0.tMin.toFixed(1) + '<small> min</small>';
+    document.getElementById('timeLbl0').textContent = 't = ' + s0.tMin.toFixed(1) + ' m';
+    document.getElementById('done0').hidden = !s0.done;
+
+    const r1St = document.getElementById('r1State');
+    if (isBoiling) {
+      r1St.textContent = s0.fire === 'off' ? '余温续沸（吸热不升温）' : '沸腾中：吸热但温度不变';
+      r1St.className = 'r-sub r-hot';
+    } else if (s0.fire === 'off') {
+      r1St.textContent = '停止吸热，停止沸腾降温';
+      r1St.className = 'r-sub r-cold';
+    } else {
+      r1St.textContent = '沸腾前：持续吸热升温';
+      r1St.className = 'r-sub';
+    }
+
+    document.getElementById('r1FlameDesc').textContent =
+      (s0.fire === 'high' ? '加大火力' : (s0.fire === 'normal' ? '正常火' : '已撤去酒精灯')) +
+      (s0.lid ? ' · 有纸板' : ' · 无纸板');
+
+    // 火焰大小
+    const flameG = document.getElementById('flameSvg');
+    const flameLbl = document.getElementById('flameLbl');
+    if (s0.fire === 'off') {
+      flameG.setAttribute('display', 'none');
+      flameLbl.textContent = '已撤去酒精灯';
+      flameLbl.setAttribute('fill', '#6B6F76');
+    } else {
+      flameG.removeAttribute('display');
+      const scale = s0.fire === 'high' ? 'translate(284,556) scale(1.28,1.35) translate(-284,-556)' : '';
+      flameG.setAttribute('transform', scale);
+      flameLbl.textContent = s0.fire === 'high' ? '加大火力（猛火）' : '正常火';
+      flameLbl.setAttribute('fill', '#C2410C');
+    }
+
+    // 纸板开关
+    document.getElementById('lidGroup').setAttribute('display', s0.lid ? '' : 'none');
+
+    // 石棉网与水色
+    document.getElementById('meshPlate').setAttribute('fill', s0.meshHeat > 0.25 ? '#C2410C' : '#6B6F76');
+    document.getElementById('meshTempTxt').textContent =
+      s0.fire !== 'off' ? '持续加热（＞沸点）' : (s0.meshHeat > 0.25 ? '仍有余温（短暂续沸）' : '余温散尽（已降温）');
+    document.getElementById('meshTempTxt').setAttribute('fill', s0.meshHeat > 0.25 ? '#C2410C' : '#0E7490');
+
+    const tNorm = (s0.temp - 70) / 50;
+    document.getElementById('waterFill').setAttribute('fill', lerpHex('#D9EAF2', '#F6DCCB', tNorm));
+
+    // 主温度计 & 放大窗液柱
+    const normMain = Math.max(0, Math.min(1, (s0.temp - 65) / 65));
+    const yMain = 390 - normMain * 270;
+    document.getElementById('thermCol').setAttribute('y', yMain);
+    document.getElementById('thermCol').setAttribute('height', 402 - yMain);
+
+    const yZoom = 342 - (Math.max(70, Math.min(125, s0.temp)) - 70) / 55 * 224;
+    document.getElementById('zoomMercury').setAttribute('y', yZoom);
+    document.getElementById('zoomMercury').setAttribute('height', 354 - yZoom);
+
+    // 气泡（仅沸腾时渲染由下往上变大的气泡）与透明水蒸气
+    const bLayer = document.getElementById('bubblesLayer');
+    const vLayer = document.getElementById('vaporLayer');
+    bLayer.innerHTML = '';
+    vLayer.innerHTML = '';
+
+    if (isBoiling) {
+      for (const b of s0.bubbles) {
+        const frac = (442 - b.y) / (442 - 296); // 0 底部 -> 1 水面
+        const r = b.rBase + frac * 7.5;
+        bLayer.appendChild(el('circle', {
+          cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: r.toFixed(1),
+          fill: '#FFFFFF', 'fill-opacity': '0.55', stroke: '#0E7490', 'stroke-width': '1.8'
+        }));
+      }
+      for (const v of s0.vapors) {
+        vLayer.appendChild(el('circle', {
+          cx: v.x.toFixed(1), cy: v.y.toFixed(1), r: '3.2',
+          fill: 'none', stroke: '#0E7490', 'stroke-width': '1.2', 'stroke-dasharray': '3 2'
+        }));
+      }
+      vLayer.appendChild(el('text', {
+        x: 208, y: 204, 'font-size': 15, 'font-weight': 700, fill: '#0E7490'
+      }, '破裂释放出：水蒸气（无色）'));
+      document.getElementById('bubbleNote1').textContent = '沸腾：内部和表面同时剧烈汽化';
+      document.getElementById('bubbleNote2').textContent = '气泡上升变大，内含水蒸气';
+    } else {
+      document.getElementById('bubbleNote1').textContent = s0.fire === 'off' ? '撤灯散热，停止剧烈汽化' : '尚未达到沸点，温度继续升高';
+      document.getElementById('bubbleNote2').textContent = '到达沸点后才出现大量大气泡';
+    }
+
+    // 表格当前列高亮
+    const curCol = Math.min(8, Math.floor(s0.tMin + 0.001));
+    document.querySelectorAll('#tbl1Row td').forEach(td => {
+      td.classList.toggle('col-cur', Number(td.dataset.m) === curCol);
+    });
+
+    renderPlot0(cfg.bp);
+  }
+
+  function renderPlot0(bp) {
+    const svg = document.getElementById('plot1');
+    svg.innerHTML = '';
+    const L = 64, R = 24, T = 24, B = 52;
+    const W = 760 - L - R, H = 320 - T - B;
+    const yMin = bp <= 90 ? 70 : 85;
+    const yMax = bp >= 110 ? 125 : 105;
+    const xOf = t => L + (t / 8.0) * W;
+    const yOf = temp => T + H - ((temp - yMin) / (yMax - yMin)) * H;
+
+    // 主网格
+    for (let m = 0; m <= 8; m++) {
+      const x = xOf(m);
+      svg.appendChild(el('line', { x1: x, y1: T, x2: x, y2: T + H, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      svg.appendChild(el('line', { x1: x, y1: T + H, x2: x, y2: T + H + 6, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', {
+        x, y: T + H + 24, 'text-anchor': 'middle', 'font-size': 15, fill: '#4A4F57',
+        'font-family': 'Consolas,Microsoft YaHei,sans-serif'
+      }, String(m)));
+    }
+    const stepY = (yMax - yMin) > 25 ? 10 : 5;
+    for (let deg = yMin; deg <= yMax; deg += stepY) {
+      const y = yOf(deg);
+      svg.appendChild(el('line', { x1: L, y1: y, x2: L + W, y2: y, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      svg.appendChild(el('line', { x1: L - 6, y1: y, x2: L, y2: y, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', {
+        x: L - 10, y: y + 5, 'text-anchor': 'end', 'font-size': 15, fill: '#4A4F57',
+        'font-family': 'Consolas,Microsoft YaHei,sans-serif'
+      }, String(deg)));
+    }
+
+    // 沸点参考虚线与平台色带
+    const yBp = yOf(bp);
+    svg.appendChild(el('rect', { x: L, y: yBp - 8, width: W, height: 16, fill: '#FDF3E1' }));
+    svg.appendChild(el('line', { x1: L, y1: yBp, x2: L + W, y2: yBp, stroke: '#B45309', 'stroke-width': 1.5, 'stroke-dasharray': '8 6' }));
+    svg.appendChild(el('text', { x: L + W - 8, y: yBp - 12, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#B45309' },
+      '沸点 ' + bp + ' ℃（持续吸热，温度不变）'));
+
+    // 坐标轴与箭头
+    svg.appendChild(el('line', { x1: L, y1: T + H, x2: L + W + 12, y2: T + H, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    svg.appendChild(el('line', { x1: L, y1: T + H, x2: L, y2: T - 10, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    svg.appendChild(el('polygon', { points: `${L+W+16},${T+H} ${L+W+6},${T+H-4} ${L+W+6},${T+H+4}`, fill: '#1C1F24' }));
+    svg.appendChild(el('polygon', { points: `${L},${T-14} ${L-4},${T-4} ${L+4},${T-4}`, fill: '#1C1F24' }));
+    svg.appendChild(el('text', { x: L + 10, y: T + 6, 'font-size': 15, 'font-weight': 700, fill: '#1C1F24' }, 'T / ℃'));
+    svg.appendChild(el('text', { x: L + W - 8, y: T + H + 42, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#1C1F24' }, 't / min'));
+
+    // 曲线（描点 | 折线 | 平滑）
+    if (s0.draw !== 'dots' && s0.pts.length >= 2) {
+      let d = `M ${xOf(s0.pts[0].t).toFixed(1)} ${yOf(s0.pts[0].T).toFixed(1)}`;
+      if (s0.draw === 'line') {
+        for (let i = 1; i < s0.pts.length; i++) d += ` L ${xOf(s0.pts[i].t).toFixed(1)} ${yOf(s0.pts[i].T).toFixed(1)}`;
+      } else {
+        for (let i = 1; i < s0.pts.length; i++) {
+          const p0 = s0.pts[i - 1], p1 = s0.pts[i];
+          const mx = (xOf(p0.t) + xOf(p1.t)) / 2;
+          d += ` Q ${xOf(p0.t).toFixed(1)} ${yOf(p0.T).toFixed(1)} ${mx.toFixed(1)} ${((yOf(p0.T)+yOf(p1.T))/2).toFixed(1)}`;
+        }
+        const last = s0.pts[s0.pts.length - 1];
+        d += ` L ${xOf(last.t).toFixed(1)} ${yOf(last.T).toFixed(1)}`;
+      }
+      svg.appendChild(el('path', { d, fill: 'none', stroke: '#C2410C', 'stroke-width': 3, 'stroke-linecap': 'round' }));
+    }
+
+    // 整分钟实心采样点
+    for (let m = 0; m <= 8; m++) {
+      if (s0.tableVals[m] !== undefined) {
+        svg.appendChild(el('circle', {
+          cx: xOf(m), cy: yOf(s0.tableVals[m]), r: 5,
+          fill: '#C2410C', stroke: '#FFFFFF', 'stroke-width': 2
+        }));
+      }
+    }
+    // 最新实时点
+    const cur = s0.pts[s0.pts.length - 1];
+    svg.appendChild(el('circle', { cx: xOf(cur.t), cy: yOf(cur.T), r: 8, fill: 'none', stroke: '#C2410C', 'stroke-width': 2 }));
+    svg.appendChild(el('circle', { cx: xOf(cur.t), cy: yOf(cur.T), r: 5, fill: '#C2410C', stroke: '#FFFFFF', 'stroke-width': 2 }));
+  }
+
+  function renderTab1() {
+    const bpA = s1.liq === 'water' ? 100 : 78;
+    const dT = Math.max(0, s1.tempB - s1.tempA);
+    const reachA = s1.tempA >= bpA - 0.05;
+    const canHeat = dT > 0.2;
+    const aBoil = reachA && canHeat;
+
+    document.getElementById('r2TB').innerHTML = s1.tempB.toFixed(1) + '<small> ℃</small>';
+    document.getElementById('r2ALbl').textContent = s1.liq === 'water' ? '小烧杯 A（水）' : '小烧杯 A（酒精）';
+    document.getElementById('r2TA').innerHTML = s1.tempA.toFixed(1) + '<small> ℃</small>';
+    document.getElementById('r2ABp').textContent = '沸点 ' + bpA + ' ℃';
+    document.getElementById('r2DT').innerHTML = dT.toFixed(1) + '<small> ℃</small>';
+    document.getElementById('r2Heat').textContent = canHeat ? '有温差，能继续吸热' : '无温差，无法吸热';
+    document.getElementById('timeLbl1').textContent = 't = ' + s1.tMin.toFixed(1) + ' m';
+    document.getElementById('done1').hidden = !s1.done;
+
+    const c1 = document.getElementById('condReach');
+    const c2 = document.getElementById('condHeat');
+    const vd = document.getElementById('condVerdict');
+    c1.textContent = '① 达到沸点：' + (reachA ? '已达 (' + bpA + '℃)' : '未达');
+    c1.className = 'pill ' + (reachA ? 'yes' : '');
+    c2.textContent = '② 继续吸热：' + (canHeat ? '可吸热' : '无法吸热');
+    c2.className = 'pill ' + (canHeat ? 'yes' : 'no');
+
+    if (aBoil) {
+      vd.textContent = '两条件满足 → 小烧杯 A 剧烈沸腾！';
+      vd.style.color = '#15803D';
+    } else if (reachA && !canHeat) {
+      vd.textContent = '缺条件② → A 不会沸腾（仍在蒸发减少）';
+      vd.style.color = '#B91C1C';
+    } else {
+      vd.textContent = 'A 正在吸热升温…';
+      vd.style.color = '#1D5FA6';
+    }
+
+    // 装置水柱与颜色
+    document.getElementById('bWater').setAttribute('fill', lerpHex('#D9EAF2', '#F6DCCB', (s1.tempB - 70) / 35));
+    const aColHex = s1.liq === 'water' ? lerpHex('#D9EAF2', '#F6DCCB', (s1.tempA - 70) / 35) : '#FDF3E1';
+    const aLiqEl = document.getElementById('aLiquid');
+    const aSurfY = 402 - s1.levelA;
+    aLiqEl.setAttribute('fill', aColHex);
+    aLiqEl.setAttribute('y', aSurfY.toFixed(1));
+    aLiqEl.setAttribute('height', s1.levelA.toFixed(1));
+    document.getElementById('aSurf').setAttribute('y1', aSurfY.toFixed(1));
+    document.getElementById('aSurf').setAttribute('y2', aSurfY.toFixed(1));
+    document.getElementById('aCupLabel').textContent = s1.liq === 'water' ? '小烧杯 A（水）' : '小烧杯 A（酒精）';
+
+    // 温度计液柱
+    const yB = 418 - ((s1.tempB - 65) / 45) * 260;
+    document.getElementById('tbCol').setAttribute('y', yB);
+    document.getElementById('tbCol').setAttribute('height', 418 - yB);
+    const yA = 362 - ((s1.tempA - 65) / 45) * 230;
+    document.getElementById('taCol').setAttribute('y', yA);
+    document.getElementById('taCol').setAttribute('height', 362 - yA);
+
+    // 装置右侧判别面板
+    document.getElementById('dTTxt').textContent = 'ΔT = ' + dT.toFixed(1) + ' ℃';
+    document.getElementById('dTTxt').setAttribute('fill', canHeat ? '#15803D' : '#B91C1C');
+    document.getElementById('heatDirTxt').textContent = canHeat ? 'B → A 正在持续传热' : 'B 与 A 同温，停止传热';
+    document.getElementById('heatDirTxt').setAttribute('fill', canHeat ? '#15803D' : '#B91C1C');
+    document.getElementById('aStLine1').textContent = aBoil ? '剧烈沸腾中' : (reachA ? '达沸点但不沸腾' : '吸热升温中');
+    document.getElementById('aStLine1').setAttribute('fill', aBoil ? '#15803D' : (reachA ? '#B91C1C' : '#0E7490'));
+    document.getElementById('aStLine2').textContent = aBoil ? '78℃＜100℃，持续吸热' : (reachA ? '无温差吸热，仅表面蒸发' : '等待接近沸点');
+
+    // 气泡与表面蒸发示意
+    const bB = document.getElementById('bBubbles');
+    const bA = document.getElementById('aBubbles');
+    const eA = document.getElementById('aEvapLayer');
+    bB.innerHTML = ''; bA.innerHTML = ''; eA.innerHTML = '';
+    if (s1.tempB >= 99.95) {
+      for (const b of s1.bBubbles) {
+        const frac = (452 - b.y) / (452 - 258);
+        bB.appendChild(el('circle', {
+          cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: (b.rBase + frac * 6.5).toFixed(1),
+          fill: '#FFFFFF', 'fill-opacity': '0.55', stroke: '#C2410C', 'stroke-width': '1.6'
+        }));
+      }
+    }
+    if (aBoil) {
+      for (const b of s1.aBubbles) {
+        const frac = (396 - b.y) / Math.max(20, 396 - aSurfY);
+        bA.appendChild(el('circle', {
+          cx: b.x.toFixed(1), cy: b.y.toFixed(1), r: (b.rBase + frac * 5.2).toFixed(1),
+          fill: '#FFFFFF', 'fill-opacity': '0.6', stroke: '#0E7490', 'stroke-width': '1.6'
+        }));
+      }
+    }
+    for (const e of s1.aEvap) {
+      eA.appendChild(el('circle', {
+        cx: e.x.toFixed(1), cy: e.y.toFixed(1), r: '2.6',
+        fill: 'none', stroke: '#0E7490', 'stroke-width': '1.2', 'stroke-dasharray': '2 2'
+      }));
+    }
+
+    renderPlot1(bpA);
+  }
+
+  function renderPlot1(bpA) {
+    const svg = document.getElementById('plot2');
+    svg.innerHTML = '';
+    const L = 64, R = 24, T = 24, B = 52;
+    const W = 760 - L - R, H = 340 - T - B;
+    const yMin = 70, yMax = 105;
+    const xOf = t => L + (t / 8.0) * W;
+    const yOf = temp => T + H - ((temp - yMin) / (yMax - yMin)) * H;
+
+    for (let m = 0; m <= 8; m++) {
+      const x = xOf(m);
+      svg.appendChild(el('line', { x1: x, y1: T, x2: x, y2: T + H, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      svg.appendChild(el('line', { x1: x, y1: T + H, x2: x, y2: T + H + 6, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x, y: T + H + 24, 'text-anchor': 'middle', 'font-size': 15, fill: '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(m)));
+    }
+    for (let deg = 70; deg <= 105; deg += 5) {
+      const y = yOf(deg);
+      svg.appendChild(el('line', { x1: L, y1: y, x2: L + W, y2: y, stroke: '#E7E6E0', 'stroke-width': 1 }));
+      svg.appendChild(el('line', { x1: L - 6, y1: y, x2: L, y2: y, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x: L - 10, y: y + 5, 'text-anchor': 'end', 'font-size': 15, fill: '#4A4F57', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, String(deg)));
+    }
+
+    // 沸点参考线
+    svg.appendChild(el('line', { x1: L, y1: yOf(bpA), x2: L + W, y2: yOf(bpA), stroke: '#6B6F76', 'stroke-width': 1.5, 'stroke-dasharray': '8 6' }));
+    svg.appendChild(el('line', { x1: L, y1: T + H, x2: L + W + 12, y2: T + H, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    svg.appendChild(el('line', { x1: L, y1: T + H, x2: L, y2: T - 10, stroke: '#1C1F24', 'stroke-width': 1.5 }));
+    svg.appendChild(el('text', { x: L + 10, y: T + 6, 'font-size': 15, 'font-weight': 700, fill: '#1C1F24' }, 'T / ℃'));
+    svg.appendChild(el('text', { x: L + W - 8, y: T + H + 42, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 700, fill: '#1C1F24' }, 't / min'));
+
+    if (s1.pts.length >= 2) {
+      let dB = `M ${xOf(s1.pts[0].t).toFixed(1)} ${yOf(s1.pts[0].B).toFixed(1)}`;
+      let dA = `M ${xOf(s1.pts[0].t).toFixed(1)} ${yOf(s1.pts[0].A).toFixed(1)}`;
+      for (let i = 1; i < s1.pts.length; i++) {
+        dB += ` L ${xOf(s1.pts[i].t).toFixed(1)} ${yOf(s1.pts[i].B).toFixed(1)}`;
+        dA += ` L ${xOf(s1.pts[i].t).toFixed(1)} ${yOf(s1.pts[i].A).toFixed(1)}`;
+      }
+      // 双编码：B实线红橙，A虚线深青（灰度仍清晰可辨）
+      svg.appendChild(el('path', { d: dB, fill: 'none', stroke: '#C2410C', 'stroke-width': 3 }));
+      svg.appendChild(el('path', { d: dA, fill: 'none', stroke: '#0E7490', 'stroke-width': 3, 'stroke-dasharray': '8 6' }));
+    }
+
+    const last = s1.pts[s1.pts.length - 1];
+    svg.appendChild(el('circle', { cx: xOf(last.t), cy: yOf(last.B), r: 5, fill: '#C2410C', stroke: '#FFFFFF', 'stroke-width': 2 }));
+    svg.appendChild(el('circle', { cx: xOf(last.t), cy: yOf(last.A), r: 5, fill: '#0E7490', stroke: '#FFFFFF', 'stroke-width': 2 }));
+    svg.appendChild(el('text', { x: L + 16, y: T + 32, 'font-size': 15, 'font-weight': 700, fill: '#C2410C' }, '—— 大烧杯 B（外水）'));
+    svg.appendChild(el('text', { x: L + 190, y: T + 32, 'font-size': 15, 'font-weight': 700, fill: '#0E7490' }, '- - - 小烧杯 A（内液）'));
+  }
+
+  /* ==================== 5. 交互与生命周期 ==================== */
+  function resetTab0() {
+    const cfg = PRESETS[s0.preset];
+    s0.running = false; s0.startedOnce = false; s0.done = false;
+    s0.tMin = 0; s0.temp = cfg.t0; s0.meshHeat = 1.0; s0.offTimer = 0;
+    s0.pts = [{ t: 0, T: cfg.t0 }];
+    s0.tableVals = { 0: cfg.t0 };
+    document.querySelectorAll('#tbl1Row td').forEach(td => {
+      const m = Number(td.dataset.m);
+      td.textContent = m === 0 ? String(cfg.t0) : '—';
+      td.classList.remove('flash');
+    });
+    document.getElementById('rev1').classList.remove('open');
+    document.getElementById('btnPlay0').textContent = '▶ 开始';
+    initBubbles0();
+    renderTab0();
+  }
+
+  function resetTab1() {
+    s1.running = false; s1.startedOnce = false; s1.done = false;
+    s1.tMin = 0; s1.tempB = 88; s1.tempA = 84; s1.levelA = 122;
+    s1.pts = [{ t: 0, B: 88, A: 84 }];
+    document.getElementById('rev2').classList.remove('open');
+    document.getElementById('btnPlay1').textContent = '▶ 开始';
+    initBubbles1();
+    renderTab1();
+  }
+
+  function switchTab(idx) {
+    if (idx === activeTab) return;
+    // 离开旧 Tab 暂停计时但保留状态
+    if (activeTab === 0 && s0.running) {
+      s0.running = false;
+      document.getElementById('btnPlay0').textContent = '▶ 继续';
+    } else if (activeTab === 1 && s1.running) {
+      s1.running = false;
+      document.getElementById('btnPlay1').textContent = '▶ 继续';
+    }
+    activeTab = idx;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.tab) === idx));
+    document.getElementById('panel0').classList.toggle('on', idx === 0);
+    document.getElementById('panel1').classList.toggle('on', idx === 1);
+    document.getElementById('ctl0').classList.toggle('on', idx === 0);
+    document.getElementById('ctl1').classList.toggle('on', idx === 1);
+    document.getElementById('rev1').classList.remove('open');
+    document.getElementById('rev2').classList.remove('open');
+    if (idx === 0) renderTab0(); else renderTab1();
+  }
+
+  function togglePlay() {
+    if (activeTab === 0) {
+      if (s0.done) resetTab0();
+      s0.running = !s0.running;
+      if (s0.running) s0.startedOnce = true;
+      document.getElementById('btnPlay0').textContent = s0.running ? '⏸ 暂停' : (s0.startedOnce ? '▶ 继续' : '▶ 开始');
+    } else {
+      if (s1.done) resetTab1();
+      s1.running = !s1.running;
+      if (s1.running) s1.startedOnce = true;
+      document.getElementById('btnPlay1').textContent = s1.running ? '⏸ 暂停' : (s1.startedOnce ? '▶ 继续' : '▶ 开始');
+    }
+    syncLoop();
+  }
+
+  function syncLoop() {
+    const needRun = !document.hidden && ((activeTab === 0 && s0.running) || (activeTab === 1 && s1.running));
+    if (needRun && !rafId) {
+      lastTs = performance.now();
+      rafId = requestAnimationFrame(tick);
+    } else if (!needRun && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  }
+
+  function tick(ts) {
+    rafId = null;
+    const dt = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (activeTab === 0 && s0.running) {
+      stepTab0(dt);
+      renderTab0();
+      if (!s0.running) document.getElementById('btnPlay0').textContent = '↺ 重做';
+    } else if (activeTab === 1 && s1.running) {
+      stepTab1(dt);
+      renderTab1();
+      if (!s1.running) document.getElementById('btnPlay1').textContent = '↺ 重做';
+    }
+    syncLoop();
+  }
+
+  // 事件绑定
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(Number(b.dataset.tab))));
+  document.getElementById('btnPlay0').addEventListener('click', togglePlay);
+  document.getElementById('btnPlay1').addEventListener('click', togglePlay);
+  document.getElementById('btnReset0').addEventListener('click', resetTab0);
+  document.getElementById('btnReset1').addEventListener('click', resetTab1);
+  document.getElementById('btnResetTop').addEventListener('click', () => { if (activeTab === 0) resetTab0(); else resetTab1(); });
+  document.getElementById('btnFullTop').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.querySelectorAll('#segSpd0 button').forEach(b => b.addEventListener('click', () => {
+    s0.speed = Number(b.dataset.spd);
+    document.querySelectorAll('#segSpd0 button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  document.querySelectorAll('#segSpd1 button').forEach(b => b.addEventListener('click', () => {
+    s1.speed = Number(b.dataset.spd);
+    document.querySelectorAll('#segSpd1 button').forEach(x => x.classList.toggle('on', x === b));
+  }));
+  document.querySelectorAll('#segPreset button').forEach(b => b.addEventListener('click', () => {
+    s0.preset = b.dataset.pre;
+    document.querySelectorAll('#segPreset button').forEach(x => x.classList.toggle('on', x === b));
+    resetTab0();
+  }));
+  document.querySelectorAll('#segFire button').forEach(b => b.addEventListener('click', () => {
+    s0.fire = b.dataset.fire;
+    document.querySelectorAll('#segFire button').forEach(x => x.classList.toggle('on', x === b));
+    renderTab0();
+  }));
+  document.getElementById('btnLid').addEventListener('click', (e) => {
+    s0.lid = !s0.lid;
+    e.currentTarget.classList.toggle('on', s0.lid);
+    e.currentTarget.textContent = s0.lid ? '带孔纸板 ✓' : '无纸板';
+    renderTab0();
+  });
+  document.querySelectorAll('#segDraw button').forEach(b => b.addEventListener('click', () => {
+    s0.draw = b.dataset.draw;
+    document.querySelectorAll('#segDraw button').forEach(x => x.classList.toggle('on', x === b));
+    renderTab0();
+  }));
+  document.querySelectorAll('#segLiqA button').forEach(b => b.addEventListener('click', () => {
+    s1.liq = b.dataset.liq;
+    document.querySelectorAll('#segLiqA button').forEach(x => x.classList.toggle('on', x === b));
+    resetTab1();
+  }));
+
+  document.querySelectorAll('.gw-reveal .rev-hd').forEach(btn => btn.addEventListener('click', () => {
+    btn.closest('.gw-reveal').classList.toggle('open');
+  }));
+
+  addEventListener('keydown', (e) => {
+    if (e.key === '1') switchTab(0);
+    else if (e.key === '2') switchTab(1);
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') {
+      document.getElementById(activeTab === 0 ? 'rev1' : 'rev2').classList.toggle('open');
+    } else if (e.key === '0') {
+      const now = Date.now();
+      if (activeTab === 0) {
+        if (now - resetConfirm0 < 1200) { resetTab0(); resetConfirm0 = 0; } else resetConfirm0 = now;
+      } else {
+        if (now - resetConfirm1 < 1200) { resetTab1(); resetConfirm1 = 0; } else resetConfirm1 = now;
+      }
+    } else if ((e.key === 'f' || e.key === 'F') && document.documentElement.classList.contains('is-standalone')) {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (s0.running) { s0.running = false; document.getElementById('btnPlay0').textContent = '▶ 继续'; }
+      if (s1.running) { s1.running = false; document.getElementById('btnPlay1').textContent = '▶ 继续'; }
+      syncLoop();
+    }
+  });
+  addEventListener('pagehide', () => { s0.running = false; s1.running = false; syncLoop(); });
+
+  renderZoomTicks();
+  initBubbles0();
+  initBubbles1();
+  renderTab0();
+})();
+</script>
+</body>
+</html>
