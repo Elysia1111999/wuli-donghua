@@ -205,8 +205,8 @@ html.is-embedded .gw-tabs-inline{display:flex}
 
 /* 1366 窄屏或低高度自适应 */
 @media (max-width:1400px),(max-height:780px){
-  .gw-ctl{min-height:52px;padding:4px 10px;gap:6px}
-  .btn,.seg button,.tab-btn{min-height:40px;font-size:13px;padding:0 8px}
+  .gw-ctl{min-height:52px;padding:4px 8px;gap:5px}
+  .btn,.seg button,.tab-btn{min-height:40px;font-size:13px;padding:0 7px}
   .gw-read{padding:4px 8px}
   .gw-read .r-val{font-size:22px}
   .gw-read .r-sub{display:none}
@@ -503,6 +503,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
     <!-- Tab 1 控件 -->
     <div class="ctl-grp on" id="ctl0">
       <button type="button" class="btn on" id="btnPlay0">▶ 开始</button>
+      <button type="button" class="btn" id="btnJumpBoil" title="跳过升温，直接演示沸腾平台与火力/撤灯对比">直达沸腾</button>
       <div class="seg" id="segSpd0" aria-label="倍速">
         <button type="button" class="on" data-spd="1">1×</button>
         <button type="button" data-spd="2">2×</button>
@@ -1142,6 +1143,38 @@ html.is-embedded .gw-tabs-inline{display:flex}
     renderTab0();
   }
 
+  function jumpToBoiling() {
+    const cfg = PRESETS[s0.preset];
+    const calcT = (m) => {
+      if (s0.preset === 'guide99') return m <= 4 ? 90 + 2 * m : 99;
+      return Math.round(Math.min(cfg.bp, cfg.t0 + (cfg.bp - cfg.t0) * (m / 5)) * 10) / 10;
+    };
+    s0.done = false; s0.tMin = 5.0; s0.temp = cfg.bp;
+    s0.fire = 'normal'; s0.meshHeat = 1.0; s0.offTimer = 0;
+    document.querySelectorAll('#segFire button').forEach(x => x.classList.toggle('on', x.dataset.fire === 'normal'));
+    s0.pts = [];
+    for (let t = 0; t <= 5.0 + 1e-6; t += 0.25) {
+      s0.pts.push({ t: Math.round(t * 100) / 100, T: calcT(t) });
+    }
+    s0.tableVals = {};
+    for (let m = 0; m <= 5; m++) s0.tableVals[m] = calcT(m);
+    document.querySelectorAll('#tbl1Row td').forEach(td => {
+      const m = Number(td.dataset.m);
+      if (m <= 5) {
+        const v = s0.tableVals[m];
+        td.textContent = Number.isInteger(v) ? String(v) : v.toFixed(1);
+      } else {
+        td.textContent = '—';
+      }
+      td.classList.remove('flash');
+    });
+    initBubbles0();
+    s0.running = true; s0.startedOnce = true;
+    document.getElementById('btnPlay0').textContent = '⏸ 暂停';
+    renderTab0();
+    syncLoop();
+  }
+
   function resetTab1() {
     s1.running = false; s1.startedOnce = false; s1.done = false;
     s1.tMin = 0; s1.tempB = 88; s1.tempA = 84; s1.levelA = 122;
@@ -1218,6 +1251,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
   // 事件绑定
   document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(Number(b.dataset.tab))));
   document.getElementById('btnPlay0').addEventListener('click', togglePlay);
+  document.getElementById('btnJumpBoil').addEventListener('click', jumpToBoiling);
   document.getElementById('btnPlay1').addEventListener('click', togglePlay);
   document.getElementById('btnReset0').addEventListener('click', resetTab0);
   document.getElementById('btnReset1').addEventListener('click', resetTab1);
