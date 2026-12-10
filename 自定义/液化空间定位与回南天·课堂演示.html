@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>液化空间定位与回南天 · 课堂演示</title>
+<!-- 母版：M4(双Tab递进) + M1/M3(热蒸气显影主舞台+右侧判别与先猜后看)
+     物理模型与数据说明（请教师复核）：
+     1. 壶嘴三段（苏科版八上P102活动4.3）：紧贴壶嘴高温区为透明无色水蒸气（不可见）；稍远处遇冷空气放热液化成小水滴（「白气」）；高处小水滴扩散蒸发再消失；
+     2. 冰水杯 vs 热水杯（学以致用1＆活动一红茶例题）：冰水使外壁低于室温，杯外热空气水蒸气撞冷外壁→外壁凝珠；热水使内蒸气撞冷杯壁→内壁凝珠；
+     3. 盛夏开冰箱 vs 寒冬哈气（学以致用3）：开冰箱时是箱外热湿空气水蒸气遇冷气液化（冷白气微下沉）；冬天哈气是口腔热湿水蒸气遇外冷空气液化；
+     4. 回南天密封箱（精讲5）：初始24℃/96%；A球＞24℃干燥、B球＜24℃表面液化放热使箱温微升（24.0℃→25.8℃示意）、空气水蒸气减少使相对湿度下降（96%→82%示意）；
+     5. 青藏铁路热棒（教材P103图4-20＋教参P161～162）：冬季冻土热＞气温，下端液氨吸热汽化上升至顶端散热片液化放热并沿壁回流；夏季气温＞冻土温，上端受热液氨全处于气态不向下导热（单向导热）。
+     快捷键：1/2 切Tab｜Space 开始/暂停｜R 先猜后看｜0 双击重置｜F 独立态全屏｜←/→ 交由整合版外壳切课 -->
+<script>
+(() => {
+  const sp = new URLSearchParams(location.search);
+  let emb = false;
+  try { emb = window.self !== window.top; } catch (e) { emb = true; }
+  if (sp.get('embed') === '1') emb = true;
+  if (sp.get('standalone') === '1') emb = false;
+  document.documentElement.classList.add(emb ? 'is-embedded' : 'is-standalone');
+})();
+</script>
+<style>
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+  --tnum-font:Consolas,"Microsoft YaHei","微软雅黑",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0;overflow:hidden}
+body{
+  background:var(--bg-0);color:var(--ink-1);
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:16px;line-height:1.5;-webkit-tap-highlight-color:transparent;
+}
+.num{font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+button{font-family:inherit;color:var(--ink-1)}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.btn.on:focus-visible,.tab-btn.on:focus-visible,.seg button.on:focus-visible{outline-color:var(--ink-1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.gw-app{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--bg-0)}
+html.is-embedded .gw-app{padding:0;gap:0;background:var(--bg-stage)}
+
+/* 顶栏：仅独立态显示 */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-top h1{margin:0;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-sep{width:1px;height:22px;background:var(--line-1);flex:0 0 auto}
+.gw-tabs{display:flex;gap:0}
+.tab-btn{
+  min-height:40px;padding:0 12px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;margin-left:-1px;
+}
+.tab-btn:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.tab-btn:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.tab-btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+.top-sp{flex:1}
+.btn{
+  min-height:44px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:15px;font-weight:500;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.gw-top .btn{min-height:40px}
+@media (hover:hover){.btn:hover,.tab-btn:hover,.seg button:hover{background:var(--bg-1)}.btn.on:hover,.tab-btn.on:hover,.seg button.on:hover{background:var(--accent-hover)}}
+.btn:active,.tab-btn:active,.seg button:active{background:var(--bg-sunken)}
+.btn.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+
+/* 主区 */
+.gw-main{flex:1;min-height:0;display:flex;flex-direction:column}
+.panel{display:none;flex:1;min-height:0}
+.panel.on{display:flex;flex-direction:column;gap:8px}
+html.is-embedded .panel.on{padding:8px}
+
+/* 控制条 */
+.gw-ctl{
+  flex:0 0 auto;min-height:56px;padding:6px 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+}
+html.is-embedded .gw-ctl{border-left:0;border-right:0;border-bottom:0;border-radius:0}
+.ctl-sep{width:2px;height:28px;background:var(--line-2);flex:0 0 auto}
+html.is-standalone .gw-tabs-inline,html.is-standalone .tab-sep{display:none}
+html.is-embedded .gw-tabs-inline{display:flex}
+.ctl-grp{display:none;align-items:center;gap:8px;flex-wrap:wrap;flex:1;min-width:0}
+.ctl-grp.on{display:flex}
+.ctl-sp{flex:1}
+.seg{display:flex}
+.seg button{
+  min-height:44px;padding:0 11px;border:1px solid var(--line-2);background:#fff;
+  font-size:14px;font-weight:500;cursor:pointer;margin-left:-1px;white-space:nowrap;
+}
+.seg button:first-child{margin-left:0;border-top-left-radius:var(--r-2);border-bottom-left-radius:var(--r-2)}
+.seg button:last-child{border-top-right-radius:var(--r-2);border-bottom-right-radius:var(--r-2)}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;position:relative;z-index:1}
+
+/* 左主舞台 58% + 右侧判别区 42% */
+.split-grid{flex:1;min-height:0;display:grid;grid-template-columns:58fr 42fr;gap:12px}
+.gw-stage{
+  min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px;display:flex;flex-direction:column;overflow:hidden;position:relative;
+}
+.gw-stage svg{display:block;width:100%;height:100%;max-height:100%}
+
+.side-col{min-height:0;display:flex;flex-direction:column;gap:8px}
+.gw-read{
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:8px 12px;display:flex;flex-direction:column;gap:4px;
+}
+.gw-read .r-lbl{font-size:14px;font-weight:700;color:var(--ink-2)}
+.gw-read .r-val{font-size:20px;font-weight:700;line-height:1.3;color:var(--ink-1)}
+.gw-read .r-sub{font-size:14px;color:var(--ink-2)}
+.r-hot{color:var(--hot)!important}.r-cold{color:var(--cold)!important}.r-ok{color:var(--ok)!important}.r-accent{color:var(--accent)!important}
+
+.rule-card{
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;
+}
+.rule-title{font-size:15px;font-weight:700;color:var(--ink-1)}
+.rule-list{margin:0;padding-left:20px;font-size:15px;color:var(--ink-2);display:flex;flex-direction:column;gap:4px}
+.legend-row{display:flex;gap:14px;flex-wrap:wrap;padding-top:4px;border-top:1px solid var(--line-1);font-size:14px;color:var(--ink-2)}
+.leg-item{display:inline-flex;align-items:center;gap:6px}
+.leg-dot-vapor{width:12px;height:12px;border-radius:50%;border:1.5px dashed var(--hot);display:inline-block}
+.leg-dot-drop{width:12px;height:12px;border-radius:50%;background:var(--cold);border:1.5px solid var(--ink-1);display:inline-block}
+
+.gw-reveal{
+  flex:0 0 auto;background:var(--bg-1);border:1px dashed var(--line-2);border-radius:var(--r-2);overflow:hidden;
+}
+.gw-reveal button.rev-hd{
+  width:100%;min-height:44px;padding:6px 12px;border:0;background:transparent;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  cursor:pointer;text-align:left;font-size:15px;font-weight:700;color:var(--ink-1);
+}
+.gw-reveal.open{border-style:solid;border-color:var(--accent);border-left-width:3px;background:var(--accent-weak)}
+.rev-ans{display:none;padding:0 12px 8px;font-size:15px;font-weight:700;color:var(--accent)}
+.gw-reveal.open .rev-ans{display:block}
+.rev-hint{font-size:13px;font-weight:500;color:var(--ink-3);white-space:nowrap}
+
+.read-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.num-big{font-size:26px;font-weight:700;font-family:var(--tnum-font);font-variant-numeric:tabular-nums}
+
+@media (max-width:1400px),(max-height:780px){
+  .gw-ctl{min-height:52px;padding:4px 8px;gap:5px}
+  .btn,.seg button,.tab-btn{min-height:40px;font-size:13px;padding:0 7px}
+  .gw-read{padding:6px 10px}
+  .gw-read .r-val{font-size:18px}
+  .num-big{font-size:22px}
+  .rule-list{font-size:14px}
+  .gw-reveal button.rev-hd{min-height:40px;font-size:14px}
+  .rev-ans{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="gw-app">
+  <header class="gw-top">
+    <h1>液化空间定位与回南天</h1>
+    <div class="top-sep"></div>
+    <nav class="gw-tabs" aria-label="子演示切换">
+      <button type="button" class="tab-btn on" data-tab="0">① 热蒸气撞冷面 · 空间定位</button>
+      <button type="button" class="tab-btn" data-tab="1">② 回南天密封箱 · 青藏热棒</button>
+    </nav>
+    <div class="top-sp"></div>
+    <button type="button" class="btn" id="btnResetTop" title="快捷键：双击 0">↺ 重置</button>
+    <button type="button" class="btn" id="btnFullTop" title="快捷键：F">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- ==================== TAB 1：热蒸气撞冷面 · 空间定位 ==================== -->
+    <section class="panel on" id="panel0" aria-label="热蒸气撞冷面空间定位">
+      <div class="split-grid">
+        <div class="gw-stage">
+          <svg id="svg1" viewBox="0 0 840 680" preserveAspectRatio="xMidYMid meet" aria-label="液化空间定位演示"></svg>
+        </div>
+
+        <div class="side-col">
+          <div class="gw-read">
+            <span class="r-lbl">热源水蒸气在哪一侧（无色看不见）</span>
+            <span class="r-val r-hot" id="p1HotSide">水壶内部（喷出贴近壶嘴处）</span>
+          </div>
+          <div class="gw-read">
+            <span class="r-lbl">遇冷面在哪（放热液化发生处）</span>
+            <span class="r-val r-cold" id="p1ColdFace">壶嘴上方稍远处较冷的空气</span>
+          </div>
+          <div class="gw-read">
+            <span class="r-lbl">眼睛看到的「白气 / 水珠」位置</span>
+            <span class="r-val r-accent" id="p1Result">壶嘴上方稍远处（贴嘴口反而看不见）</span>
+          </div>
+
+          <div class="rule-card">
+            <div class="rule-title">名师拆解步步看</div>
+            <ol class="rule-list" id="p1Steps"></ol>
+            <div class="legend-row">
+              <span class="leg-item"><span class="leg-dot-vapor"></span>显影无色水蒸气（气体）</span>
+              <span class="leg-item"><span class="leg-dot-drop"></span>液化后小水滴（白气/水珠）</span>
+            </div>
+          </div>
+
+          <div class="gw-reveal" id="rev1">
+            <button type="button" class="rev-hd">
+              <span id="rev1Q">▸ 先猜后看：贴近壶嘴为什么反倒看不见「白气」？</span>
+              <span class="rev-hint">点击或按 R 揭晓</span>
+            </button>
+            <div class="rev-ans" id="rev1A">紧贴壶嘴处温度高，刚喷出的是无色透明的水蒸气（肉眼看不见）；离嘴稍远遇冷空气才放热液化成小水滴（「白气」）；再往高处又蒸发消失。</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2：回南天密封箱 + 青藏热棒 ==================== -->
+    <section class="panel" id="panel1" aria-label="回南天密封箱与青藏热棒">
+      <div class="split-grid">
+        <div class="gw-stage">
+          <svg id="svg2" viewBox="0 0 840 680" preserveAspectRatio="xMidYMid meet" aria-label="回南天与热棒演示"></svg>
+        </div>
+
+        <div class="side-col">
+          <div class="read-grid-2" id="p2ReadsGrid">
+            <div class="gw-read">
+              <span class="r-lbl" id="p2L1">左箱（高温铁球 A）</span>
+              <span class="num-big r-hot" id="p2V1">24.0 ℃ · 96%</span>
+              <span class="r-sub" id="p2S1">铁球＞24 ℃，表面干燥</span>
+            </div>
+            <div class="gw-read">
+              <span class="r-lbl" id="p2L2">右箱（低温铁球 B）</span>
+              <span class="num-big r-cold" id="p2V2">24.0 ℃ · 96%</span>
+              <span class="r-sub" id="p2S2">铁球＜24 ℃，即将凝珠</span>
+            </div>
+          </div>
+
+          <div class="gw-read">
+            <span class="r-lbl" id="p2KeyLbl">核心变化推演</span>
+            <span class="r-val r-ok" id="p2KeyVal">水蒸气遇冷液化放热 → 箱内温度上升、湿度下降</span>
+          </div>
+
+          <div class="rule-card">
+            <div class="rule-title" id="p2RuleTitle">回南天实验要点（精讲 5）</div>
+            <ol class="rule-list" id="p2Steps"></ol>
+          </div>
+
+          <div class="gw-reveal" id="rev2">
+            <button type="button" class="rev-hd">
+              <span id="rev2Q">▸ 先猜后看：湿铁球那只箱子里，温度示数和相对湿度分别怎么变？</span>
+              <span class="rev-hint">点击或按 R 揭晓</span>
+            </button>
+            <div class="rev-ans" id="rev2A">选 B 球出汗；水蒸气在冷球 B 上液化放出热量，使箱内温度示数「上升」；同时空气中水蒸气减少，相对湿度示数「下降」！</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-ctl">
+    <div class="gw-tabs gw-tabs-inline" aria-label="子演示切换">
+      <button type="button" class="tab-btn on" data-tab="0">① 空间定位</button>
+      <button type="button" class="tab-btn" data-tab="1">② 回南天/热棒</button>
+    </div>
+    <div class="ctl-sep tab-sep"></div>
+
+    <!-- Tab 1 控制条 -->
+    <div class="ctl-grp on" id="ctl0">
+      <button type="button" class="btn on" id="btnPlay0">⏸ 暂停</button>
+      <div class="seg" id="segSc0" aria-label="场景切换">
+        <button type="button" class="on" data-sc="kettle">壶嘴三段（精讲1）</button>
+        <button type="button" data-sc="cups">冰水杯 vs 热水杯</button>
+        <button type="button" data-sc="fridge">开冰箱 vs 哈白气</button>
+      </div>
+      <button type="button" class="btn on" id="btnVapor">显影无色水蒸气 ✓</button>
+      <div class="ctl-sp"></div>
+      <button type="button" class="btn" id="btnReset0">↺ 重置</button>
+    </div>
+
+    <!-- Tab 2 控制条 -->
+    <div class="ctl-grp" id="ctl1">
+      <button type="button" class="btn on" id="btnPlay1">⏸ 暂停</button>
+      <div class="seg" id="segSc1" aria-label="模式切换">
+        <button type="button" class="on" data-sc="box">回南天密封箱（精讲5）</button>
+        <button type="button" data-sc="rod">青藏铁路热棒（P103）</button>
+      </div>
+      <div class="seg" id="segSeason" aria-label="热棒季节" hidden>
+        <button type="button" class="on" data-season="winter">冬季散热（护冻土）</button>
+        <button type="button" data-season="summer">夏季停传热（单向）</button>
+      </div>
+      <div class="ctl-sp"></div>
+      <button type="button" class="btn" id="btnReset1">↺ 重置</button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+
+  let activeTab = 0;
+  let rafId = null;
+  let lastTs = 0;
+  let resetConfirm = 0;
+
+  const s0 = { running: true, sc: 'kettle', showVapor: true, t: 0 };
+  const s1 = { running: true, sc: 'box', season: 'winter', t: 0, prog: 0 };
+
+  const SC0_INFO = {
+    kettle: {
+      hot: '水壶内部与紧贴壶嘴高温区（透明水蒸气）',
+      cold: '壶嘴上方稍远处较冷的室内空气',
+      res: '白气在「稍远处」出现，紧贴壶嘴处反而看不见',
+      steps: [
+        '1. 近嘴区温度高：水蒸气未液化，无色透明看不见',
+        '2. 稍远处遇冷空气：水蒸气放热液化成小水滴（「白气」）',
+        '3. 高处散入干空气：小水滴又蒸发变回水蒸气而消失'
+      ],
+      rq: '▸ 先猜后看：紧贴壶嘴为什么反倒看不见「白气」？',
+      ra: '紧贴壶嘴处温度高，刚喷出的是无色透明的水蒸气（看不见）；离嘴稍远遇冷空气才放热液化成小水滴（「白气」）；再往上又蒸发消失。'
+    },
+    cups: {
+      hot: '左：杯外热空气的水蒸气 ｜ 右：杯内热水的热蒸气',
+      cold: '左：冰水使玻璃杯外壁变冷 ｜ 右：常温杯壁比开水冷',
+      res: '左（冰水）：水珠长在「外壁」｜ 右（热水）：水珠长在「内壁」',
+      steps: [
+        '1. 冰块不会渗穿玻璃！冰水杯外壁水珠来自杯外空气',
+        '2. 热水杯内高温水蒸气上升，撞上较冷杯壁/杯盖内侧凝珠',
+        '3. 万能口诀：哪一侧热，水蒸气就在哪一侧，撞冷壁就长珠'
+      ],
+      rq: '▸ 先猜后看：冰水杯和热水杯都在出雾，水珠各自长在哪一壁？',
+      ra: '冰水杯在「外壁」（杯外热空气水蒸气遇冷壁液化）；热水杯在「内壁」（杯内热蒸气遇冷壁液化）。'
+    },
+    fridge: {
+      hot: '左：冰箱外夏天湿热空气 ｜ 右：人口腔内热湿水蒸气',
+      cold: '左：冰箱门打开涌出的冷空气 ｜ 右：户外寒冷空气',
+      res: '左（开冰箱）：箱外水蒸气液化下沉 ｜ 右（哈气）：口腔水蒸气液化',
+      steps: [
+        '1. 盛夏开冰箱：冷空气往外涌，碰上「冰箱外」热蒸气成白气',
+        '2. 冰凉白气密度比周围热空气略大，所以往往略向下沉',
+        '3. 寒冬户外呼气：「口腔内」热蒸气呼出撞上冷空气立刻液化'
+      ],
+      rq: '▸ 先猜后看：开冰箱的「白气」和冬天哈的「白气」，水蒸气各从哪来？',
+      ra: '盛夏开冰箱是「冰箱外」的水蒸气液化；寒冬呼气是「口腔内」的水蒸气液化！两者的共同点都是水蒸气遇冷放热液化。'
+    }
+  };
+
+  function syncSide0() {
+    const info = SC0_INFO[s0.sc];
+    document.getElementById('p1HotSide').textContent = info.hot;
+    document.getElementById('p1ColdFace').textContent = info.cold;
+    document.getElementById('p1Result').textContent = info.res;
+    const ul = document.getElementById('p1Steps');
+    ul.innerHTML = '';
+    info.steps.forEach(txt => {
+      const li = document.createElement('li'); li.textContent = txt; ul.appendChild(li);
+    });
+    document.getElementById('rev1Q').textContent = info.rq;
+    document.getElementById('rev1A').textContent = info.ra;
+    document.getElementById('rev1').classList.remove('open');
+  }
+
+  function syncSide1() {
+    const isBox = s1.sc === 'box';
+    document.getElementById('segSeason').hidden = isBox;
+    const ul = document.getElementById('p2Steps');
+    ul.innerHTML = '';
+    if (isBox) {
+      document.getElementById('p2L1').textContent = '左箱（高温铁球 A）';
+      document.getElementById('p2L2').textContent = '右箱（低温铁球 B）';
+      document.getElementById('p2KeyLbl').textContent = '核心变化推演（精讲 5）';
+      document.getElementById('p2RuleTitle').textContent = '回南天实验要点（精讲 5）';
+      [
+        '1. 空气中水蒸气遇冷放热才液化，故水珠只在低温铁球 B 上凝结',
+        '2. 水蒸气液化向外放热 → 右箱内空气温度计示数「上升」',
+        '3. 部分水蒸气变成水珠脱离空气 → 相对湿度示数「下降」',
+        '4. 推论：回南天地板/墙壁总是「低于」暖湿空气温度'
+      ].forEach(txt => { const li = document.createElement('li'); li.textContent = txt; ul.appendChild(li); });
+      document.getElementById('rev2Q').textContent = '▸ 先猜后看：湿铁球那只箱子里，温度示数和相对湿度分别怎么变？';
+      document.getElementById('rev2A').textContent = '铁球 B 表面出现水珠；因水蒸气液化放热，温度示数「上升」；同时水蒸气减少，相对湿度示数「下降」；回南天墙地温度「低于」空气。';
+    } else {
+      const isWin = s1.season === 'winter';
+      document.getElementById('p2L1').textContent = '下端（埋入冻土）';
+      document.getElementById('p2L2').textContent = '上端（露在高原空气中）';
+      document.getElementById('p2V1').textContent = isWin ? '冻土热 → 液氨汽化' : '冻土 ＜ 气温';
+      document.getElementById('p2V2').textContent = isWin ? '冷空气 → 气氨液化' : '氨全在顶端气态';
+      document.getElementById('p2S1').textContent = isWin ? '吸走冻土热量（汽化吸热）' : '无液氨回流，停止循环';
+      document.getElementById('p2S2').textContent = isWin ? '向高空放热并流回底端' : '热量不会顺着热棒传给冻土';
+      document.getElementById('p2KeyLbl').textContent = '热棒单向导热机制（教材 P103）';
+      document.getElementById('p2KeyVal').textContent = isWin ? '冬季不耗电「把冻土热量搬到高空放掉」' : '夏季自动断路「不把外部热量传进冻土」';
+      document.getElementById('p2RuleTitle').textContent = '青藏铁路热棒工作要点（请教师复核）';
+      [
+        '1. 管内灌有极易汽化的「液态氨」，密闭无电源',
+        '2. 冬季气温极低：下端吸冻土热「汽化」上升，上端遇冷「液化放热」后回流',
+        '3. 夏季气温高：液态氨在管内全部处于气态，无法对流把热往下带，冻土保持冻结'
+      ].forEach(txt => { const li = document.createElement('li'); li.textContent = txt; ul.appendChild(li); });
+      document.getElementById('rev2Q').textContent = '▸ 先猜后看：夏天太阳晒着散热片，热棒会把热传进冻土吗？';
+      document.getElementById('rev2A').textContent = '不会！夏季上端温度高于下端，氨气停在上方不液化也不回流，热棒只做「向上单向搬运热」，冻土不会融化。';
+    }
+    document.getElementById('rev2').classList.remove('open');
+  }
+
+  /* ==================== SVG 渲染 Tab 1 ==================== */
+  function drawVaporParticles(svg, list, t, color) {
+    if (!s0.showVapor) return;
+    list.forEach((p, i) => {
+      const phase = ((t * p.spd + i * 0.27) % 1);
+      const x = p.x0 + (p.x1 - p.x0) * phase + Math.sin(phase * 6 + i) * 4;
+      const y = p.y0 + (p.y1 - p.y0) * phase;
+      svg.appendChild(el('circle', {
+        cx: x.toFixed(1), cy: y.toFixed(1), r: 5.5,
+        fill: 'none', stroke: color, 'stroke-width': 1.8, 'stroke-dasharray': '3 2'
+      }));
+    });
+  }
+
+  function renderTab0() {
+    const svg = document.getElementById('svg1');
+    svg.innerHTML = '';
+    const t = s0.t;
+
+    if (s0.sc === 'kettle') {
+      // 壶嘴三段图
+      svg.appendChild(el('rect', { x: 40, y: 24, width: 760, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+      // 三段背景带（纯色浅框）
+      svg.appendChild(el('rect', { x: 452, y: 62, width: 320, height: 148, rx: 6, fill: '#FFFFFF', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x: 472, y: 96, 'font-size': 18, 'font-weight': 700, fill: '#4A4F57' }, '③ 上段：小水滴扩散蒸发'));
+      svg.appendChild(el('text', { x: 472, y: 128, 'font-size': 16, fill: '#4A4F57' }, '散到干燥空气中 → 又变回无色气体'));
+      svg.appendChild(el('text', { x: 472, y: 158, 'font-size': 16, 'font-weight': 700, fill: '#1D5FA6' }, '结论：「白气」逐渐消失看不见'));
+
+      svg.appendChild(el('rect', { x: 452, y: 228, width: 320, height: 158, rx: 6, fill: '#E6EEF7', stroke: '#1D5FA6', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 472, y: 262, 'font-size': 18, 'font-weight': 700, fill: '#1D5FA6' }, '② 中段（稍远处）：白气出现！'));
+      svg.appendChild(el('text', { x: 472, y: 294, 'font-size': 16, fill: '#1C1F24' }, '冷水气降温 → 放热液化成小水滴'));
+      svg.appendChild(el('text', { x: 472, y: 324, 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, '眼睛看到的「白气」= 小水滴！'));
+
+      svg.appendChild(el('rect', { x: 452, y: 404, width: 320, height: 148, rx: 6, fill: '#FDF3E1', stroke: '#C2410C', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x: 472, y: 438, 'font-size': 18, 'font-weight': 700, fill: '#C2410C' }, '① 紧贴壶嘴：看不见区'));
+      svg.appendChild(el('text', { x: 472, y: 470, 'font-size': 16, fill: '#1C1F24' }, '刚喷出温度很高，来不及液化'));
+      svg.appendChild(el('text', { x: 472, y: 500, 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, '全是无色透明水蒸气（肉眼看不见）'));
+
+      // 简化电热水壶（左下方）
+      svg.appendChild(el('rect', { x: 90, y: 476, width: 210, height: 148, rx: 8, fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 3 }));
+      svg.appendChild(el('rect', { x: 96, y: 526, width: 198, height: 92, fill: '#F6DCCB' }));
+      svg.appendChild(el('text', { x: 138, y: 580, 'font-size': 20, 'font-weight': 700, fill: '#C2410C' }, '100 ℃ 沸水'));
+      // 壶嘴
+      svg.appendChild(el('path', { d: 'M300 500 L356 446 L372 464 L300 546 Z', fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 3 }));
+      svg.appendChild(el('line', { x1: 356, y1: 446, x2: 372, y2: 464, stroke: '#1C1F24', 'stroke-width': 3 }));
+
+      // 连线指示
+      svg.appendChild(el('line', { x1: 375, y1: 432, x2: 452, y2: 478, stroke: '#C2410C', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+      svg.appendChild(el('line', { x1: 375, y1: 300, x2: 452, y2: 300, stroke: '#1D5FA6', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+      svg.appendChild(el('line', { x1: 375, y1: 140, x2: 452, y2: 140, stroke: '#6B6F76', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
+
+      // 动画粒子：近嘴区透明水蒸气
+      const vapors1 = Array.from({ length: 10 }, (_, i) => ({ x0: 352 + (i % 3) * 10, y0: 450, x1: 344 + (i % 4) * 12, y1: 372, spd: 0.45 }));
+      drawVaporParticles(svg, vapors1, t, '#C2410C');
+
+      // 中段小水滴（「白气」）
+      for (let i = 0; i < 24; i++) {
+        const ph = (t * 0.35 + i * 0.13) % 1;
+        const y = 368 - ph * 165;
+        const x = 358 + Math.sin(ph * 5 + i) * 28 + ((i % 5) - 2) * 8;
+        const r = ph < 0.7 ? 5.5 : (5.5 * (1 - (ph - 0.7) / 0.3) + 1.5);
+        svg.appendChild(el('circle', {
+          cx: x.toFixed(1), cy: y.toFixed(1), r: r.toFixed(1),
+          fill: ph < 0.8 ? '#0E7490' : '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 1.2
+        }));
+      }
+      // 上段蒸发回水蒸气
+      const vapors2 = Array.from({ length: 8 }, (_, i) => ({ x0: 336 + i * 9, y0: 196, x1: 316 + i * 14, y1: 78, spd: 0.35 }));
+      drawVaporParticles(svg, vapors2, t, '#6B6F76');
+
+    } else if (s0.sc === 'cups') {
+      // 冰水杯 vs 热水杯同屏对照
+      // 左卡片：冰水杯（外壁水珠）
+      svg.appendChild(el('rect', { x: 32, y: 24, width: 376, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#0E7490', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 220, y: 66, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#0E7490' }, '冰水杯：水珠在【外壁】'));
+      svg.appendChild(el('text', { x: 220, y: 98, 'text-anchor': 'middle', 'font-size': 16, fill: '#4A4F57' }, '杯外热空气水蒸气 → 撞冷外壁液化'));
+
+      svg.appendChild(el('rect', { x: 140, y: 240, width: 160, height: 260, fill: '#D9EAF2' }));
+      // 冰块
+      svg.appendChild(el('rect', { x: 162, y: 268, width: 42, height: 34, rx: 4, fill: '#FFFFFF', stroke: '#0E7490', 'stroke-width': 2 }));
+      svg.appendChild(el('rect', { x: 222, y: 282, width: 44, height: 32, rx: 4, fill: '#FFFFFF', stroke: '#0E7490', 'stroke-width': 2 }));
+      svg.appendChild(el('path', { d: 'M134 192 L140 206 L140 500 L300 500 L300 206 L306 192', fill: 'none', stroke: '#1C1F24', 'stroke-width': 3.5 }));
+      svg.appendChild(el('text', { x: 220, y: 400, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#0E7490' }, '冰水 ~2 ℃'));
+      svg.appendChild(el('text', { x: 220, y: 432, 'text-anchor': 'middle', 'font-size': 15, fill: '#4A4F57' }, '（冰不会穿透玻璃）'));
+
+      // 外壁水珠（随时间微增）
+      for (let i = 0; i < 10; i++) {
+        const dy = 248 + (i % 5) * 46;
+        const dx = i < 5 ? 131 : 309;
+        const r = 4.2 + Math.sin(t * 2 + i) * 1.1;
+        svg.appendChild(el('circle', { cx: dx, cy: dy, r: r.toFixed(1), fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      svg.appendChild(el('text', { x: 120, y: 350, 'text-anchor': 'end', 'font-size': 16, 'font-weight': 700, fill: '#1D5FA6' }, '外壁出汗'));
+
+      // 外侧热蒸气撞向外壁
+      const vapLeft = [
+        { x0: 56, y0: 270, x1: 128, y1: 290, spd: 0.4 },
+        { x0: 52, y0: 390, x1: 128, y1: 370, spd: 0.45 },
+        { x0: 382, y0: 270, x1: 312, y1: 295, spd: 0.42 },
+        { x0: 386, y0: 390, x1: 312, y1: 375, spd: 0.38 }
+      ];
+      drawVaporParticles(svg, vapLeft, t, '#C2410C');
+
+      // 右卡片：热水杯（内壁水珠）
+      svg.appendChild(el('rect', { x: 432, y: 24, width: 376, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#C2410C', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 620, y: 66, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#C2410C' }, '热水杯：水珠在【内壁】'));
+      svg.appendChild(el('text', { x: 620, y: 98, 'text-anchor': 'middle', 'font-size': 16, fill: '#4A4F57' }, '杯内热水蒸气上升 → 撞冷内壁液化'));
+
+      svg.appendChild(el('rect', { x: 540, y: 340, width: 160, height: 160, fill: '#F6DCCB' }));
+      svg.appendChild(el('path', { d: 'M534 192 L540 206 L540 500 L700 500 L700 206 L706 192', fill: 'none', stroke: '#1C1F24', 'stroke-width': 3.5 }));
+      // 加盖玻璃片
+      svg.appendChild(el('rect', { x: 524, y: 184, width: 192, height: 10, rx: 2, fill: '#D9EAF2', stroke: '#1C1F24', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 620, y: 428, 'text-anchor': 'middle', 'font-size': 20, 'font-weight': 700, fill: '#C2410C' }, '热水 ~95 ℃'));
+
+      // 内壁与盖底水珠
+      for (let i = 0; i < 8; i++) {
+        const dx = 552 + i * 19;
+        svg.appendChild(el('circle', { cx: dx, cy: 199, r: (4 + Math.sin(t * 2 + i) * 1).toFixed(1), fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      for (let i = 0; i < 4; i++) {
+        svg.appendChild(el('circle', { cx: 546, cy: 230 + i * 24, r: 4.2, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+        svg.appendChild(el('circle', { cx: 694, cy: 230 + i * 24, r: 4.2, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      svg.appendChild(el('text', { x: 620, y: 542, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, '内侧水蒸气撞上冷玻璃片/内壁'));
+
+      const vapRight = Array.from({ length: 7 }, (_, i) => ({ x0: 556 + i * 20, y0: 332, x1: 556 + i * 20, y1: 204, spd: 0.45 }));
+      drawVaporParticles(svg, vapRight, t, '#C2410C');
+
+    } else {
+      // 盛夏开冰箱 vs 寒冬哈白气
+      svg.appendChild(el('rect', { x: 32, y: 24, width: 376, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#0E7490', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 220, y: 66, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#0E7490' }, '盛夏开冰箱门'));
+      svg.appendChild(el('text', { x: 220, y: 96, 'text-anchor': 'middle', 'font-size': 16, fill: '#4A4F57' }, '「冰箱外」热空气水蒸气遇冷液化'));
+      svg.appendChild(el('rect', { x: 96, y: 170, width: 150, height: 330, rx: 6, fill: '#D9EAF2', stroke: '#1C1F24', 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: 171, y: 310, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#0E7490' }, '冰箱内冷气'));
+      svg.appendChild(el('text', { x: 171, y: 340, 'text-anchor': 'middle', 'font-size': 16, fill: '#4A4F57' }, '（约 -18 ℃）'));
+      // 白气微向下沉
+      for (let i = 0; i < 16; i++) {
+        const ph = (t * 0.35 + i * 0.17) % 1;
+        const x = 248 + ph * 115;
+        const y = 260 + (i % 4) * 38 + ph * 95;
+        svg.appendChild(el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 5.5, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      svg.appendChild(el('text', { x: 260, y: 545, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, '冷白气较重 → 往下沉'));
+      const vapFr = [
+        { x0: 378, y0: 210, x1: 270, y1: 280, spd: 0.42 },
+        { x0: 382, y0: 330, x1: 270, y1: 350, spd: 0.45 }
+      ];
+      drawVaporParticles(svg, vapFr, t, '#C2410C');
+
+      // 右卡片：寒冬呼白气
+      svg.appendChild(el('rect', { x: 432, y: 24, width: 376, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#C2410C', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 620, y: 66, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#C2410C' }, '寒冬户外呼出「白气」'));
+      svg.appendChild(el('text', { x: 620, y: 96, 'text-anchor': 'middle', 'font-size': 16, fill: '#4A4F57' }, '「口腔内」热湿水蒸气遇冷空气液化'));
+      // 人侧面简化轮廓
+      svg.appendChild(el('circle', { cx: 520, cy: 310, r: 62, fill: '#FDF3E1', stroke: '#1C1F24', 'stroke-width': 2.5 }));
+      svg.appendChild(el('text', { x: 520, y: 316, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#C2410C' }, '约 37 ℃'));
+      svg.appendChild(el('text', { x: 720, y: 210, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#0E7490' }, '室外冷空气'));
+      const vapMouth = Array.from({ length: 6 }, (_, i) => ({ x0: 576, y0: 324, x1: 628, y1: 312 + (i - 2) * 10, spd: 0.5 }));
+      drawVaporParticles(svg, vapMouth, t, '#C2410C');
+      for (let i = 0; i < 16; i++) {
+        const ph = (t * 0.4 + i * 0.14) % 1;
+        const x = 626 + ph * 140;
+        const y = 310 + Math.sin(ph * 4 + i) * 26 - ph * 18;
+        svg.appendChild(el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 5, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      svg.appendChild(el('text', { x: 620, y: 545, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, '口腔热蒸气出来撞上外部冷空气'));
+    }
+  }
+
+  /* ==================== SVG 渲染 Tab 2 ==================== */
+  function renderTab1() {
+    const svg = document.getElementById('svg2');
+    svg.innerHTML = '';
+    const t = s1.t;
+
+    if (s1.sc === 'box') {
+      const k = Math.min(1, s1.prog); // 0 -> 1 经过液化过程
+      const tempB = 24.0 + 1.8 * k;
+      const rhB = 96 - 14 * k;
+      document.getElementById('p2V1').textContent = '24.0 ℃ · 96%';
+      document.getElementById('p2V2').textContent = tempB.toFixed(1) + ' ℃ · ' + Math.round(rhB) + '%';
+      document.getElementById('p2S1').textContent = '铁球＞24 ℃，表面保持干燥';
+      document.getElementById('p2S2').textContent = k > 0.2 ? '表面凝珠！放热升温、湿度降' : '铁球＜24 ℃，开始遇冷液化';
+      document.getElementById('p2KeyVal').textContent = '冷铁球 B 表面水珠↑ → 箱温上升(+' + (1.8 * k).toFixed(1) + '℃) · 湿度下降';
+
+      // 左箱 A
+      svg.appendChild(el('rect', { x: 34, y: 40, width: 372, height: 590, rx: 8, fill: '#F8F7F3', stroke: '#C2410C', 'stroke-width': 2.5 }));
+      svg.appendChild(el('text', { x: 220, y: 82, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#C2410C' }, '密封箱 A（高温铁球 ＞24 ℃）'));
+      svg.appendChild(el('rect', { x: 74, y: 112, width: 292, height: 66, rx: 6, fill: '#FFFFFF', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+      svg.appendChild(el('text', { x: 220, y: 152, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#1C1F24', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' }, '温湿计：24.0 ℃ ｜ 96%'));
+      svg.appendChild(el('circle', { cx: 220, cy: 360, r: 84, fill: '#F6DCCB', stroke: '#C2410C', 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: 220, y: 368, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#C2410C' }, '铁球 A（热）'));
+      svg.appendChild(el('text', { x: 220, y: 520, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#4A4F57' }, '高于室温 → 不会液化，表面干燥'));
+
+      // 右箱 B
+      svg.appendChild(el('rect', { x: 434, y: 40, width: 372, height: 590, rx: 8, fill: '#F8F7F3', stroke: '#0E7490', 'stroke-width': 2.5 }));
+      svg.appendChild(el('text', { x: 620, y: 82, 'text-anchor': 'middle', 'font-size': 21, 'font-weight': 700, fill: '#0E7490' }, '密封箱 B（低温铁球 ＜24 ℃）'));
+      svg.appendChild(el('rect', { x: 474, y: 112, width: 292, height: 66, rx: 6, fill: '#FFFFFF', stroke: '#1D5FA6', 'stroke-width': 2 }));
+      svg.appendChild(el('text', { x: 620, y: 152, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#1D5FA6', 'font-family': 'Consolas,Microsoft YaHei,sans-serif' },
+        '温湿计：' + tempB.toFixed(1) + ' ℃ ｜ ' + Math.round(rhB) + '%'));
+      svg.appendChild(el('circle', { cx: 620, cy: 360, r: 84, fill: '#D9EAF2', stroke: '#0E7490', 'stroke-width': 3 }));
+      svg.appendChild(el('text', { x: 620, y: 368, 'text-anchor': 'middle', 'font-size': 22, 'font-weight': 700, fill: '#0E7490' }, '铁球 B（冷）'));
+
+      // 球表面凝结水珠
+      for (let a = 0; a < 12; a++) {
+        const ang = (a / 12) * Math.PI * 2;
+        const dx = 620 + Math.cos(ang) * 84;
+        const dy = 360 + Math.sin(ang) * 84;
+        const r = 2 + k * 4.5;
+        svg.appendChild(el('circle', { cx: dx.toFixed(1), cy: dy.toFixed(1), r: r.toFixed(1), fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      if (k > 0.15) {
+        svg.appendChild(el('text', { x: 620, y: 492, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#C2410C' }, '水蒸气撞冷球 → 液化放热！'));
+        svg.appendChild(el('text', { x: 620, y: 526, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#0E7490' }, '温度示数↑ ｜ 相对湿度↓'));
+      }
+    } else {
+      // 青藏铁路热棒 P103
+      const isWin = s1.season === 'winter';
+      svg.appendChild(el('rect', { x: 32, y: 24, width: 776, height: 632, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+      // 天空与冻土分界
+      svg.appendChild(el('rect', { x: 34, y: 26, width: 772, height: 320, fill: isWin ? '#E6EEF7' : '#FDF3E1' }));
+      svg.appendChild(el('rect', { x: 34, y: 346, width: 772, height: 308, fill: '#E7E6E0' }));
+      svg.appendChild(el('line', { x1: 34, y1: 346, x2: 806, y2: 346, stroke: '#1C1F24', 'stroke-width': 2.5 }));
+      svg.appendChild(el('text', { x: 62, y: 70, 'font-size': 22, 'font-weight': 700, fill: isWin ? '#0E7490' : '#C2410C' },
+        isWin ? '青藏高原冬季：高空气温极低（＜冻土温）' : '青藏高原夏季：地表与空气温度较高（＞冻土温）'));
+      svg.appendChild(el('text', { x: 62, y: 624, 'font-size': 20, 'font-weight': 700, fill: '#1C1F24' }, '地下多年冻土层（需保持冻结，路基才稳固）'));
+
+      // 密闭热棒金属管
+      svg.appendChild(el('rect', { x: 354, y: 92, width: 56, height: 486, rx: 8, fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 3 }));
+      // 顶部散热片
+      for (let i = 0; i < 6; i++) {
+        svg.appendChild(el('rect', { x: 318, y: 108 + i * 24, width: 128, height: 8, rx: 2, fill: '#6B6F76', stroke: '#1C1F24', 'stroke-width': 1.2 }));
+      }
+      svg.appendChild(el('text', { x: 462, y: 158, 'font-size': 18, 'font-weight': 700, fill: '#1C1F24' }, '顶端散热片'));
+
+      if (isWin) {
+        // 下端液态氨池
+        svg.appendChild(el('rect', { x: 357, y: 472, width: 50, height: 103, fill: '#D9EAF2' }));
+        svg.appendChild(el('text', { x: 428, y: 520, 'font-size': 18, 'font-weight': 700, fill: '#C2410C' }, '① 下端：吸冻土热量 → 液氨汽化'));
+        svg.appendChild(el('text', { x: 462, y: 210, 'font-size': 18, 'font-weight': 700, fill: '#0E7490' }, '② 上端：遇冷空气 → 液化放热'));
+        svg.appendChild(el('text', { x: 428, y: 416, 'font-size': 17, 'font-weight': 700, fill: '#1D5FA6' }, '③ 液态氨沿内壁流回底端，循环搬热'));
+
+        // 上升气氨粒子（虚线空心）
+        for (let i = 0; i < 8; i++) {
+          const ph = (t * 0.45 + i * 0.125) % 1;
+          const y = 468 - ph * 330;
+          svg.appendChild(el('circle', { cx: 382, cy: y.toFixed(1), r: 5, fill: 'none', stroke: '#C2410C', 'stroke-width': 1.8, 'stroke-dasharray': '3 2' }));
+        }
+        // 回流液滴（贴管壁向下）
+        for (let i = 0; i < 6; i++) {
+          const ph = (t * 0.4 + i * 0.16) % 1;
+          const y = 148 + ph * 320;
+          svg.appendChild(el('circle', { cx: (i % 2 === 0 ? 363 : 401), cy: y.toFixed(1), r: 4, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1 }));
+        }
+        // 顶部向高空放热箭头
+        svg.appendChild(el('text', { x: 294, y: 176, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 700, fill: '#C2410C' }, '向高空放热 →'));
+      } else {
+        svg.appendChild(el('text', { x: 428, y: 230, 'font-size': 18, 'font-weight': 700, fill: '#C2410C' }, '液态氨全部汽化并停留在上端'));
+        svg.appendChild(el('text', { x: 428, y: 440, 'font-size': 18, 'font-weight': 700, fill: '#15803D' }, '无法液化回流 → 热量不向下传！'));
+        svg.appendChild(el('text', { x: 428, y: 478, 'font-size': 16, fill: '#4A4F57' }, '只出不进的「单向空调」，夏季保护冻土'));
+        for (let i = 0; i < 10; i++) {
+          const x = 365 + (i % 3) * 16;
+          const y = 128 + Math.floor(i / 3) * 32 + Math.sin(t * 3 + i) * 4;
+          svg.appendChild(el('circle', { cx: x, cy: y.toFixed(1), r: 5, fill: 'none', stroke: '#C2410C', 'stroke-width': 1.8, 'stroke-dasharray': '3 2' }));
+        }
+      }
+    }
+  }
+
+  function switchTab(idx) {
+    if (idx === activeTab) return;
+    if (activeTab === 0 && s0.running) { s0.running = false; document.getElementById('btnPlay0').textContent = '▶ 继续'; }
+    else if (activeTab === 1 && s1.running) { s1.running = false; document.getElementById('btnPlay1').textContent = '▶ 继续'; }
+    activeTab = idx;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', Number(b.dataset.tab) === idx));
+    document.getElementById('panel0').classList.toggle('on', idx === 0);
+    document.getElementById('panel1').classList.toggle('on', idx === 1);
+    document.getElementById('ctl0').classList.toggle('on', idx === 0);
+    document.getElementById('ctl1').classList.toggle('on', idx === 1);
+    if (idx === 0) renderTab0(); else renderTab1();
+    syncLoop();
+  }
+
+  function togglePlay() {
+    if (activeTab === 0) {
+      s0.running = !s0.running;
+      document.getElementById('btnPlay0').textContent = s0.running ? '⏸ 暂停' : '▶ 继续';
+    } else {
+      s1.running = !s1.running;
+      document.getElementById('btnPlay1').textContent = s1.running ? '⏸ 暂停' : '▶ 继续';
+    }
+    syncLoop();
+  }
+
+  function resetCur() {
+    if (activeTab === 0) { s0.t = 0; renderTab0(); }
+    else { s1.t = 0; s1.prog = 0; renderTab1(); }
+  }
+
+  function syncLoop() {
+    const need = !document.hidden && ((activeTab === 0 && s0.running) || (activeTab === 1 && s1.running));
+    if (need && !rafId) { lastTs = performance.now(); rafId = requestAnimationFrame(tick); }
+    else if (!need && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+  }
+
+  function tick(ts) {
+    rafId = null;
+    const dt = Math.min(0.08, Math.max(0, (ts - lastTs) / 1000));
+    lastTs = ts;
+    if (activeTab === 0 && s0.running) { s0.t += dt; renderTab0(); }
+    else if (activeTab === 1 && s1.running) {
+      s1.t += dt;
+      if (s1.sc === 'box') s1.prog = Math.min(1, s1.prog + dt * 0.22);
+      renderTab1();
+    }
+    syncLoop();
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(Number(b.dataset.tab))));
+  document.getElementById('btnPlay0').addEventListener('click', togglePlay);
+  document.getElementById('btnPlay1').addEventListener('click', togglePlay);
+  document.getElementById('btnReset0').addEventListener('click', resetCur);
+  document.getElementById('btnReset1').addEventListener('click', resetCur);
+  document.getElementById('btnResetTop').addEventListener('click', resetCur);
+  document.getElementById('btnFullTop').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.querySelectorAll('#segSc0 button').forEach(b => b.addEventListener('click', () => {
+    s0.sc = b.dataset.sc; s0.t = 0;
+    document.querySelectorAll('#segSc0 button').forEach(x => x.classList.toggle('on', x === b));
+    syncSide0(); renderTab0();
+  }));
+  document.getElementById('btnVapor').addEventListener('click', (e) => {
+    s0.showVapor = !s0.showVapor;
+    e.currentTarget.classList.toggle('on', s0.showVapor);
+    e.currentTarget.textContent = s0.showVapor ? '显影无色水蒸气 ✓' : '仅看白气/水珠';
+    renderTab0();
+  });
+  document.querySelectorAll('#segSc1 button').forEach(b => b.addEventListener('click', () => {
+    s1.sc = b.dataset.sc; s1.t = 0; s1.prog = 0;
+    document.querySelectorAll('#segSc1 button').forEach(x => x.classList.toggle('on', x === b));
+    syncSide1(); renderTab1();
+  }));
+  document.querySelectorAll('#segSeason button').forEach(b => b.addEventListener('click', () => {
+    s1.season = b.dataset.season; s1.t = 0;
+    document.querySelectorAll('#segSeason button').forEach(x => x.classList.toggle('on', x === b));
+    syncSide1(); renderTab1();
+  }));
+
+  document.querySelectorAll('.gw-reveal .rev-hd').forEach(btn => btn.addEventListener('click', () => {
+    btn.closest('.gw-reveal').classList.toggle('open');
+  }));
+
+  addEventListener('keydown', (e) => {
+    if (e.key === '1') switchTab(0);
+    else if (e.key === '2') switchTab(1);
+    else if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+    else if (e.key === 'r' || e.key === 'R') document.getElementById(activeTab === 0 ? 'rev1' : 'rev2').classList.toggle('open');
+    else if (e.key === '0') {
+      const now = Date.now();
+      if (now - resetConfirm < 1200) { resetCur(); resetConfirm = 0; } else resetConfirm = now;
+    } else if ((e.key === 'f' || e.key === 'F') && document.documentElement.classList.contains('is-standalone')) {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (s0.running) { s0.running = false; document.getElementById('btnPlay0').textContent = '▶ 继续'; }
+      if (s1.running) { s1.running = false; document.getElementById('btnPlay1').textContent = '▶ 继续'; }
+      syncLoop();
+    }
+  });
+  addEventListener('pagehide', () => { s0.running = false; s1.running = false; syncLoop(); });
+
+  syncSide0();
+  syncSide1();
+  renderTab0();
+  syncLoop();
+})();
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
 {
   "name": "初中物理动画",
   "short_name": "初中物理动画",
-  "description": "苏科版初中物理课堂交互演示（共 39 个演示，支持安装与离线运行）",
+  "description": "苏科版初中物理课堂交互演示（共 40 个演示，支持安装与离线运行）",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
