@@ -891,7 +891,7 @@ kbd{
 <p class="goal">空气→水（玻璃、钻石）、水→空气，调角度，找到临界角，看全反射。</p>
 <canvas id="cv14"></canvas>
 <div class="ctl">
-<label>介质 <select id="s14m"><option value="water">水 n=1.33</option><option value="glass">玻璃 n=1.50</option><option value="diamond">钻石 n=2.42</option></select></label>
+<label>介质 <select id="s14m"><option value="water">水 n=1.33</option><option value="glass">玻璃 n=1.50</option><option value="diamond">钻石 n=2.42</option></select>
 <label><input type="radio" name="dir14" value="in" checked>光从空气射入介质</label>
 <label><input type="radio" name="dir14" value="out">光从介质射入空气</label>
 <label>入射角 i <input type="range" id="r14i" min="0" max="89" step="0.1" value="35"><b id="v14i">35°</b></label>
@@ -979,21 +979,22 @@ kbd{
 <!-- 18 -->
 <section class="demo demo-a" id="fusion">
 <h2>3 物态变化：熔化与凝固</h2>
-<p class="goal">同时加热（或冷却）晶体与非晶体，温度-时间曲线实时画出。</p>
+<p class="goal">对比晶体与非晶体升温/降温曲线及微观粒子排列；支持切换冰（0 ℃）/ 海波（48 ℃）与撤去热源验证。</p>
 <canvas id="cv18"></canvas>
-<div class="ctl">
+<div class="ctl" style="gap:6px">
 <button id="b18go">▶ 开始</button>
 <button id="b18rs">↺ 重置</button>
-<label>过程 <select id="s18m"><option value="heat">加热：熔化</option><option value="cool">冷却：凝固</option></select></label>
-<label>快进 <input type="range" id="r18s" min="0.5" max="4" step="0.1" value="1.5"><b id="v18s">×1.5</b></label>
+<select id="s18c" aria-label="晶体"><option value="ice" selected>冰（0 ℃）</option><option value="hypo">海波（48 ℃）</option></select>
+<select id="s18m" aria-label="过程"><option value="heat">加热：熔化</option><option value="cool">冷却：凝固</option></select></label>
+<button id="b18heat">🔥 撤去热源</button>
+<label>快进 <input type="range" id="r18s" min="0.5" max="4" step="0.1" value="1.5" style="width:66px"><b id="v18s">×1.5</b></label>
 </div>
 <div class="readout" id="o18"></div>
 <details class="tips"><summary>教师提示 / 可以这样提问</summary><ul>
-<li>点开始前先让学生预测曲线形状，再对照。</li>
-<li>晶体曲线的水平段：问“这段时间还在加热吗？温度为什么不升？”——热量用来改变粒子排列。</li>
-<li>管内粒子：有规则排列的是晶体，固液共存时逐个“松动”，非晶体则是逐渐变得活跃。</li>
-<li>切换到“冷却：凝固”，对比凝固点和熔点相同。</li>
-<li>演示数据为教学示意（晶体取海波，熔点 48℃），不是实验测量值。</li>
+<li>默认「冰（0 ℃）」对齐教材 P105，可切换「海波（48 ℃）」对照课后习题；开始前先让学生预测两条曲线形状。</li>
+<li>进入红线水平平台段时，先问“温度没变，还在加热吗？”，再点击「🔥 撤去热源」5 秒验证：停止吸热则熔化立即暂停。</li>
+<li>观察左侧试管：晶体微粒规则排列，平台期吸的热用于拆散规则排列（固液共存），不用于升温；非晶体则逐渐松动变软。</li>
+<li>切换到「冷却：凝固」，对比同种晶体凝固点与熔点相同；演示数据为教学模型示意，请教师结合实拍视频讲解。</li>
 </ul></details>
 </section>
 
@@ -2438,75 +2439,130 @@ setHTML(out,h);
 
 /* ================= 18 物态变化 ================= */
 (function(){
-const cv=$('#cv18'),W=900,H=500,c=setup(cv,W,H);
-const Ca=T=>1.2+0.9*smooth(40,90,T);
+const cv=$('#cv18'),W=900,H=440,c=setup(cv,W,H);
+// 教学示意热学模型：冰（熔点0℃，范围-20~40℃）与海波（熔点48℃，范围0~110℃）
 const QMIN=-12,QMAX=130,DQ=0.05,n=Math.round((QMAX-QMIN)/DQ)+1,TA=new Float32Array(n),i0=Math.round(-QMIN/DQ);
+const Ca=T=>1.2+0.9*smooth(40,90,T);
 TA[i0]=25;for(let i=i0+1;i<n;i++)TA[i]=TA[i-1]+DQ/Ca(TA[i-1]);for(let i=i0-1;i>=0;i--)TA[i]=TA[i+1]-DQ/Ca(TA[i+1]);
-const Ta=Q=>{const x=(Math.min(QMAX,Math.max(QMIN,Q))-QMIN)/DQ,i=Math.floor(x);if(i>=n-1)return TA[n-1];return TA[i]+(TA[i+1]-TA[i])*(x-i);};
-const QaOf=T=>{for(let i=0;i<n;i++)if(TA[i]>=T)return QMIN+i*DQ;return QMAX;};
-const Tcry=Q=>Q<23?25+Q:(Q<=63?48:48+(Q-63)/1.2);
-const fcOf=Q=>Math.min(1,Math.max(0,(Q-23)/40));
-const P=10,QEND=120,QLOW=-10;
-let mode='heat',run=false,Qc=0,Qa=0,tm=0,hist=[],speed=1.5;
-const mkP=(seed)=>{const a=[];for(let r=0;r<8;r++)for(let k=0;k<6;k++)a.push({bx:15+14*k,by:235+14*r,jx:(Math.random()-.5)*10,jy:(Math.random()-.5)*10,ph1:Math.random()*6.28,ph2:Math.random()*6.28,f1:2+Math.random()*2.5,f2:2+Math.random()*2.5,rk:Math.random()});return a;};
+const TaHypo=Q=>{const x=(Math.min(QMAX,Math.max(QMIN,Q))-QMIN)/DQ,i=Math.floor(x);if(i>=n-1)return TA[n-1];return TA[i]+(TA[i+1]-TA[i])*(x-i);};
+const QaHypo=T=>{for(let i=0;i<n;i++)if(TA[i]>=T)return QMIN+i*DQ;return QMAX;};
+const TcryHypo=Q=>Q<23?25+Q:(Q<=63?48:48+(Q-63)/1.2);
+const fcHypo=Q=>Math.min(1,Math.max(0,(Q-23)/40));
+const TcryIce=Q=>Q<12?-10+Q*(10/12):(Q<=52?0:(Q-52)*0.58);
+const fcIce=Q=>Math.min(1,Math.max(0,(Q-12)/40));
+const TaIce=Q=>-10+0.36*Q+0.0005*Q*Math.max(0,Q);
+const P=10,TT=14;
+let cry='ice',mode='heat',run=false,heatOn=true,Qc=0,Qa=0,tm=0,hist=[],speed=1.5;
+const mkP=()=>{const a=[];for(let r=0;r<8;r++)for(let k=0;k<6;k++)a.push({bx:15+14*k,by:200+13*r,jx:(Math.random()-.5)*10,jy:(Math.random()-.5)*10,ph1:Math.random()*6.28,ph2:Math.random()*6.28,f1:2+Math.random()*2.5,f2:2+Math.random()*2.5,rk:Math.random()});return a;};
 const pc=mkP(),pa=mkP();
-const go=$('#b18go'),out=$('#o18');
-function reset(){mode=$('#s18m').value;run=false;tm=0;hist=[];go.textContent='▶ 开始';
-if(mode==='heat'){Qc=0;Qa=0;}else{Qc=63+(85-48)*1.2;Qa=QaOf(85);}
-hist.push({t:0,c:Tcry(Qc),a:Ta(Qa),pl:false});}
-function finished(){return mode==='heat'?Qc>=QEND:(Qc<=QLOW&&Qa<=QLOW);}
+const go=$('#b18go'),hb=$('#b18heat'),sc=$('#s18c'),sm=$('#s18m'),out=$('#o18');
+const cfg=()=>cry==='ice'?{Tm:0,TMIN:-20,TMAX:40,Tstep:10,QEND:100,QLOW:-10,Tcry:TcryIce,fcOf:fcIce,Ta:TaIce,label:'冰',solidCol:'#0284c7'}:{Tm:48,TMIN:0,TMAX:110,Tstep:20,QEND:120,QLOW:-10,Tcry:TcryHypo,fcOf:fcHypo,Ta:TaHypo,label:'海波',solidCol:'#1d4ed8'};
+function syncHeatBtn(){
+  if(mode==='cool'){hb.style.display='none';heatOn=true;}
+  else{hb.style.display='';hb.textContent=heatOn?'🔥 撤去热源':'🔥 恢复加热';hb.style.background=heatOn?'':'#B91C1C';hb.style.color=heatOn?'':'#fff';}
+}
+function reset(){
+  cry=sc.value;mode=sm.value;run=false;heatOn=true;tm=0;hist=[];go.textContent='▶ 开始';
+  const C=cfg();
+  if(mode==='heat'){Qc=0;Qa=0;}
+  else if(cry==='ice'){Qc=52+25/0.58;Qa=78;}
+  else{Qc=63+(85-48)*1.2;Qa=QaHypo(85);}
+  const pl=cry==='ice'?(Qc>12&&Qc<52):(Qc>23&&Qc<63);
+  hist.push({t:0,c:C.Tcry(Qc),a:C.Ta(Qa),pl});
+  syncHeatBtn();
+}
+function finished(){const C=cfg();return mode==='heat'?Qc>=C.QEND:(Qc<=C.QLOW&&Qa<=C.QLOW);}
 go.onclick=()=>{if(finished()){reset();}run=!run;go.textContent=run?'⏸ 暂停':'▶ 开始';};
-$('#b18rs').onclick=reset;$('#s18m').onchange=reset;
+hb.onclick=()=>{if(mode!=='heat')return;heatOn=!heatOn;if(!heatOn&&!run){run=true;go.textContent='⏸ 暂停';}syncHeatBtn();};
+$('#b18rs').onclick=reset;sc.onchange=reset;sm.onchange=reset;
 $('#r18s').addEventListener('input',e=>{speed=+e.target.value;$('#v18s').textContent='×'+speed.toFixed(1);});
 reset();
-const X0=440,X1=870,Y0=420,Y1=60,TMAX=110,TT=14;
-const gx=t=>X0+t/TT*(X1-X0),gy=T=>Y0-T/TMAX*(Y0-Y1);
-function tube(x0,pts,fcFn,Tcur,isCry,t){
-// 试管
-c.save();c.fillStyle='rgba(255,255,255,.7)';c.strokeStyle='#4A4F57';c.lineWidth=3;c.beginPath();c.moveTo(x0,165);c.lineTo(x0,315);c.arc(x0+50,315,50,Math.PI,0,true);c.lineTo(x0+100,165);c.fill();c.stroke();c.restore();
-const fc=fcFn,fa=smooth(40,90,Tcur);
-for(const p of pts){let ox,oy,col;
-if(isCry){const liq=p.rk<fc;const A=liq?5+Math.max(0,Tcur-48)/12:0.8+Math.max(0,Tcur-10)/40;
-ox=A*Math.sin(p.f1*t+p.ph1)*(liq?1.2:1);oy=A*Math.sin(p.f2*t+p.ph2)*(liq?1.2:1);col=liq?'#06b6d4':'#1d4ed8';ox+=p.bx;oy+=p.by;}
-else{const A=0.8+6*fa;ox=p.bx+p.jx+A*Math.sin(p.f1*t+p.ph1);oy=p.by+p.jy+A*Math.sin(p.f2*t+p.ph2);
-const r=Math.round(194+(245-194)*fa),g=Math.round(65+(158-65)*fa),b=Math.round(12+(11-12)*fa);col='rgb('+r+','+g+','+b+')';}
-c.fillStyle=col;c.beginPath();c.arc(x0+ox,oy,4.5,0,7);c.fill();}}
+const X0=448,X1=874,Y0=376,Y1=70;
+const gx=t=>X0+Math.min(TT,t)/TT*(X1-X0);
+function tube(x0,pts,fcFn,Tcur,isCry,t,C){
+  c.save();c.fillStyle='rgba(255,255,255,.78)';c.strokeStyle='#4A4F57';c.lineWidth=3;c.beginPath();c.moveTo(x0,136);c.lineTo(x0,278);c.arc(x0+50,278,50,Math.PI,0,true);c.lineTo(x0+100,136);c.fill();c.stroke();c.restore();
+  const fc=fcFn,fa=cry==='ice'?smooth(-4,28,Tcur):smooth(40,90,Tcur);
+  for(const p of pts){let ox,oy,col;
+    if(isCry){const liq=p.rk<fc;const A=liq?5+Math.max(0,Tcur-C.Tm)/12:0.8+Math.max(0,Tcur-(C.Tm-35))/40;
+      ox=A*Math.sin(p.f1*t+p.ph1)*(liq?1.2:1);oy=A*Math.sin(p.f2*t+p.ph2)*(liq?1.2:1);col=liq?'#06b6d4':C.solidCol;ox+=p.bx;oy+=p.by;}
+    else{const A=0.8+6*fa;ox=p.bx+p.jx+A*Math.sin(p.f1*t+p.ph1);oy=p.by+p.jy+A*Math.sin(p.f2*t+p.ph2);
+      const r=Math.round(194+(245-194)*fa),g=Math.round(65+(158-65)*fa),b=Math.round(12+(11-12)*fa);col='rgb('+r+','+g+','+b+')';}
+    c.fillStyle=col;c.beginPath();c.arc(x0+ox,oy,4.5,0,7);c.fill();}
+}
 demos.d18={draw(t,dt){
-if(run){const dm=(dt||0.016)*speed,dq=P*dm;
-if(mode==='heat'){Qc=Math.min(QEND,Qc+dq);Qa=Math.min(QEND,Qa+dq);}else{Qc=Math.max(QLOW,Qc-dq);Qa=Math.max(QLOW,Qa-dq);}
-tm+=dm;hist.push({t:tm,c:Tcry(Qc),a:Ta(Qa),pl:Qc>23&&Qc<63});
-if(finished()){run=false;go.textContent='▶ 再来一次';}}
-const Tcr=Tcry(Qc),Tam=Ta(Qa),fc=fcOf(Qc);
-c.fillStyle='#fff';c.fillRect(0,0,W,H);
-// 烧杯
-c.fillStyle=mode==='heat'?'rgba(254,215,170,.55)':'rgba(186,230,253,.7)';c.fillRect(32,160,316,218);
-c.strokeStyle='#64748b';c.lineWidth=3;c.beginPath();c.moveTo(30,130);c.lineTo(30,380);c.lineTo(350,380);c.lineTo(350,130);c.stroke();
-tx(c,mode==='heat'?'热水浴加热':'冷水浴冷却',190,150,{al:'center',col:'#64748b',b:1});
-if(run||true){if(mode==='heat'){const fl=run?1+0.15*Math.sin(t*16):0.5;for(let k=0;k<5;k++){const x=90+k*55;c.fillStyle='#C2410C';c.beginPath();c.moveTo(x-12,425);c.quadraticCurveTo(x,385-18*fl,x+12,425);c.fill();c.fillStyle='#fde047';c.beginPath();c.moveTo(x-6,425);c.quadraticCurveTo(x,402-8*fl,x+6,425);c.fill();}}
-else{for(let k=0;k<4;k++){c.fillStyle='rgba(125,211,252,.85)';c.fillRect(75+k*62,392,38,30);c.strokeStyle='#0C8599';c.lineWidth=1.5;c.strokeRect(75+k*62,392,38,30);}tx(c,'冰块',190,440,{al:'center',col:'#0369a1'});}}
-tube(60,pc,fc,Tcr,true,t);tube(200,pa,0,Tam,false,t);
-tx(c,'晶体（海波）',110,128,{al:'center',b:1,col:'#1d4ed8'});tx(c,'非晶体（石蜡）',250,128,{al:'center',b:1,col:'#C2410C'});
-tx(c,Tcr.toFixed(1)+' ℃',110,182,{al:'center',b:1,size:16,col:'#1d4ed8'});tx(c,Tam.toFixed(1)+' ℃',250,182,{al:'center',b:1,size:16,col:'#C2410C'});
-const stC=fc<=0?'固态':(fc>=1?'液态':'固液共存'),fa=smooth(40,90,Tam),stA=fa<0.08?'固态':(fa>0.92?'液态':'变软（固液之间）');
-tx(c,stC,110,462,{al:'center',b:1,col:'#1d4ed8'});tx(c,stA,250,462,{al:'center',b:1,col:'#C2410C'});
-// 图表
-c.strokeStyle='#e5e7eb';c.lineWidth=1;for(let T=0;T<=100;T+=20){ln(c,X0,gy(T),X1,gy(T),'#e5e7eb',1);tx(c,T+'',X0-8,gy(T)+4,{al:'right',size:12,col:'#64748b'});}
-for(let k=0;k<=TT;k+=2){ln(c,gx(k),Y0,gx(k),Y1,'#f1f5f9',1);tx(c,k+'',gx(k),Y0+16,{al:'center',size:12,col:'#64748b'});}
-ln(c,X0,Y0,X1,Y0,'#6B6F76',2);ln(c,X0,Y0,X0,Y1-6,'#6B6F76',2);
-tx(c,'时间 t / min',X1,Y0+36,{al:'right',col:'#6B6F76'});tx(c,'温度 T / ℃',X0-34,Y1-14,{col:'#6B6F76'});
-tx(c,mode==='heat'?'熔化曲线':'凝固曲线',X0+110,Y1-14,{b:1,size:16});
-if(hist.some(p=>p.pl)){ln(c,X0,gy(48),X1,gy(48),'#93c5fd',1.5,[6,5]);tx(c,(mode==='heat'?'熔点 ':'凝固点 ')+'48 ℃',X1,gy(48)-6,{al:'right',col:'#1D5FA6',size:13});}
-const pl=(key,col)=>{c.save();c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='round';c.beginPath();hist.forEach((p,i)=>i?c.lineTo(gx(p.t),gy(p[key])):c.moveTo(gx(p.t),gy(p[key])));c.stroke();c.restore();};
-pl('a','#ea580c');pl('c','#1D5FA6');
-// 平台高亮
-c.save();c.strokeStyle='#C92A2A';c.lineWidth=5;c.beginPath();let on=false;hist.forEach(p=>{if(p.pl){on?c.lineTo(gx(p.t),gy(p.c)):c.moveTo(gx(p.t),gy(p.c));on=true;}else on=false;});c.stroke();c.restore();
-const last=hist[hist.length-1];
-c.fillStyle='#1D5FA6';c.beginPath();c.arc(gx(last.t),gy(last.c),5,0,7);c.fill();c.fillStyle='#ea580c';c.beginPath();c.arc(gx(last.t),gy(last.a),5,0,7);c.fill();
-tx(c,'● 晶体',X1-150,Y1+6,{col:'#1D5FA6',b:1});tx(c,'● 非晶体',X1-80,Y1+6,{col:'#ea580c',b:1});
-let h='时间 <b>'+tm.toFixed(1)+' min</b>　晶体 <b>'+Tcr.toFixed(1)+' ℃（'+stC+'）</b>　非晶体 <b>'+Tam.toFixed(1)+' ℃（'+stA+'）</b>';
-if(fc>0&&fc<1)h+='<br>晶体正在'+(mode==='heat'?'熔化：持续吸热，温度保持在熔点 48 ℃ 不变（红色水平段）':'凝固：持续放热，温度保持在凝固点 48 ℃ 不变（红色水平段）');
-else h+='<br>晶体有固定的熔点；非晶体没有固定熔点，边'+(mode==='heat'?'吸热边升温，逐渐变软变稀':'放热边降温，逐渐变硬')+'。';
-setHTML(out,h);
+  const C=cfg();
+  const gy=T=>Y0-(T-C.TMIN)/(C.TMAX-C.TMIN)*(Y0-Y1);
+  if(run){
+    const dm=(dt||0.016)*speed;
+    if(mode==='heat'){
+      if(heatOn){const dq=P*dm;Qc=Math.min(C.QEND,Qc+dq);Qa=Math.min(C.QEND,Qa+dq);tm=Math.min(TT,tm+dm);}
+      else{tm=Math.min(TT,tm+dm*0.35);}
+    }else{
+      const dq=P*dm;Qc=Math.max(C.QLOW,Qc-dq);Qa=Math.max(C.QLOW,Qa-dq);tm=Math.min(TT,tm+dm);
+    }
+    const inPlat=cry==='ice'?(Qc>12&&Qc<52):(Qc>23&&Qc<63);
+    hist.push({t:tm,c:C.Tcry(Qc),a:C.Ta(Qa),pl:inPlat});
+    if(finished()||(tm>=TT)){run=false;go.textContent=finished()?'▶ 再来一次':'▶ 开始';}
+  }
+  const Tcr=C.Tcry(Qc),Tam=C.Ta(Qa),fc=C.fcOf(Qc);
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle=mode==='heat'?'rgba(254,215,170,.55)':'rgba(186,230,253,.7)';c.fillRect(32,130,316,208);
+  c.strokeStyle='#64748b';c.lineWidth=3;c.beginPath();c.moveTo(30,104);c.lineTo(30,340);c.lineTo(350,340);c.lineTo(350,104);c.stroke();
+  tx(c,mode==='heat'?(heatOn?'热水浴加热':'已撤去热源（停止加热）'):'冷水浴冷却',190,122,{al:'center',col:(!heatOn&&mode==='heat')?'#B91C1C':'#64748b',b:1});
+  if(mode==='heat'){
+    if(heatOn){const fl=run?1+0.15*Math.sin(t*16):0.5;for(let k=0;k<5;k++){const x=90+k*55;c.fillStyle='#C2410C';c.beginPath();c.moveTo(x-12,384);c.quadraticCurveTo(x,345-16*fl,x+12,384);c.fill();c.fillStyle='#fde047';c.beginPath();c.moveTo(x-6,384);c.quadraticCurveTo(x,362-8*fl,x+6,384);c.fill();}}
+    else{c.fillStyle='#FEF2F2';c.strokeStyle='#B91C1C';c.lineWidth=2;c.fillRect(32,348,316,38);c.strokeRect(32,348,316,38);tx(c,'停止吸热 → 熔化立即暂停！',190,372,{al:'center',b:1,size:15,col:'#B91C1C'});}
+  }else{
+    for(let k=0;k<4;k++){c.fillStyle='rgba(125,211,252,.85)';c.fillRect(75+k*62,352,38,28);c.strokeStyle='#0C8599';c.lineWidth=1.5;c.strokeRect(75+k*62,352,38,28);}
+    tx(c,'冰块冷却环境',190,398,{al:'center',col:'#0369a1'});
+  }
+  tube(60,pc,fc,Tcr,true,t,C);tube(200,pa,0,Tam,false,t,C);
+  tx(c,'晶体（'+C.label+'）',110,98,{al:'center',b:1,col:C.solidCol});tx(c,'非晶体（石蜡）',250,98,{al:'center',b:1,col:'#C2410C'});
+  tx(c,Tcr.toFixed(1)+' ℃',110,152,{al:'center',b:1,size:16,col:C.solidCol});tx(c,Tam.toFixed(1)+' ℃',250,152,{al:'center',b:1,size:16,col:'#C2410C'});
+  const stC=fc<=0?'固态':(fc>=1?'液态':'固液共存'),fa=cry==='ice'?smooth(-4,28,Tam):smooth(40,90,Tam),stA=fa<0.08?'固态':(fa>0.92?'液态':'变软（固液之间）');
+  tx(c,stC,110,418,{al:'center',b:1,col:C.solidCol});tx(c,stA,250,418,{al:'center',b:1,col:'#C2410C'});
+  c.strokeStyle='#e5e7eb';c.lineWidth=1;
+  for(let T=C.TMIN;T<=C.TMAX;T+=C.Tstep){ln(c,X0,gy(T),X1,gy(T),T===0&&cry==='ice'?'#bae6fd':'#e5e7eb',T===0&&cry==='ice'?1.8:1);tx(c,T+'',X0-8,gy(T)+4,{al:'right',size:12,col:'#64748b'});}
+  for(let k=0;k<=TT;k+=2){ln(c,gx(k),Y0,gx(k),Y1,'#f1f5f9',1);tx(c,k+'',gx(k),Y0+16,{al:'center',size:12,col:'#64748b'});}
+  ln(c,X0,Y0,X1,Y0,'#6B6F76',2);ln(c,X0,Y0,X0,Y1-8,'#6B6F76',2);
+  tx(c,'时间 t / min',X1,Y0+36,{al:'right',col:'#6B6F76'});tx(c,'温度 T / ℃',X0-6,Y1-18,{al:'right',col:'#6B6F76'});
+  tx(c,(mode==='heat'?'熔化曲线':'凝固曲线')+'（'+C.label+' vs 石蜡）',X0+165,Y1-42,{b:1,size:16});
+  if(hist.some(p=>p.pl)){
+    ln(c,X0,gy(C.Tm),X1,gy(C.Tm),'#93c5fd',1.5,[6,5]);
+    tx(c,(mode==='heat'?'熔点 ':'凝固点 ')+C.Tm+' ℃',X1,gy(C.Tm)-6,{al:'right',col:'#1D5FA6',size:13,b:1});
+  }
+  const pIdx1=hist.findIndex(p=>p.pl);
+  let pIdx2=-1;
+  if(pIdx1>=0){for(let i=pIdx1;i<hist.length;i++){if(!hist[i].pl){pIdx2=i;break;}}}
+  const last=hist[hist.length-1];
+  if(pIdx1>=0){
+    const t1=hist[pIdx1].t;
+    ln(c,gx(t1),Y0,gx(t1),Y1,'#94a3b8',1.5,[6,5]);
+    tx(c,mode==='heat'?'固态':'液态',Math.max(X0+20,(X0+gx(t1))/2),Y1-10,{al:'center',size:13,b:1,col:'#4A4F57'});
+    const xEnd=pIdx2>=0?gx(hist[pIdx2].t):gx(last.t);
+    if(pIdx2>=0){
+      const t2=hist[pIdx2].t;
+      ln(c,gx(t2),Y0,gx(t2),Y1,'#94a3b8',1.5,[6,5]);
+      if(gx(last.t)-gx(t2)>24)tx(c,mode==='heat'?'液态':'固态',(gx(t2)+gx(last.t))/2,Y1-10,{al:'center',size:13,b:1,col:'#4A4F57'});
+    }
+    if(xEnd-gx(t1)>44){
+      tx(c,'固液共存',(gx(t1)+xEnd)/2,Y1-10,{al:'center',size:13,b:1,col:'#B91C1C'});
+    }
+  }
+  const pl=(key,col)=>{c.save();c.strokeStyle=col;c.lineWidth=2.5;c.lineJoin='round';c.beginPath();hist.forEach((p,i)=>i?c.lineTo(gx(p.t),gy(p[key])):c.moveTo(gx(p.t),gy(p[key])));c.stroke();c.restore();};
+  pl('a','#ea580c');pl('c',C.solidCol);
+  c.save();c.strokeStyle='#C92A2A';c.lineWidth=5;c.beginPath();let on=false;hist.forEach(p=>{if(p.pl){on?c.lineTo(gx(p.t),gy(p.c)):c.moveTo(gx(p.t),gy(p.c));on=true;}else on=false;});c.stroke();c.restore();
+  c.fillStyle=C.solidCol;c.beginPath();c.arc(gx(last.t),gy(last.c),5,0,7);c.fill();c.fillStyle='#ea580c';c.beginPath();c.arc(gx(last.t),gy(last.a),5,0,7);c.fill();
+  tx(c,'● 晶体（'+C.label+'）',X1-215,Y1+14,{col:C.solidCol,b:1,size:13});tx(c,'● 非晶体',X1-90,Y1+14,{col:'#ea580c',b:1,size:13});
+  if(mode==='heat'&&!heatOn){
+    c.fillStyle='#FEF2F2';c.strokeStyle='#B91C1C';c.lineWidth=1.8;c.fillRect(X0,6,X1-X0,26);c.strokeRect(X0,6,X1-X0,26);
+    tx(c,'已撤去热源：停止吸热 → 温度停滞、熔化立即暂停！',(X0+X1)/2,24,{al:'center',b:1,size:14,col:'#B91C1C'});
+  }
+  let h='时间 <b>'+tm.toFixed(1)+' min</b>　'+C.label+' <b>'+Tcr.toFixed(1)+' ℃（'+stC+'）</b>　石蜡 <b>'+Tam.toFixed(1)+' ℃（'+stA+'）</b>';
+  if(mode==='heat'&&!heatOn)h+='<br><span style="color:#B91C1C;font-weight:700">已撤去热源（停止吸热）：熔化进程立即暂停，证明晶体熔化必须「达到熔点＋继续吸热」。</span>';
+  else if(fc>0&&fc<1)h+='<br>晶体正在'+(mode==='heat'?'熔化：持续吸热，温度保持在熔点 '+C.Tm+' ℃ 不变（红色水平段 · 固液共存）':'凝固：持续放热，温度保持在凝固点 '+C.Tm+' ℃ 不变（红色水平段 · 固液共存）');
+  else h+='<br>晶体有固定'+(mode==='heat'?'熔点':'凝固点')+'（'+C.label+' '+C.Tm+' ℃）；非晶体没有固定'+(mode==='heat'?'熔点':'凝固点')+'，边'+(mode==='heat'?'吸热边升温，逐渐变软变稀':'放热边降温，逐渐变硬')+'（请教师复核）。';
+  setHTML(out,h);
 }};
 })();
 
@@ -5863,7 +5919,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261210-9d22ca4d66";
+  const BUILD_VER = "20261215-df067d8fcf";
   const DEMO_CNT = 40;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
