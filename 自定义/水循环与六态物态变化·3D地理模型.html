@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>水循环与六态物态变化 · 3D 地理模型</title>
+<!-- 版式母版：M2 左侧3D地理剖面主舞台 + 右侧六态三角联动与解读栏 + 底部操作台 | 快捷键：Space播放/暂停 0重置 R切换标注 F全屏 | 模型说明：教学示意水循环与六态吸放热（请教师复核） -->
+<style>
+:root{
+  --bg-0:#EEEDE8;
+  --bg-1:#F8F7F3;
+  --bg-stage:#FFFFFF;
+  --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC;
+  --line-2:#B4B1A6;
+  --ink-1:#1C1F24;
+  --ink-2:#4A4F57;
+  --ink-3:#6B6F76;
+  --accent:#1D5FA6;
+  --accent-hover:#174E8A;
+  --accent-weak:#E6EEF7;
+  --hot:#C2410C;
+  --cold:#0E7490;
+  --danger:#B91C1C;
+  --ok:#15803D;
+  --amber-ink:#B45309;
+  --amber-bg:#FDF3E1;
+  --r-1:4px;
+  --r-2:6px;
+  --r-3:8px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  font-size:15px;line-height:1.45;
+  color:var(--ink-1);background:var(--bg-0);
+  overflow:hidden;user-select:none;
+}
+button,input,select{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.num{font-family:Consolas,"Microsoft YaHei","微软雅黑",monospace;font-variant-numeric:tabular-nums}
+
+.gw-shell{height:100vh;display:flex;flex-direction:column;gap:8px;padding:8px}
+html.is-embedded .gw-shell{padding:0;gap:0;background:var(--bg-stage)}
+
+/* 独立态顶栏 */
+.gw-top{
+  flex:0 0 auto;height:48px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:12px;
+}
+html.is-embedded .gw-top{display:none}
+.gw-title{margin:0;font-size:18px;font-weight:700;color:var(--ink-1);white-space:nowrap}
+.gw-sp{flex:1}
+
+/* 按钮与分段 */
+.btn{
+  min-height:36px;padding:0 12px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;font-size:14px;font-weight:500;color:var(--ink-1);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;
+  transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease;
+}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn.pri:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.btn.on{background:var(--accent-weak);border-color:var(--accent);color:var(--accent);font-weight:700}
+@media (hover:hover){
+  .btn:not(:disabled):not(.pri):not(.on):hover{border-color:var(--accent);color:var(--accent);background:var(--bg-sunken)}
+}
+.seg{
+  display:inline-flex;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;overflow:hidden;
+}
+.seg button{
+  min-height:34px;padding:0 10px;border:0;border-right:1px solid var(--line-1);
+  background:transparent;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;
+  white-space:nowrap;
+}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:#fff;font-weight:700}
+@media (hover:hover){
+  .seg button:not(.on):hover{background:var(--bg-sunken);color:var(--ink-1)}
+}
+
+/* 主区域 M2 */
+.gw-main{
+  flex:1;min-height:0;
+  display:grid;grid-template-columns:minmax(0,1.72fr) minmax(320px,1fr);gap:8px;
+}
+html.is-embedded .gw-main{gap:6px;padding:6px 6px 0 6px}
+
+.stage-wrap{
+  position:relative;min-height:0;
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-3);
+  overflow:hidden;display:flex;flex-direction:column;
+}
+html.is-embedded .stage-wrap{border-radius:var(--r-2)}
+#cv3d{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv3d.dragging{cursor:grabbing}
+
+.stage-hud{
+  position:absolute;top:10px;left:12px;right:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  pointer-events:none;
+}
+.hud-pill{
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-2);
+  padding:4px 10px;font-size:13px;color:var(--ink-2);font-weight:600;
+  pointer-events:auto;display:inline-flex;align-items:center;gap:8px;
+}
+.dot-hot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--hot)}
+.dot-cold{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--cold)}
+
+.stage-hint{
+  position:absolute;bottom:10px;left:12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-2);
+  padding:4px 10px;font-size:13px;color:var(--ink-3);pointer-events:none;
+}
+
+/* 右侧联动面板 */
+.side-panel{
+  min-height:0;display:flex;flex-direction:column;gap:8px;
+}
+.card{
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  padding:10px 12px;display:flex;flex-direction:column;gap:8px;
+}
+html.is-embedded .card{border-radius:var(--r-2);padding:8px 10px;gap:6px}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.card-title{margin:0;font-size:15px;font-weight:700;color:var(--ink-1)}
+.badge{
+  font-size:13px;font-weight:700;padding:2px 8px;border-radius:var(--r-1);
+  background:var(--accent-weak);color:var(--accent);
+}
+.badge.hot{background:#FDEEE6;color:var(--hot)}
+.badge.cold{background:#E6F4F8;color:var(--cold)}
+
+.tri-box{
+  flex:1;min-height:0;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-2);
+  display:flex;flex-direction:column;padding:6px;
+}
+#triSvg{width:100%;height:100%;min-height:170px;display:block}
+.edge-hit{cursor:pointer}
+.edge-hit:hover .edge-bg{opacity:0.25}
+
+.chip-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
+}
+.chip{
+  min-height:32px;padding:0 4px;border:1px solid var(--line-2);border-radius:var(--r-1);
+  background:#fff;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;
+  text-align:center;white-space:nowrap;
+}
+.chip.on-all{background:var(--accent);border-color:var(--accent);color:#fff}
+.chip.on-hot{background:var(--hot);border-color:var(--hot);color:#fff}
+.chip.on-cold{background:var(--cold);border-color:var(--cold);color:#fff}
+
+.info-card{
+  flex:0 0 auto;background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-2);
+  padding:9px 11px;display:flex;flex-direction:column;gap:5px;
+}
+.info-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.info-name{font-size:16px;font-weight:700;color:var(--ink-1)}
+.info-tag{font-size:13px;font-weight:700;padding:2px 8px;border-radius:var(--r-1)}
+.info-tag.hot{background:#FDEEE6;color:var(--hot);border:1px solid var(--hot)}
+.info-tag.cold{background:#E6F4F8;color:var(--cold);border:1px solid var(--cold)}
+.info-tag.all{background:var(--accent-weak);color:var(--accent);border:1px solid var(--accent)}
+.info-desc{font-size:13.5px;color:var(--ink-2);line-height:1.45;margin:0}
+.info-note{font-size:13px;color:var(--ink-3);margin:0}
+
+.water-stat{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+}
+.ws-item{
+  background:var(--bg-stage);border:1px solid var(--line-1);border-radius:var(--r-1);
+  padding:5px 7px;text-align:center;
+}
+.ws-val{font-size:16px;font-weight:700;color:var(--accent)}
+.ws-val.warn{color:var(--danger)}
+.ws-lbl{font-size:13px;color:var(--ink-2)}
+
+/* 底部控制条 */
+.gw-ctl{
+  flex:0 0 54px;height:54px;padding:0 12px;
+  background:var(--bg-1);border:1px solid var(--line-1);border-radius:var(--r-3);
+  display:flex;align-items:center;gap:10px;flex-wrap:nowrap;overflow:hidden;
+}
+html.is-embedded .gw-ctl{
+  flex:0 0 50px;height:50px;border-radius:0;border-left:0;border-right:0;border-bottom:0;padding:0 10px;gap:8px;
+}
+.ctl-grp{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ctl-lbl{font-size:13px;font-weight:600;color:var(--ink-2)}
+.ctl-sep{width:1px;height:24px;background:var(--line-1);flex:0 0 1px}
+
+@media (max-height:780px){
+  .ws-item{padding:3px 5px}
+  .ws-val{font-size:15px}
+  .info-card{padding:7px 9px}
+  .card{padding:7px 9px;gap:5px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.seg button{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="gw-shell">
+  <header class="gw-top">
+    <h1 class="gw-title">4.4–4.5 水循环与六态物态变化 · 3D 地理模型</h1>
+    <div class="gw-sp"></div>
+    <button type="button" class="btn" id="topReset" title="重置视角与流程">↺ 重置</button>
+    <button type="button" class="btn" id="topFull" title="切换全屏 (F)">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <section class="stage-wrap" aria-label="3D 地理水循环剖面主舞台">
+      <canvas id="cv3d"></canvas>
+      <div class="stage-hud">
+        <div class="hud-pill">
+          <span><i class="dot-hot"></i> 吸热（熔化 · 汽化 · 升华）</span>
+          <span><i class="dot-cold"></i> 放热（凝固 · 液化 · 凝华）</span>
+        </div>
+        <div class="hud-pill" id="hudView">视角：等轴全景</div>
+      </div>
+      <div class="stage-hint">左键拖拽可 360° 微调 3D 剖面视角 · 点击右侧六态环节联动高亮</div>
+    </section>
+
+    <aside class="side-panel" aria-label="六态变化联动与水资源卡片">
+      <div class="card" style="flex:1;min-height:0">
+        <div class="card-head">
+          <h2 class="card-title">水循环中的「三态六变」联动</h2>
+          <span class="badge" id="modeBadge">全部循环</span>
+        </div>
+        <div class="tri-box">
+          <svg id="triSvg" viewBox="0 0 360 225" aria-label="固态液态气态六变关系图">
+            <!-- 三态节点坐标：气(180,32) 固(64,188) 液(296,188) -->
+            <defs>
+              <marker id="arrHot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#C2410C"/>
+              </marker>
+              <marker id="arrCold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 9 5 L 0 9 z" fill="#0E7490"/>
+              </marker>
+            </defs>
+
+            <!-- 6 条有向边 -->
+            <!-- 1. 固 -> 液 熔化 (吸热，下边上弧/上方) -->
+            <g class="edge-hit" data-proc="melt">
+              <path class="edge-bg" d="M 104 178 Q 180 156 256 178" fill="none" stroke="#C2410C" stroke-width="14" opacity="0"/>
+              <path id="e-melt" d="M 104 178 Q 180 156 256 178" fill="none" stroke="#C2410C" stroke-width="2.6" marker-end="url(#arrHot)"/>
+              <text x="180" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#C2410C">熔化（吸）</text>
+            </g>
+            <!-- 2. 液 -> 固 凝固 (放热，下边下方) -->
+            <g class="edge-hit" data-proc="freeze">
+              <path class="edge-bg" d="M 256 198 Q 180 218 104 198" fill="none" stroke="#0E7490" stroke-width="14" opacity="0"/>
+              <path id="e-freeze" d="M 256 198 Q 180 218 104 198" fill="none" stroke="#0E7490" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrCold)"/>
+              <text x="180" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">凝固（放）</text>
+            </g>
+            <!-- 3. 液 -> 气 汽化 (吸热，右边外侧) -->
+            <g class="edge-hit" data-proc="vap">
+              <path class="edge-bg" d="M 294 160 Q 268 98 214 48" fill="none" stroke="#C2410C" stroke-width="14" opacity="0"/>
+              <path id="e-vap" d="M 294 160 Q 268 98 214 48" fill="none" stroke="#C2410C" stroke-width="2.6" marker-end="url(#arrHot)"/>
+              <text x="292" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#C2410C">汽化（吸）</text>
+            </g>
+            <!-- 4. 气 -> 液 液化 (放热，右边内侧) -->
+            <g class="edge-hit" data-proc="liq">
+              <path class="edge-bg" d="M 200 54 Q 230 112 268 164" fill="none" stroke="#0E7490" stroke-width="14" opacity="0"/>
+              <path id="e-liq" d="M 200 54 Q 230 112 268 164" fill="none" stroke="#0E7490" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrCold)"/>
+              <text x="215" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">液化（放）</text>
+            </g>
+            <!-- 5. 固 -> 气 升华 (吸热，左边外侧) -->
+            <g class="edge-hit" data-proc="sub">
+              <path class="edge-bg" d="M 66 160 Q 92 98 146 48" fill="none" stroke="#C2410C" stroke-width="14" opacity="0"/>
+              <path id="e-sub" d="M 66 160 Q 92 98 146 48" fill="none" stroke="#C2410C" stroke-width="2.6" marker-end="url(#arrHot)"/>
+              <text x="68" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#C2410C">升华（吸）</text>
+            </g>
+            <!-- 6. 气 -> 固 凝华 (放热，左边内侧) -->
+            <g class="edge-hit" data-proc="dep">
+              <path class="edge-bg" d="M 160 54 Q 130 112 92 164" fill="none" stroke="#0E7490" stroke-width="14" opacity="0"/>
+              <path id="e-dep" d="M 160 54 Q 130 112 92 164" fill="none" stroke="#0E7490" stroke-width="2.6" stroke-dasharray="6 4" marker-end="url(#arrCold)"/>
+              <text x="145" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">凝华（放）</text>
+            </g>
+
+            <!-- 三个物态节点 -->
+            <g>
+              <rect x="122" y="10" width="116" height="36" rx="6" fill="#F8F7F3" stroke="#1D5FA6" stroke-width="2"/>
+              <text x="180" y="33" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1F24">气态（水蒸气）</text>
+            </g>
+            <g>
+              <rect x="14" y="168" width="94" height="38" rx="6" fill="#F8F7F3" stroke="#4A4F57" stroke-width="2"/>
+              <text x="61" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1F24">固态（冰·雪）</text>
+            </g>
+            <g>
+              <rect x="252" y="168" width="94" height="38" rx="6" fill="#F8F7F3" stroke="#0E7490" stroke-width="2"/>
+              <text x="299" y="192" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1F24">液态（水·雨）</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="chip-grid" id="procChips">
+          <button type="button" class="chip on-all" data-proc="all">全部循环</button>
+          <button type="button" class="chip" data-proc="vap">汽化·吸</button>
+          <button type="button" class="chip" data-proc="liq">液化·放</button>
+          <button type="button" class="chip" data-proc="sub">升华·吸</button>
+          <button type="button" class="chip" data-proc="dep">凝华·放</button>
+          <button type="button" class="chip" data-proc="melt">熔化·吸</button>
+          <button type="button" class="chip" data-proc="freeze">凝固·放</button>
+          <button type="button" class="chip" data-proc="runoff">径流下渗</button>
+        </div>
+
+        <div class="info-card" id="infoCard">
+          <div class="info-head">
+            <span class="info-name" id="infoName">自然界完整水循环</span>
+            <span class="info-tag all" id="infoTag">六态协同</span>
+          </div>
+          <p class="info-desc" id="infoDesc">海洋/湖水与植物吸热汽化（蒸腾）、雪山升华进入高空；水蒸气高空遇冷放热液化或凝华成云；降落雨雪经地表径流与下渗地下径流汇回大海。</p>
+          <p class="info-note" id="infoNote">提示：吸热三变（熔化、汽化、升华），放热三变（凝固、液化、凝华）。请教师复核。</p>
+        </div>
+
+        <div class="water-stat" aria-label="地球淡水资源危机数据">
+          <div class="ws-item">
+            <div class="ws-val">71%</div>
+            <div class="ws-lbl">海洋覆盖面积</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-val warn">约 3%</div>
+            <div class="ws-lbl">淡水占总水量</div>
+          </div>
+          <div class="ws-item">
+            <div class="ws-val warn">&lt; 10%</div>
+            <div class="ws-lbl">淡水中可利用</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="gw-ctl">
+    <div class="ctl-grp">
+      <button type="button" class="btn pri" id="btnPlay">⏸ 暂停</button>
+      <button type="button" class="btn" id="btnReset">↺ 重置</button>
+    </div>
+    <div class="ctl-sep"></div>
+    <div class="ctl-grp">
+      <span class="ctl-lbl">视角</span>
+      <div class="seg" id="viewSeg">
+        <button type="button" class="on" data-view="iso">等轴全景</button>
+        <button type="button" data-view="top">高空俯视</button>
+        <button type="button" data-view="cut">地下剖面</button>
+      </div>
+    </div>
+    <div class="ctl-sep"></div>
+    <div class="ctl-grp">
+      <span class="ctl-lbl">速率</span>
+      <div class="seg" id="spdSeg">
+        <button type="button" data-spd="0.5">0.5×</button>
+        <button type="button" class="on" data-spd="1">1×</button>
+        <button type="button" data-spd="2">2×</button>
+      </div>
+    </div>
+    <div class="ctl-sep"></div>
+    <div class="ctl-grp">
+      <span class="ctl-lbl">标注</span>
+      <div class="seg" id="lblSeg">
+        <button type="button" class="on" data-lbl="full">全部标注</button>
+        <button type="button" data-lbl="state">仅物态名</button>
+        <button type="button" data-lbl="quiz">盲测遮罩</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+'use strict';
+(function(){
+  /* ---------- 1. 双栖环境检测 ---------- */
+  const q = new URLSearchParams(location.search);
+  let embedded = false;
+  if (q.get('embed') === '1') embedded = true;
+  else if (q.get('standalone') === '1') embedded = false;
+  else {
+    try { embedded = window.self !== window.top; } catch (e) { embedded = true; }
+  }
+  document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
+
+  /* ---------- 2. 教学数据模型（常量与口径集中于此，请教师复核） ---------- */
+  const PROC_INFO = {
+    all: {
+      name: '自然界完整水循环',
+      tag: '六态协同',
+      cls: 'all',
+      desc: '海洋、湖泊与植物吸热汽化（蒸发/蒸腾），高山冰雪升华或熔化；水蒸气高空遇冷放热液化或凝华成云，降落雨雪并经地表、地下径流汇回大海。',
+      note: '口诀：吸热三变（熔化、汽化、升华），放热三变（凝固、液化、凝华）。请教师复核。'
+    },
+    vap: {
+      name: '汽化（液态 → 气态）',
+      tag: '吸热过程',
+      cls: 'hot',
+      desc: '太阳照射海洋、江河湖泊使水蒸发，陆地植物通过叶片进行蒸腾，源源不断向大气输送看不见的水蒸气。',
+      note: '易错：把「汽化」写成「气化」，或把高空水滴误认成水蒸气（水蒸气无色看不见）。请教师复核。'
+    },
+    liq: {
+      name: '液化（气态 → 液态）',
+      tag: '放热过程',
+      cls: 'cold',
+      desc: '水蒸气随气流上升到高空后遇冷，放热液化成大量微小水滴悬浮在空中形成云；地面附近则形成雾或附着树叶成露。',
+      note: '易错：「白气」、云、雾、露均是水蒸气液化成的小水珠，不是汽化产物。请教师复核。'
+    },
+    sub: {
+      name: '升华（固态 → 气态）',
+      tag: '吸热过程',
+      cls: 'hot',
+      desc: '高寒山峰上的积雪与冰川在气温低于 0 ℃ 时也能不经过液态，直接吸热升华为水蒸气升入大气。',
+      note: '生活对应：冬天冰冻衣服晾干、干冰制冷、樟脑丸变小、灯丝变细。请教师复核。'
+    },
+    dep: {
+      name: '凝华（气态 → 固态）',
+      tag: '放热过程',
+      cls: 'cold',
+      desc: '高空水蒸气急剧降温，不经过液态直接放热凝华成微小冰晶形成云和雪花；冬天近地面则形成霜、雾凇和窗内冰花。',
+      note: '易错：霜、雪、雾凇、冰花是凝华放热，不是凝固也不是液化。请教师复核。'
+    },
+    melt: {
+      name: '熔化（固态 → 液态）',
+      tag: '吸热过程',
+      cls: 'hot',
+      desc: '高山积雪与冰川在阳光照射下吸热熔化成雪水，顺坡汇入江河湖泊；高空下落的小冰晶在暖层也会熔化成雨滴。',
+      note: '条件：温度达到熔点（冰 0 ℃）且继续吸热；「下雪不冷化雪冷」即熔化吸热。请教师复核。'
+    },
+    freeze: {
+      name: '凝固（液态 → 固态）',
+      tag: '放热过程',
+      cls: 'cold',
+      desc: '遇冷的屋檐水滴凝固成冰凌、冰柱，高空小水滴遇强冷空气也可冻结成冰雹、霰粒降落地面。',
+      note: '条件：温度达到凝固点且继续放热；注意区分「凝固（液→固）」与「凝华（气→固）」。请教师复核。'
+    },
+    runoff: {
+      name: '地表径流、下渗与地下径流',
+      tag: '液态回流',
+      cls: 'all',
+      desc: '降水与高山融水沿地表形成江河湖泊（地表径流），部分渗入土壤与岩层（下渗）形成地下径流，缓慢补给河湖并最终流回海洋。',
+      note: '思考：水循环虽生生不息，但淡水仅约占地球总水量的 3%，可利用淡水不到 10%。请教师复核。'
+    }
+  };
+
+  const VIEWS = {
+    iso: { yaw: -0.38, pitch: 0.34, label: '等轴全景' },
+    top: { yaw: -0.14, pitch: 0.72, label: '高空俯视' },
+    cut: { yaw: 0.06, pitch: 0.22, label: '地下剖面' }
+  };
+
+  /* ---------- 3. 状态变量 ---------- */
+  let playing = true;
+  let speed = 1;
+  let proc = 'all';
+  let lblMode = 'full';
+  let viewKey = 'iso';
+  let yaw = VIEWS.iso.yaw;
+  let pitch = VIEWS.iso.pitch;
+  let simTime = 0;
+  let rafId = 0;
+  let lastTs = 0;
+
+  const cv = document.getElementById('cv3d');
+  const ctx = cv.getContext('2d');
+  let W = 800, H = 560, dpr = 1;
+
+  /* ---------- 4. 3D 粒子初始化（基于经典地理剖面坐标系 X:[-4.8,4.8], Y:[-1.5,4.2], Z:[-2.0,2.0]） ---------- */
+  const evapPts = [];
+  for (let i = 0; i < 36; i++) {
+    const isTree = i < 10;
+    const isLake = i >= 10 && i < 18;
+    evapPts.push({
+      kind: isTree ? 'trans' : 'vap',
+      x: isTree ? (-0.9 + (i % 5) * 0.32) : (isLake ? (-1.9 + (i % 4) * 0.25) : (1.1 + ((i * 7) % 15) * 0.23)),
+      z: -1.2 + ((i * 11) % 10) * 0.24,
+      p: (i / 36 + (i % 3) * 0.17) % 1,
+      spd: 0.20 + (i % 5) * 0.025
+    });
+  }
+  const subPts = [];
+  for (let i = 0; i < 12; i++) {
+    subPts.push({
+      x: -4.2 + (i % 4) * 0.42,
+      z: -0.9 + Math.floor(i / 4) * 0.85,
+      p: (i * 0.13) % 1,
+      spd: 0.16 + (i % 3) * 0.03
+    });
+  }
+  const clouds = [
+    { x: 2.9, y: 3.45, z: -0.1, scale: 1.05, dir: -1, home: 'sea' },
+    { x: 1.2, y: 3.55, z: 0.4, scale: 0.92, dir: -1, home: 'mid' },
+    { x: -2.9, y: 3.45, z: -0.1, scale: 1.12, dir: -1, home: 'land' }
+  ];
+  const rainPts = [];
+  for (let i = 0; i < 52; i++) {
+    const sea = i >= 30;
+    const snow = !sea && i < 12;
+    rainPts.push({
+      sea, snow,
+      x: sea ? (1.8 + (i % 8) * 0.32) : (-4.2 + (i % 9) * 0.31),
+      z: -0.9 + ((i * 5) % 9) * 0.22,
+      p: (i * 0.09) % 1,
+      spd: snow ? (0.28 + (i % 3) * 0.05) : (0.72 + (i % 4) * 0.09)
+    });
+  }
+  const flowPts = [];
+  for (let i = 0; i < 20; i++) {
+    const kind = i < 7 ? 'surface' : (i < 12 ? 'infil' : 'under');
+    flowPts.push({ kind, p: (i * 0.15) % 1, lane: i % 3 });
+  }
+
+  /* ---------- 5. 3D 透视投影与几何绘制辅助 ---------- */
+  function resize() {
+    const rect = cv.parentElement.getBoundingClientRect();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(320, Math.floor(rect.width));
+    H = Math.max(240, Math.floor(rect.height));
+    cv.width = Math.floor(W * dpr);
+    cv.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  new ResizeObserver(resize).observe(cv.parentElement);
+
+  function proj(x, y, z) {
+    // 绕 Y 轴旋转 yaw，绕 X 轴俯仰 pitch
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cy + z * sy;
+    const z1 = -x * sy + z * cy;
+    const y2 = (y - 1.05) * cp - z1 * sp;
+    const z2 = (y - 1.05) * sp + z1 * cp;
+    const cam = 13.5;
+    const scale = Math.min(W, H * 1.18) * 0.088;
+    const f = cam / (cam + z2);
+    return {
+      sx: W * 0.50 + x1 * scale * f,
+      sy: H * 0.55 - y2 * scale * f,
+      z: z2,
+      f
+    };
+  }
+
+  function poly(pts3d, fill, stroke, lw) {
+    const ps = pts3d.map(p => proj(p[0], p[1], p[2]));
+    let zAvg = 0;
+    for (const p of ps) zAvg += p.z;
+    zAvg /= ps.length;
+    return {
+      z: zAvg,
+      draw() {
+        ctx.beginPath();
+        ctx.moveTo(ps[0].sx, ps[0].sy);
+        for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].sx, ps[i].sy);
+        ctx.closePath();
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); }
+      }
+    };
+  }
+
+  function addBox(list, x0, x1, y0, y1, z0, z1, cols, stroke) {
+    // cols: { top, front, back, left, right }
+    list.push(poly([[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[x0,y1,z1]], cols.top, stroke, 0.8));
+    list.push(poly([[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], cols.front, stroke, 0.8));
+    list.push(poly([[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], cols.back, stroke, 0.8));
+    list.push(poly([[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], cols.left, stroke, 0.8));
+    list.push(poly([[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], cols.right, stroke, 0.8));
+  }
+
+  function addPyramid(list, cx, cy, cz, rx, rz, h, colSet) {
+    const apex = [cx, cy + h, cz];
+    const p1 = [cx - rx, cy, cz + rz];
+    const p2 = [cx + rx, cy, cz + rz];
+    const p3 = [cx + rx, cy, cz - rz];
+    const p4 = [cx - rx, cy, cz - rz];
+    list.push(poly([p1, p2, apex], colSet[0], '#475569', 0.6));
+    list.push(poly([p2, p3, apex], colSet[1], '#475569', 0.6));
+    list.push(poly([p3, p4, apex], colSet[2], '#475569', 0.6));
+    list.push(poly([p4, p1, apex], colSet[3], '#475569', 0.6));
+  }
+
+  function drawArrow3D(pA, pB, col, lw, dashed, headSize) {
+    const a = proj(pA[0], pA[1], pA[2]);
+    const b = proj(pB[0], pB[1], pB[2]);
+    const dx = b.sx - a.sx, dy = b.sy - a.sy;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) return;
+    const ang = Math.atan2(dy, dx);
+    const hs = headSize || 9;
+    ctx.save();
+    ctx.strokeStyle = col;
+    ctx.fillStyle = col;
+    ctx.lineWidth = lw || 2.5;
+    ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(a.sx, a.sy);
+    ctx.lineTo(b.sx - Math.cos(ang) * (hs * 0.55), b.sy - Math.sin(ang) * (hs * 0.55));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(b.sx, b.sy);
+    ctx.lineTo(b.sx - hs * Math.cos(ang - 0.45), b.sy - hs * Math.sin(ang - 0.45));
+    ctx.lineTo(b.sx - hs * Math.cos(ang + 0.45), b.sy - hs * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function tag3D(x, y, z, txt, fg, bg, border) {
+    if (lblMode === 'quiz' && txt !== '海洋' && txt !== '陆地') return;
+    const p = proj(x, y, z);
+    ctx.save();
+    ctx.font = '700 13px "Microsoft YaHei","微软雅黑",sans-serif';
+    const w = ctx.measureText(txt).width + 14;
+    const h = 23;
+    const rx = Math.round(p.sx - w / 2), ry = Math.round(p.sy - h / 2);
+    ctx.fillStyle = bg || '#FFFFFF';
+    ctx.strokeStyle = border || '#D6D4CC';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, w, h, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = fg || '#1C1F24';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(txt, p.sx, p.sy + 0.5);
+    ctx.restore();
+  }
+
+  function alphaOf(keyList) {
+    if (proc === 'all') return 1;
+    return keyList.includes(proc) ? 1 : 0.22;
+  }
+
+  /* ---------- 6. 主渲染循环 ---------- */
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, W, H);
+
+    // 淡蓝高空背景带（纯色块无渐变）
+    ctx.fillStyle = '#F3F8FC';
+    ctx.fillRect(0, 0, W, H * 0.45);
+
+    const faces = [];
+
+    // 1. 棕色地下基座（全地形底板 + 左中陆地切块 + 右海洋底床）
+    addBox(faces, -4.8, 0.7, -1.45, 0.15, -1.8, 1.8, {
+      top: '#95C47A',
+      front: '#7B5733',
+      back: '#634426',
+      left: '#6B4A2B',
+      right: '#593D22'
+    }, '#5A3E24');
+
+    // 海底棕色岩层 + 海洋3D立体水块
+    addBox(faces, 0.7, 4.8, -1.45, -0.58, -1.8, 1.8, {
+      top: '#8A6741',
+      front: '#6F4E2D',
+      back: '#5C3F23',
+      left: '#593D22',
+      right: '#5C3F23'
+    }, '#5A3E24');
+
+    addBox(faces, 0.7, 4.8, -0.58, 0.12, -1.8, 1.8, {
+      top: '#8FC7F2',
+      front: '#56A4E6',
+      back: '#3D89CC',
+      left: '#4A96D8',
+      right: '#3B84C4'
+    }, '#2563EB');
+
+    // 2. 左侧高山群与白雪山尖（先画山坡绿锥，再叠白雪顶）
+    const mtns = [
+      { cx: -3.9, cz: -0.7, rx: 0.95, rz: 0.95, h: 2.05 },
+      { cx: -3.2, cz: 0.45, rx: 1.05, rz: 1.05, h: 2.35 },
+      { cx: -4.1, cz: 0.75, rx: 0.75, rz: 0.80, h: 1.55 },
+      { cx: -2.4, cz: -0.65, rx: 0.85, rz: 0.85, h: 1.45 }
+    ];
+    for (const m of mtns) {
+      addPyramid(faces, m.cx, 0.15, m.cz, m.rx, m.rz, m.h, ['#80B572', '#689C5C', '#56854B', '#72A665']);
+      // 雪顶占上部 42%
+      addPyramid(faces, m.cx, 0.15 + m.h * 0.56, m.cz, m.rx * 0.44, m.rz * 0.44, m.h * 0.44 + 0.02, ['#FFFFFF', '#E2E8F0', '#CBD5E1', '#F8FAFC']);
+    }
+
+    // 3. 中部河湖蓝带（斜贯至入海口）
+    faces.push(poly([[-2.3,0.17,0.05],[-1.1,0.17,-0.35],[0.72,0.14,-0.15],[0.72,0.14,0.45],[-1.2,0.17,0.32]], '#60A5FA', '#2563EB', 1));
+
+    // 4. 绿地立体树林（蒸腾区）
+    const trees = [[-1.1,0.85],[-0.6,0.55],[-0.4,1.1],[-0.2,-0.8],[0.1,0.7],[-0.8,-0.9]];
+    for (const [tx, tz] of trees) {
+      addBox(faces, tx - 0.05, tx + 0.05, 0.15, 0.38, tz - 0.05, tz + 0.05, {
+        top:'#7C5832', front:'#6B4A2B', back:'#5A3E24', left:'#5A3E24', right:'#5A3E24'
+      });
+      addPyramid(faces, tx, 0.36, tz, 0.19, 0.19, 0.42, ['#4D9E5D', '#3D844B', '#316E3D', '#438F52']);
+    }
+
+    // Painter 按平均深度由远到近绘制固体面片
+    faces.sort((a, b) => b.z - a.z);
+    for (const f of faces) f.draw();
+
+    // 5. 海面动态波纹
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = 1.6;
+    for (let k = 0; k < 5; k++) {
+      const wx = 1.2 + k * 0.72 + Math.sin(simTime * 1.8 + k) * 0.12;
+      const wz = -1.0 + (k % 3) * 0.9;
+      const pa = proj(wx, 0.14, wz), pb = proj(wx + 0.38, 0.14, wz);
+      ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 6. 地下剖面白色箭头与流动点（下渗、地下水补给、地下径流）
+    ctx.save();
+    ctx.globalAlpha = alphaOf(['runoff']);
+    drawArrow3D([-1.55, 0.02, 1.84], [-1.55, -0.78, 1.84], '#FFFFFF', 2.8, false, 9);
+    drawArrow3D([-2.95, 0.04, 1.84], [-1.85, 0.04, 1.84], '#BAE6FD', 2.4, false, 8);
+    drawArrow3D([-1.30, -0.92, 1.84], [1.15, -1.16, 1.84], '#FFFFFF', 3.2, false, 11);
+    for (const fp of flowPts) {
+      if (fp.kind === 'infil') {
+        const p = proj(-1.55 + (fp.lane - 1) * 0.18, 0.05 - fp.p * 0.9, 1.86);
+        ctx.fillStyle = '#E0F2FE';
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 3, 0, Math.PI * 2); ctx.fill();
+      } else if (fp.kind === 'under') {
+        const x = -1.3 + fp.p * 2.55;
+        const y = -0.92 - fp.p * 0.24;
+        const p = proj(x, y, 1.86);
+        ctx.fillStyle = '#93C5FD';
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.6, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // 地表径流 + 融水沿山坡汇流
+        const x = -2.35 + fp.p * 3.0;
+        const y = 0.22 - fp.p * 0.06;
+        const p = proj(x, y, 0.15 + (fp.lane - 1) * 0.1);
+        ctx.fillStyle = '#2563EB';
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    // 7. 太阳（高空右上角纯色太阳）
+    const sunP = proj(4.1, 4.15, -1.2);
+    ctx.save();
+    ctx.fillStyle = '#F59E0B';
+    ctx.beginPath(); ctx.arc(sunP.sx, sunP.sy, 22, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#D97706'; ctx.lineWidth = 2;
+    for (let a = 0; a < 8; a++) {
+      const ang = a * Math.PI / 4 + simTime * 0.35;
+      ctx.beginPath();
+      ctx.moveTo(sunP.sx + Math.cos(ang) * 26, sunP.sy + Math.sin(ang) * 26);
+      ctx.lineTo(sunP.sx + Math.cos(ang) * 34, sunP.sy + Math.sin(ang) * 34);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 8. 海洋水汽蒸发 & 植物蒸腾（汽化·吸热）
+    ctx.save();
+    ctx.globalAlpha = alphaOf(['vap']);
+    drawArrow3D([2.5, 0.22, 0.4], [2.5, 2.35, 0.4], '#C2410C', 2.4, false, 9);
+    drawArrow3D([3.1, 0.22, -0.3], [3.1, 2.35, -0.3], '#C2410C', 2.4, false, 9);
+    drawArrow3D([-0.55, 0.65, 0.85], [-0.55, 2.35, 0.85], '#C2410C', 2.2, false, 8);
+    drawArrow3D([-1.55, 0.22, 0.15], [-1.55, 2.05, 0.15], '#C2410C', 2.0, false, 8);
+    for (const vp of evapPts) {
+      const yy = 0.22 + vp.p * 2.85;
+      const xx = vp.x + Math.sin(simTime * 2 + vp.p * 6) * 0.08;
+      const p = proj(xx, yy, vp.z);
+      ctx.strokeStyle = vp.kind === 'trans' ? '#0E7490' : '#C2410C';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.3, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 9. 雪山升华微粒（升华·吸热） & 坡面融水（熔化·吸热）
+    ctx.save();
+    ctx.globalAlpha = alphaOf(['sub']);
+    drawArrow3D([-3.3, 2.25, 0.4], [-3.3, 3.25, 0.4], '#C2410C', 2.2, false, 8);
+    for (const sp of subPts) {
+      const yy = 1.75 + sp.p * 1.45;
+      const p = proj(sp.x, yy, sp.z);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#C2410C';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = alphaOf(['melt']);
+    drawArrow3D([-3.0, 1.55, 0.55], [-2.15, 0.35, 0.35], '#C2410C', 2.4, false, 8);
+    ctx.restore();
+
+    // 10. 高空水汽输送双向黄线（与参考图呼应）
+    ctx.save();
+    ctx.globalAlpha = alphaOf(['vap', 'liq', 'dep']);
+    drawArrow3D([2.2, 3.88, 0], [-2.2, 3.88, 0], '#D97706', 2.6, false, 9);
+    drawArrow3D([-2.2, 3.88, 0], [2.2, 3.88, 0], '#D97706', 2.6, false, 9);
+    ctx.restore();
+
+    // 11. 3D 立体云团（纯白球簇 + 冷灰底边，水蒸气液化/凝华成云）
+    const cloudAlpha = alphaOf(['liq', 'dep', 'freeze']);
+    ctx.save();
+    ctx.globalAlpha = cloudAlpha;
+    for (const cl of clouds) {
+      const puffs = [[-0.55,-0.08,0,0.42],[-0.15,0.16,0.1,0.52],[0.35,0.08,-0.08,0.46],[0.68,-0.10,0.05,0.36],[-0.2,-0.12,-0.15,0.38]];
+      for (const pf of puffs) {
+        const p = proj(cl.x + pf[0] * cl.scale, cl.y + pf[1] * cl.scale, cl.z + pf[2] * cl.scale);
+        const r = pf[3] * 26 * cl.scale * p.f;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // 12. 云底降水（雨丝：液化/熔化降雨；高山雪花：凝华降雪）
+    for (const rp of rainPts) {
+      const needAlpha = rp.snow ? alphaOf(['dep']) : alphaOf(['liq', 'melt', 'freeze']);
+      ctx.save();
+      ctx.globalAlpha = needAlpha;
+      const topY = 3.10;
+      const botY = rp.snow ? 1.85 : 0.25;
+      const yy = topY - rp.p * (topY - botY);
+      const p1 = proj(rp.x, yy, rp.z);
+      if (rp.snow) {
+        ctx.strokeStyle = '#0E7490';
+        ctx.fillStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(p1.sx, p1.sy, 3.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        const p2 = proj(rp.x - 0.05, yy - 0.22, rp.z);
+        ctx.strokeStyle = '#0E7490';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 13. 清晰中文物理标注胶囊（受「标注模式」控制）
+    tag3D(2.95, -0.22, 1.35, '海洋', '#1D5FA6', '#EFF6FF', '#93C5FD');
+    tag3D(-1.35, 0.26, 0.25, '湖泊河流', '#1D5FA6', '#EFF6FF', '#93C5FD');
+    if (lblMode !== 'quiz') {
+      const lb = lblMode === 'state';
+      tag3D(2.85, 1.55, 0.2, lb ? '汽化（吸热）' : '水汽蒸发 · 汽化吸热', '#C2410C', '#FFF7ED', '#FDBA74');
+      tag3D(-0.55, 1.55, 0.8, lb ? '汽化（蒸腾）' : '植物蒸腾 · 汽化吸热', '#C2410C', '#FFF7ED', '#FDBA74');
+      tag3D(0.0, 4.18, 0, '水汽输送', '#B45309', '#FDF3E1', '#F59E0B');
+      tag3D(-3.35, 3.05, 0.4, lb ? '升华（吸热）' : '积雪升华 · 吸热', '#C2410C', '#FFF7ED', '#FDBA74');
+      tag3D(-2.9, 3.92, -0.1, lb ? '液化 / 凝华（放热）' : '遇冷成云 · 液化/凝华放热', '#0E7490', '#ECFEFF', '#67E8F9');
+      tag3D(-3.65, 2.25, 0.6, lb ? '凝华（放热）' : '降雪 · 凝华放热', '#0E7490', '#ECFEFF', '#67E8F9');
+      tag3D(2.9, 2.25, 0.1, lb ? '降水（液化/熔化）' : '海上降水', '#0E7490', '#ECFEFF', '#67E8F9');
+      tag3D(-2.5, 0.95, 0.45, lb ? '熔化（吸热）' : '雪水融化 · 熔化吸热', '#C2410C', '#FFF7ED', '#FDBA74');
+      tag3D(-1.55, -0.38, 1.86, '下渗', '#1C1F24', '#F8F7F3', '#D6D4CC');
+      tag3D(0.05, -1.05, 1.86, '地下径流', '#1C1F24', '#F8F7F3', '#D6D4CC');
+    }
+  }
+
+  function step(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      const k = dt * speed;
+      simTime += k;
+      for (const vp of evapPts) vp.p = (vp.p + vp.spd * k) % 1;
+      for (const sp of subPts) sp.p = (sp.p + sp.spd * k) % 1;
+      for (const rp of rainPts) rp.p = (rp.p + rp.spd * k) % 1;
+      for (const fp of flowPts) fp.p = (fp.p + 0.24 * k) % 1;
+      for (const cl of clouds) {
+        cl.x += cl.dir * 0.22 * k;
+        if (cl.x < -3.7) cl.x = 3.7;
+      }
+    }
+    render();
+    rafId = requestAnimationFrame(step);
+  }
+
+  /* ---------- 7. 3D 鼠标/触摸拖拽旋转 ---------- */
+  let drag = null;
+  cv.addEventListener('pointerdown', (e) => {
+    drag = { x: e.clientX, y: e.clientY, yaw0: yaw, pitch0: pitch };
+    cv.classList.add('dragging');
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    const dy = e.clientY - drag.y;
+    yaw = Math.max(-0.95, Math.min(0.95, drag.yaw0 + dx * 0.006));
+    pitch = Math.max(0.12, Math.min(0.88, drag.pitch0 + dy * 0.005));
+    document.getElementById('hudView').textContent = '视角：自由旋转';
+    render();
+  });
+  function endDrag(e) {
+    if (!drag) return;
+    drag = null;
+    cv.classList.remove('dragging');
+    try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+  }
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', endDrag);
+
+  /* ---------- 8. 六态联动与控件交互 ---------- */
+  const edges = ['melt', 'freeze', 'vap', 'liq', 'sub', 'dep'];
+  function selectProc(p) {
+    proc = p;
+    const info = PROC_INFO[p] || PROC_INFO.all;
+    document.getElementById('infoName').textContent = info.name;
+    const tag = document.getElementById('infoTag');
+    tag.textContent = info.tag;
+    tag.className = 'info-tag ' + info.cls;
+    document.getElementById('infoDesc').textContent = info.desc;
+    document.getElementById('infoNote').textContent = info.note;
+
+    const mb = document.getElementById('modeBadge');
+    mb.textContent = info.name.split('（')[0];
+    mb.className = 'badge ' + (info.cls === 'all' ? '' : info.cls);
+
+    for (const ek of edges) {
+      const el = document.getElementById('e-' + ek);
+      if (!el) continue;
+      const active = (p === 'all' || p === ek);
+      el.setAttribute('stroke-width', p === ek ? '4.2' : '2.6');
+      el.setAttribute('opacity', active ? '1' : '0.22');
+    }
+    document.querySelectorAll('#procChips .chip').forEach((btn) => {
+      const k = btn.dataset.proc;
+      btn.className = 'chip';
+      if (k === p) {
+        if (k === 'vap' || k === 'sub' || k === 'melt') btn.classList.add('on-hot');
+        else if (k === 'liq' || k === 'dep' || k === 'freeze') btn.classList.add('on-cold');
+        else btn.classList.add('on-all');
+      }
+    });
+    render();
+  }
+
+  document.querySelectorAll('.edge-hit').forEach((g) => {
+    g.addEventListener('click', () => selectProc(g.dataset.proc));
+  });
+  document.getElementById('procChips').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-proc]');
+    if (btn) selectProc(btn.dataset.proc);
+  });
+
+  const btnPlay = document.getElementById('btnPlay');
+  function togglePlay() {
+    playing = !playing;
+    btnPlay.textContent = playing ? '⏸ 暂停' : '▶ 继续';
+    btnPlay.classList.toggle('pri', playing);
+  }
+  btnPlay.addEventListener('click', togglePlay);
+
+  function setView(vk) {
+    viewKey = vk;
+    const v = VIEWS[vk] || VIEWS.iso;
+    yaw = v.yaw;
+    pitch = v.pitch;
+    document.getElementById('hudView').textContent = '视角：' + v.label;
+    document.querySelectorAll('#viewSeg button').forEach((b) => b.classList.toggle('on', b.dataset.view === vk));
+    render();
+  }
+  document.getElementById('viewSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-view]');
+    if (b) setView(b.dataset.view);
+  });
+
+  document.getElementById('spdSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-spd]');
+    if (!b) return;
+    speed = parseFloat(b.dataset.spd) || 1;
+    document.querySelectorAll('#spdSeg button').forEach((x) => x.classList.toggle('on', x === b));
+  });
+
+  function setLblMode(m) {
+    lblMode = m;
+    document.querySelectorAll('#lblSeg button').forEach((b) => b.classList.toggle('on', b.dataset.lbl === m));
+    render();
+  }
+  document.getElementById('lblSeg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-lbl]');
+    if (b) setLblMode(b.dataset.lbl);
+  });
+
+  function doReset() {
+    playing = true;
+    btnPlay.textContent = '⏸ 暂停';
+    btnPlay.classList.add('pri');
+    speed = 1;
+    document.querySelectorAll('#spdSeg button').forEach((x) => x.classList.toggle('on', x.dataset.spd === '1'));
+    setLblMode('full');
+    setView('iso');
+    selectProc('all');
+  }
+  document.getElementById('btnReset').addEventListener('click', doReset);
+  document.getElementById('topReset').addEventListener('click', doReset);
+
+  document.getElementById('topFull').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  /* ---------- 9. 键盘与生命周期 ---------- */
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+    else if (e.key === '0') doReset();
+    else if (e.key === 'r' || e.key === 'R') {
+      const order = ['full', 'state', 'quiz'];
+      setLblMode(order[(order.indexOf(lblMode) + 1) % 3]);
+    } else if (!embedded && (e.key === 'f' || e.key === 'F')) {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    } else if (!rafId) {
+      lastTs = 0;
+      rafId = requestAnimationFrame(step);
+    }
+  });
+  window.addEventListener('pagehide', () => { cancelAnimationFrame(rafId); rafId = 0; });
+
+  resize();
+  selectProc('all');
+  rafId = requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>
