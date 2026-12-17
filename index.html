@@ -5942,7 +5942,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261217-0af75fdf44";
+  const BUILD_VER = "20261217-fb518d90ef";
   const DEMO_CNT = 41;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
@@ -5982,21 +5982,35 @@ window.__circ = {
     toast.__pwaTimer = setTimeout(() => toast.classList.remove('on'), 2200);
   }
 
-  async function revealUpdate(worker) {
-    waitingSw = worker;
-    if (!bar) return;
+  async function forceResetAndReload() {
     try {
-      const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-      if (res.ok) {
-        const info = await res.json();
-        if (info && info.demoCount) {
-          upTitle.textContent = '发现新版（共 ' + info.demoCount + ' 个演示）';
-        }
-        if (info && info.version) {
-          upSub.textContent = '版本 ' + info.version.slice(0, 14) + ' 已就绪，点击即可无缝更新';
-        }
-      }
+      const keys = await caches.keys();
+      await Promise.all(keys.filter((k) => k.startsWith('gewu-')).map((k) => caches.delete(k)));
     } catch (_) {}
+    try {
+      if (swReg) await swReg.unregister();
+    } catch (_) {}
+    location.reload();
+  }
+
+  async function revealUpdate(worker, remoteInfo) {
+    waitingSw = worker || null;
+    if (!bar) return;
+    let info = remoteInfo || null;
+    if (!info) {
+      try {
+        const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+        if (res.ok) info = await res.json();
+      } catch (_) {}
+    }
+    if (info && info.demoCount) {
+      upTitle.textContent = '发现新版（共 ' + info.demoCount + ' 个演示）';
+    }
+    if (info && info.version) {
+      upSub.textContent = waitingSw
+        ? '版本 ' + info.version.slice(0, 14) + ' 已就绪，点击即可无缝更新'
+        : '新版 ' + info.version.slice(0, 14) + ' 已发布，点击立即拉取（无需 F12）';
+    }
     bar.classList.add('show');
   }
 
@@ -6024,12 +6038,15 @@ window.__circ = {
   if (upNow) {
     upNow.addEventListener('click', () => {
       const target = waitingSw || (swReg && swReg.waiting);
-      if (!target) {
-        location.reload();
-        return;
-      }
       upNow.disabled = true;
       upNow.textContent = '正在更新…';
+      if (!target) {
+        forceResetAndReload();
+        return;
+      }
+      setTimeout(() => {
+        if (!reloading) forceResetAndReload();
+      }, 3500);
       target.postMessage({ type: 'SKIP_WAITING' });
     });
   }
@@ -6049,21 +6066,21 @@ window.__circ = {
       badge.disabled = true;
       setBadge('caching', '正在检查更新…');
       try {
-        if (swReg) await swReg.update();
+        const [res] = await Promise.all([
+          fetch('./version.json?t=' + Date.now(), { cache: 'no-store' }),
+          swReg ? swReg.update().catch(() => null) : Promise.resolve(null),
+        ]);
+        let info = null;
+        if (res && res.ok) info = await res.json();
+
         if (swReg && swReg.waiting) {
-          revealUpdate(swReg.waiting);
+          revealUpdate(swReg.waiting, info);
+          showToast('新版已就绪，请点右下角「立即更新」');
+        } else if (info && info.version && info.version !== BUILD_VER) {
+          revealUpdate(null, info);
+          showToast('发现新版 ' + info.version.slice(0, 14) + '，可点右下角「立即更新」');
         } else {
-          const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-          if (res.ok) {
-            const info = await res.json();
-            if (info && info.version && info.version !== BUILD_VER && swReg && swReg.installing) {
-              showToast('正在后台下载新版，请稍候几秒');
-            } else {
-              showToast('已是最新（共 ' + DEMO_CNT + ' 演示）');
-            }
-          } else {
-            showToast('已是最新（共 ' + DEMO_CNT + ' 演示）');
-          }
+          showToast('已是最新（共 ' + DEMO_CNT + ' 演示）');
         }
       } catch (_) {
         showToast('暂无法连网检查，已启用本地缓存');
@@ -6093,6 +6110,24 @@ window.__circ = {
       refreshOnlineState();
       if (!navigator.serviceWorker.controller && swReg.active) {
         setBadge('', '离线已就绪 · ' + BUILD_VER.slice(0, 8));
+      }
+      if (navigator.onLine) {
+        try {
+          const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+          if (res.ok) {
+            const info = await res.json();
+            if (info && info.version && info.version !== BUILD_VER) {
+              swReg.update().catch(() => {});
+              setTimeout(() => {
+                if (waitingSw || (swReg && swReg.waiting)) {
+                  revealUpdate(waitingSw || swReg.waiting, info);
+                } else {
+                  revealUpdate(null, info);
+                }
+              }, 3500);
+            }
+          }
+        } catch (_) {}
       }
     } catch (_) {
       if (badge) badge.classList.add('hide');

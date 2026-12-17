@@ -1,5 +1,5 @@
-/* 初中物理动画 Service Worker (20261217-0af75fdf44) */
-const CACHE_NAME = 'gewu-v20261217-0af75fdf44';
+/* 初中物理动画 Service Worker (20261217-fb518d90ef) */
+const CACHE_NAME = 'gewu-v20261217-fb518d90ef';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -12,7 +12,6 @@ const PRECACHE_URLS = [
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%9B%B2%E9%9D%A2%E9%95%9C%C2%B7%E5%A4%9A%E8%BE%B9%E5%BD%A2%E9%80%BC%E8%BF%91%E5%9C%86.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E7%83%AD%E6%B0%B4%E5%86%B7%E5%8D%B4%E5%9B%BE%E5%83%8F%E4%B8%8E%E4%BD%93%E6%B8%A9%E8%AE%A1%C2%B7%E8%AF%BE%E5%A0%82%E6%BC%94%E7%A4%BA.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%B0%B4%E6%B2%B8%E8%85%BE%E5%AE%9E%E9%AA%8C%E4%B8%8E%E6%B2%B8%E8%85%BE%E6%9D%A1%E4%BB%B6%C2%B7%E8%AF%BE%E5%A0%82%E6%BC%94%E7%A4%BA.html",
-  "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%B0%B4%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%85%AD%E6%80%81%E7%89%A9%E6%80%81%E5%8F%98%E5%8C%96%C2%B73D%E5%9C%B0%E7%90%86%E6%A8%A1%E5%9E%8B.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E5%87%B8%E9%80%8F%E9%95%9C%E6%88%90%E5%83%8F%C2%B73D%E5%85%89%E8%B7%AF%E6%BC%94%E7%A4%BA.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E5%87%B8%E9%80%8F%E9%95%9C%E6%88%90%E5%83%8F%C2%B7%E5%A4%9A%E7%BB%84%E7%89%A9%E5%83%8F%E5%85%89%E8%B7%AF%E5%9B%BE.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%B8%A9%E5%BA%A6%E8%AE%A1%E5%8E%9F%E7%90%86%C2%B7%E8%A7%86%E7%BA%BF%E8%AF%AF%E5%B7%AE%E4%B8%8E%E9%9B%B6%E4%B8%8B%E8%AF%BB%E6%95%B0%C2%B7%E8%AF%BE%E5%A0%82%E6%BC%94%E7%A4%BA.html",
@@ -20,15 +19,40 @@ const PRECACHE_URLS = [
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%B6%B2%E5%8C%96%E7%A9%BA%E9%97%B4%E5%AE%9A%E4%BD%8D%E4%B8%8E%E5%9B%9E%E5%8D%97%E5%A4%A9%C2%B7%E8%AF%BE%E5%A0%82%E6%BC%94%E7%A4%BA.html",
   "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E8%92%B8%E5%8F%91%E5%90%B8%E7%83%AD%E4%B8%8E%E5%BD%B1%E5%93%8D%E5%9B%A0%E7%B4%A0%C2%B7%E8%AF%BE%E5%A0%82%E6%BC%94%E7%A4%BA.html"
 ];
+const LAZY_CACHE_URLS = [
+  "./%E8%87%AA%E5%AE%9A%E4%B9%89/%E6%B0%B4%E5%BE%AA%E7%8E%AF%E4%B8%8E%E5%85%AD%E6%80%81%E7%89%A9%E6%80%81%E5%8F%98%E5%8C%96%C2%B73D%E5%9C%B0%E7%90%86%E6%A8%A1%E5%9E%8B.html"
+];
+
+async function fetchAndPut(cache, url) {
+  try {
+    const res = await fetch(new Request(url, { cache: 'reload' }));
+    if (!res || !res.ok) throw new Error('HTTP error');
+    await cache.put(url, res);
+  } catch (_) {
+    const retry = await fetch(new Request(url, { cache: 'reload' }));
+    if (retry && retry.ok) await cache.put(url, retry);
+  }
+}
+
+async function warmLazyCache() {
+  if (!LAZY_CACHE_URLS.length) return;
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    for (const url of LAZY_CACHE_URLS) {
+      const existing = await cache.match(url);
+      if (!existing) {
+        try {
+          await fetchAndPut(cache, url);
+        } catch (_) {}
+      }
+    }
+  } catch (_) {}
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
-      Promise.all(
-        PRECACHE_URLS.map((url) =>
-          cache.add(new Request(url, { cache: 'reload' }))
-        )
-      )
+      Promise.all(PRECACHE_URLS.map((url) => fetchAndPut(cache, url)))
     )
   );
 });
@@ -45,6 +69,9 @@ self.addEventListener('activate', (event) => {
         )
       )
       .then(() => self.clients.claim())
+      .then(() => {
+        warmLazyCache();
+      })
   );
 });
 
@@ -75,40 +102,28 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      caches.match(req, { ignoreSearch: true }).then((cached) => {
-        if (cached) return cached;
-        const scopePath = new URL('./', self.location.href).pathname;
-        const cleanScope = scopePath.endsWith('/') ? scopePath.slice(0, -1) : scopePath;
-        if (url.pathname === scopePath || url.pathname === cleanScope) {
-          return caches.match('./index.html').then((idx) => idx || fetch(req));
-        }
-        return fetch(req).then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
-          }
-          return res;
-        });
-      })
-    );
-    return;
-  }
-
+  const isNav = req.mode === 'navigate';
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return caches.match(req, { ignoreSearch: true }).then((loose) => {
-        if (loose) return loose;
-        return fetch(req).then((res) => {
-          if (res && res.ok && res.type === 'basic') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(req, { ignoreSearch: isNav }).then((cached) => {
+        if (cached) return cached;
+        if (isNav) {
+          const scopePath = new URL('./', self.location.href).pathname;
+          const cleanScope = scopePath.endsWith('/') ? scopePath.slice(0, -1) : scopePath;
+          if (url.pathname === scopePath || url.pathname === cleanScope) {
+            return cache.match('./index.html').then((idx) => idx || fetch(req));
           }
-          return res;
-        });
-      });
-    })
+        }
+        return fetch(new Request(req, { cache: 'reload' }))
+          .then((res) => {
+            if (res && res.ok && res.type === 'basic') {
+              const copy = res.clone();
+              cache.put(req, copy);
+            }
+            return res;
+          })
+          .catch(() => caches.match(req, { ignoreSearch: isNav }));
+      })
+    )
   );
 });
