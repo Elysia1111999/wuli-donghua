@@ -752,6 +752,22 @@ kbd{
 .pwa-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:0 0 auto}
 .pwa-badge.caching .dot{background:var(--amber-ink)}
 .pwa-badge.offline .dot{background:var(--cold)}
+.pwa-top-btn,.pwa-home-btn{
+  min-height:34px;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r-2);
+  background:#fff;color:var(--ink-1);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;flex:0 0 auto;
+}
+.pwa-home-btn{min-height:32px}
+.pwa-top-btn:hover,.pwa-home-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-weak)}
+.pwa-top-btn:disabled,.pwa-home-btn:disabled{opacity:.65;cursor:wait}
+.pwa-top-btn.has-update,.pwa-home-btn.has-update{
+  background:var(--accent);border-color:var(--accent);color:#fff;
+}
+.pwa-top-btn.has-update:hover,.pwa-home-btn.has-update:hover{
+  background:var(--accent-hover);border-color:var(--accent-hover);color:#fff;
+}
+.pwa-u-dot{display:none;width:8px;height:8px;border-radius:50%;background:#F59E0B;flex:0 0 auto}
+.pwa-top-btn.has-update .pwa-u-dot,.pwa-home-btn.has-update .pwa-u-dot{display:inline-block}
 #pwaUpdateBar{
   position:fixed;right:20px;bottom:20px;z-index:95;max-width:420px;
   background:var(--bg-1);border:1px solid var(--line-2);border-left:4px solid var(--accent);
@@ -820,6 +836,7 @@ kbd{
    <span class="top-pos hide" id="topPos"></span>
    <button type="button" id="nextBtn" title="下一个（→）"><span class="btn-lbl">下一个</span> ▶</button>
   </div>
+  <button type="button" id="pwaUpdateTopBtn" class="pwa-top-btn hide" title="检查并一键更新到最新版（5 秒内连点两次可强制清缓存重载）"><span class="pwa-u-dot" aria-hidden="true"></span>⟳ <span class="btn-lbl">更新</span><span class="top-short">更新</span></button>
   <button type="button" id="focusBtn" title="专注授课模式（F）">⤢ <span class="btn-lbl">专注</span><span class="top-short">专注</span></button>
  </header>
 
@@ -839,6 +856,7 @@ kbd{
      <div class="home-brand"><b>初中物理动画</b></div>
      <span class="home-stats num" id="homeStats"></span>
      <button type="button" id="pwaBadge" class="pwa-badge hide" title="点击检查是否有新版"><span class="dot" aria-hidden="true"></span><span id="pwaBadgeTxt"></span></button>
+     <button type="button" id="pwaUpdateHomeBtn" class="pwa-home-btn hide" title="点击检查更新；已是最新时 5 秒内再点可强制清缓存重载"><span class="pwa-u-dot" aria-hidden="true"></span>⟳ 检查更新</button>
      <div class="home-search-wrap">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8"/><path d="M10.7 10.7L14 14"/></svg>
       <input type="text" id="homeSearch" placeholder="搜标题、原理或编号，如 折射 / 12" autocomplete="off" aria-label="搜索演示">
@@ -5957,6 +5975,8 @@ window.__circ = {
   const DEMO_CNT = 42;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
+  const topUpBtn = document.getElementById('pwaUpdateTopBtn');
+  const homeUpBtn = document.getElementById('pwaUpdateHomeBtn');
   const bar = document.getElementById('pwaUpdateBar');
   const upTitle = document.getElementById('pwaUpdateTitle');
   const upSub = document.getElementById('pwaUpdateSub');
@@ -5966,7 +5986,42 @@ window.__circ = {
 
   let swReg = null;
   let waitingSw = null;
+  let pendingRemote = null;
   let reloading = false;
+  let checking = false;
+  let lastLatestTs = 0;
+
+  // 在 http/https 模式下常驻显示专门更新按钮
+  if (topUpBtn) topUpBtn.classList.remove('hide');
+  if (homeUpBtn) homeUpBtn.classList.remove('hide');
+
+  function syncUpdateBtns(mode, verLabel) {
+    const apply = (btn, isHome) => {
+      if (!btn) return;
+      btn.classList.remove('has-update');
+      if (mode === 'checking') {
+        btn.disabled = true;
+        btn.innerHTML = '<span class="pwa-u-dot" aria-hidden="true"></span>⟳ ' + (isHome ? '检查中…' : '<span class="btn-lbl">检查中…</span><span class="top-short">…</span>');
+      } else if (mode === 'updating') {
+        btn.disabled = true;
+        btn.classList.add('has-update');
+        btn.innerHTML = '<span class="pwa-u-dot" aria-hidden="true"></span>⟳ ' + (isHome ? '更新中…' : '<span class="btn-lbl">更新中…</span><span class="top-short">…</span>');
+      } else if (mode === 'available') {
+        btn.disabled = false;
+        btn.classList.add('has-update');
+        btn.innerHTML = '<span class="pwa-u-dot" aria-hidden="true"></span>⟳ ' + (isHome ? '立即更新' : '<span class="btn-lbl">有新版</span><span class="top-short">新版</span>');
+        btn.title = (verLabel ? '发现新版 ' + verLabel + '，' : '发现新版，') + '点击立即更新';
+      } else {
+        btn.disabled = false;
+        btn.innerHTML = '<span class="pwa-u-dot" aria-hidden="true"></span>⟳ ' + (isHome ? '检查更新' : '<span class="btn-lbl">更新</span><span class="top-short">更新</span>');
+        btn.title = isHome
+          ? '点击检查更新；已是最新时 5 秒内再点可强制清缓存重载'
+          : '检查并一键更新到最新版（5 秒内连点两次可强制清缓存重载）';
+      }
+    };
+    apply(topUpBtn, false);
+    apply(homeUpBtn, true);
+  }
 
   function setBadge(state, text) {
     if (!badge || !badgeTxt) return;
@@ -6005,13 +6060,17 @@ window.__circ = {
   }
 
   async function revealUpdate(worker, remoteInfo) {
-    waitingSw = worker || null;
+    waitingSw = worker || waitingSw || null;
+    if (remoteInfo) pendingRemote = remoteInfo;
     if (!bar) return;
-    let info = remoteInfo || null;
+    let info = remoteInfo || pendingRemote || null;
     if (!info) {
       try {
         const res = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-        if (res.ok) info = await res.json();
+        if (res.ok) {
+          info = await res.json();
+          pendingRemote = info;
+        }
       } catch (_) {}
     }
     if (info && info.demoCount) {
@@ -6022,7 +6081,25 @@ window.__circ = {
         ? '版本 ' + info.version.slice(0, 14) + ' 已就绪，点击即可无缝更新'
         : '新版 ' + info.version.slice(0, 14) + ' 已发布，点击立即拉取（无需 F12）';
     }
+    syncUpdateBtns('available', info && info.version ? info.version.slice(0, 14) : '');
     bar.classList.add('show');
+  }
+
+  function applyPendingUpdate() {
+    const target = waitingSw || (swReg && swReg.waiting);
+    if (upNow) {
+      upNow.disabled = true;
+      upNow.textContent = '正在更新…';
+    }
+    syncUpdateBtns('updating');
+    if (!target) {
+      forceResetAndReload();
+      return;
+    }
+    setTimeout(() => {
+      if (!reloading) forceResetAndReload();
+    }, 3500);
+    target.postMessage({ type: 'SKIP_WAITING' });
   }
 
   function watchInstalling(worker) {
@@ -6047,20 +6124,73 @@ window.__circ = {
   });
 
   if (upNow) {
-    upNow.addEventListener('click', () => {
-      const target = waitingSw || (swReg && swReg.waiting);
-      upNow.disabled = true;
-      upNow.textContent = '正在更新…';
-      if (!target) {
+    upNow.addEventListener('click', applyPendingUpdate);
+  }
+
+  async function handleUpdateButtonClick(ev) {
+    if (checking) return;
+    if (!navigator.onLine) {
+      showToast('当前离线，连网后点「更新」即可拉取新版');
+      return;
+    }
+    if (ev && ev.shiftKey) {
+      syncUpdateBtns('updating');
+      showToast('正在强制清缓存重载…');
+      forceResetAndReload();
+      return;
+    }
+    if (waitingSw || (swReg && swReg.waiting) || (pendingRemote && pendingRemote.version && pendingRemote.version !== BUILD_VER)) {
+      showToast('正在切换到最新版…');
+      applyPendingUpdate();
+      return;
+    }
+    checking = true;
+    syncUpdateBtns('checking');
+    setBadge('caching', '正在检查更新…');
+    try {
+      const [res] = await Promise.all([
+        fetch('./version.json?t=' + Date.now(), { cache: 'no-store' }),
+        swReg ? swReg.update().catch(() => null) : Promise.resolve(null),
+      ]);
+      let info = null;
+      if (res && res.ok) info = await res.json();
+
+      if (swReg && swReg.waiting) {
+        revealUpdate(swReg.waiting, info);
+        showToast('发现新版，正在更新…');
+        checking = false;
+        applyPendingUpdate();
+        return;
+      }
+      if (info && info.version && info.version !== BUILD_VER) {
+        revealUpdate(null, info);
+        const cntTxt = info.demoCount ? '（共 ' + info.demoCount + ' 演示）' : '';
+        showToast('发现新版 ' + info.version.slice(0, 14) + cntTxt + '，正在更新…');
+        checking = false;
+        applyPendingUpdate();
+        return;
+      }
+      const now = Date.now();
+      if (now - lastLatestTs <= 5000) {
+        syncUpdateBtns('updating');
+        showToast('正在强制清缓存并重新加载…');
         forceResetAndReload();
         return;
       }
-      setTimeout(() => {
-        if (!reloading) forceResetAndReload();
-      }, 3500);
-      target.postMessage({ type: 'SKIP_WAITING' });
-    });
+      lastLatestTs = now;
+      showToast('已是最新版（' + BUILD_VER.slice(0, 8) + ' · 共 ' + DEMO_CNT + ' 演示）；5 秒内再点可强制清缓存重载');
+      syncUpdateBtns('idle');
+    } catch (_) {
+      showToast('暂无法连网检查，已启用本地缓存');
+      syncUpdateBtns('idle');
+    } finally {
+      checking = false;
+      refreshOnlineState();
+    }
   }
+
+  if (topUpBtn) topUpBtn.addEventListener('click', handleUpdateButtonClick);
+  if (homeUpBtn) homeUpBtn.addEventListener('click', handleUpdateButtonClick);
 
   if (upLater && bar) {
     upLater.addEventListener('click', () => {
