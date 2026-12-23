@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>刻度尺使用·估读与视差实验室</title>
+<!--
+  母版：M4（三 Tab 递进）+ M1（主舞台 + 底部控制条）+ 双栏练习台
+  课题：苏科版八年级上册 5.1 长度和时间的测量（第 1 课时：长度的测量）
+  子实验清单：
+    Tab 1 ① 放尺与视线误差（正确紧贴 / 厚尺放反 / 尺身放歪 / 零刻度磨损 + 可拖动眼睛视差光线）
+    Tab 2 ② 双尺精度与估读（1 cm 粗尺 vs 1 mm 细尺、非零起测、4× 局部放大镜、整刻度补 0、先猜后看）
+    Tab 3 ③ 读数闯关＆剔错求平均（5 题经典+随机读数诊断 + 精讲 3 / 学以致用 3 四组数据剔错求平均）
+  快捷键：1/2/3 切换 Tab ｜ R 揭晓/收起先猜后看 ｜ F 全屏（仅独立态）
+  物理结论与参考答案：请教师复核
+-->
+<style>
+:root{
+  --bg-0:#EEEDE8; --bg-1:#F8F7F3; --bg-stage:#FFFFFF; --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC; --line-2:#B4B1A6; --ink-1:#1C1F24; --ink-2:#4A4F57; --ink-3:#6B6F76;
+  --accent:#1D5FA6; --accent-hover:#174E8A; --accent-weak:#E6EEF7;
+  --hot:#C2410C; --cold:#0E7490; --danger:#B91C1C; --ok:#15803D; --amber:#B45309; --amber-bg:#FDF3E1;
+  --r-1:4px; --r-2:6px; --r-3:8px;
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%; margin:0; padding:0; overflow:hidden;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  color:var(--ink-1); background:var(--bg-0);
+  font-size:15px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums; font-family:Consolas,"Microsoft YaHei",monospace}
+button,input,select{font-family:inherit; font-size:14px; color:var(--ink-1)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent); outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+
+/* 双栖外壳 */
+.gw-app{
+  height:100vh; width:100%;
+  display:flex; flex-direction:column;
+  padding:8px; gap:8px;
+  overflow:hidden;
+}
+html.is-embedded body{background:var(--bg-stage)}
+html.is-embedded .gw-app{padding:0; gap:0}
+html.is-embedded .gw-top{display:none}
+html.is-embedded .gw-main{border:none; border-radius:0}
+html.is-embedded .gw-ctl{border-radius:0; border-left:none; border-right:none; border-bottom:none}
+html.is-standalone .gw-ctl-tabs{display:none}
+html.is-embedded .gw-ctl-tabs{display:flex}
+
+/* 顶栏（仅独立态） */
+.gw-top{
+  flex:0 0 46px; height:46px;
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px;
+}
+.gw-title{font-size:18px; font-weight:700; white-space:nowrap; letter-spacing:0.2px}
+.gw-sep{width:1px; height:22px; background:var(--line-1); flex:0 0 1px}
+.gw-spacer{flex:1}
+
+/* Tab 切换 */
+.gw-tabs{display:flex; align-items:center; gap:6px}
+.gw-tab{
+  height:36px; padding:0 12px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:background 140ms, border-color 140ms, color 140ms;
+}
+@media (hover:hover){
+  .gw-tab:hover{border-color:var(--line-2); color:var(--ink-1)}
+}
+.gw-tab.on{
+  background:var(--accent); border-color:var(--accent); color:#FFFFFF;
+}
+
+/* 通用按钮 */
+.gw-btn{
+  min-height:36px; padding:0 12px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-1); font-size:14px; font-weight:500;
+  cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;
+  transition:background 140ms, border-color 140ms;
+}
+@media (hover:hover){
+  .gw-btn:hover{background:var(--bg-1); border-color:var(--ink-3)}
+}
+.gw-btn:active{background:var(--bg-sunken)}
+.gw-btn.primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF; font-weight:600}
+@media (hover:hover){
+  .gw-btn.primary:hover{background:var(--accent-hover)}
+}
+.gw-btn.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent); font-weight:600}
+.gw-btn.seg{border-radius:0; margin-left:-1px}
+.gw-btn.seg:first-child{border-radius:var(--r-2) 0 0 var(--r-2); margin-left:0}
+.gw-btn.seg:last-child{border-radius:0 var(--r-2) var(--r-2) 0}
+.gw-seg{display:inline-flex; align-items:center}
+
+/* 主舞台容器 */
+.gw-main{
+  flex:1; min-height:0; position:relative;
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  overflow:hidden;
+}
+.gw-panel{
+  display:none; width:100%; height:100%; position:relative; overflow:hidden;
+}
+.gw-panel.on{display:flex; flex-direction:column}
+.gw-svg{
+  width:100%; height:100%; display:block;
+  touch-action:none; user-select:none;
+}
+
+/* 警示条 .gw-alert */
+.gw-alert{
+  position:absolute; top:12px; left:12px; right:12px; z-index:20;
+  min-height:46px; padding:6px 12px 6px 14px;
+  display:none; align-items:center; gap:10px;
+  border-radius:var(--r-2); border:1px solid var(--line-1);
+  border-left:4px solid var(--amber); background:var(--amber-bg);
+}
+.gw-alert.show{display:flex}
+.gw-alert.danger{border-left-color:var(--danger); background:#FBEAEA; border-color:#E7B8B8}
+.gw-alert.warn{border-left-color:var(--amber); background:var(--amber-bg); border-color:#E5C98B}
+.gw-alert.ok{border-left-color:var(--ok); background:#E8F3EC; border-color:#B4D7C0}
+.gw-alert-icon{font-size:18px; font-weight:700; flex:0 0 auto; width:22px; text-align:center}
+.gw-alert.danger .gw-alert-icon{color:var(--danger)}
+.gw-alert.warn .gw-alert-icon{color:var(--amber)}
+.gw-alert.ok .gw-alert-icon{color:var(--ok)}
+.gw-alert-txt{flex:1; min-width:0; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
+.gw-alert-title{font-size:15px; font-weight:700; white-space:nowrap}
+.gw-alert-desc{font-size:14px; color:var(--ink-2)}
+.gw-alert-close{
+  height:32px; padding:0 10px; border:1px solid var(--line-2); border-radius:var(--r-1);
+  background:var(--bg-stage); font-size:13px; cursor:pointer; flex:0 0 auto;
+}
+
+/* 读数浮卡 .gw-read */
+.gw-read{
+  position:absolute; top:68px; right:12px; width:246px; z-index:12;
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:10px 12px;
+}
+.gw-read.no-alert{top:12px}
+.gw-read-hd{
+  font-size:13px; font-weight:700; color:var(--ink-3);
+  border-bottom:1px solid var(--line-1); padding-bottom:4px; margin-bottom:6px;
+  display:flex; justify-content:space-between; align-items:center;
+}
+.gw-read-row{
+  display:flex; align-items:baseline; justify-content:space-between; gap:6px;
+  padding:3px 0;
+}
+.gw-read-lbl{font-size:14px; color:var(--ink-2); white-space:nowrap}
+.gw-read-val{
+  font-size:24px; font-weight:700; text-align:right; min-width:5ch;
+  color:var(--ink-1);
+}
+.gw-read-unit{font-size:14px; color:var(--ink-2); margin-left:2px}
+.gw-read-tag{
+  display:inline-block; padding:2px 8px; border-radius:var(--r-1);
+  font-size:13px; font-weight:700;
+}
+.gw-read-tag.ok{background:#E8F3EC; color:var(--ok)}
+.gw-read-tag.small{background:#E6F2F5; color:var(--cold)}
+.gw-read-tag.big{background:#FBEBE4; color:var(--hot)}
+.gw-read-note{font-size:13px; color:var(--ink-3); margin-top:4px; border-top:1px dashed var(--line-1); padding-top:4px}
+
+/* 先猜后看 .gw-reveal */
+.gw-reveal{
+  position:absolute; left:12px; bottom:12px; z-index:12;
+  max-width:520px; min-height:42px;
+  border:1.5px dashed var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-1); padding:8px 12px;
+  cursor:pointer; text-align:left;
+  display:flex; align-items:center; gap:8px;
+  transition:background 140ms, border-color 140ms;
+}
+.gw-reveal.open{
+  border-style:solid; border-color:var(--accent); border-left:4px solid var(--accent);
+  background:var(--accent-weak);
+}
+.gw-reveal-q{font-size:14px; color:var(--ink-2); font-weight:600}
+.gw-reveal-a{font-size:15px; color:var(--ink-1); font-weight:700; display:none}
+.gw-reveal.open .gw-reveal-q{display:none}
+.gw-reveal.open .gw-reveal-a{display:inline}
+
+/* Tab 3 双栏练习台 */
+.quiz-grid{
+  flex:1; min-height:0;
+  display:grid; grid-template-columns:1.12fr 0.88fr;
+  gap:12px; padding:12px;
+  background:var(--bg-0);
+}
+.card{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  display:flex; flex-direction:column; min-height:0; overflow:hidden;
+}
+.card-hd{
+  flex:0 0 42px; padding:0 12px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  background:var(--bg-1); border-bottom:1px solid var(--line-1);
+}
+.card-title{font-size:15px; font-weight:700; white-space:nowrap}
+.card-body{
+  flex:1; min-height:0; padding:10px 12px;
+  display:flex; flex-direction:column; gap:8px; overflow:hidden;
+}
+.q-pills{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+.q-pill{
+  height:32px; padding:0 10px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:13px; font-weight:600;
+  cursor:pointer; white-space:nowrap;
+}
+.q-pill.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent)}
+.q-stage{
+  flex:1; min-height:150px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+.q-stem{font-size:15px; font-weight:600; color:var(--ink-1); line-height:1.45}
+.q-ans-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+.q-input{
+  height:38px; width:132px; padding:0 10px;
+  border:1px solid var(--line-2); border-radius:var(--r-2);
+  font-size:17px; font-weight:700; background:var(--bg-stage);
+}
+.q-select{
+  height:38px; padding:0 10px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  font-size:15px; font-weight:600; background:var(--bg-stage);
+}
+.q-feedback{
+  min-height:44px; padding:6px 10px; border-radius:var(--r-2);
+  border:1px solid var(--line-1); border-left:4px solid var(--line-2);
+  background:var(--bg-1); font-size:14px; color:var(--ink-2);
+  display:flex; align-items:center; line-height:1.35;
+}
+.q-feedback.ok{border-left-color:var(--ok); background:#E8F3EC; color:var(--ink-1)}
+.q-feedback.bad{border-left-color:var(--danger); background:#FBEAEA; color:var(--ink-1)}
+.q-feedback.warn{border-left-color:var(--amber); background:var(--amber-bg); color:var(--ink-1)}
+
+/* 数据诊错卡片 */
+.ds-list{
+  display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.ds-item{
+  height:68px; border:1.5px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); cursor:pointer;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative; transition:background 120ms, border-color 120ms;
+}
+@media (hover:hover){
+  .ds-item:hover{background:var(--bg-1)}
+}
+.ds-item-idx{font-size:13px; color:var(--ink-3)}
+.ds-item-val{font-size:24px; font-weight:700; color:var(--ink-1)}
+.ds-item.struck{
+  background:#FBEAEA; border-color:var(--danger);
+}
+.ds-item.struck .ds-item-val{
+  color:var(--danger); text-decoration:line-through; text-decoration-thickness:3px;
+}
+.ds-item.struck::after{
+  content:"已剔除"; position:absolute; top:6px; right:8px;
+  font-size:13px; font-weight:700; color:var(--danger);
+}
+.ds-calc-box{
+  flex:1; min-height:0; padding:10px 12px;
+  border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-1); display:flex; flex-direction:column; justify-content:center; gap:6px;
+}
+.ds-eq{font-size:15px; color:var(--ink-2); word-break:break-word}
+.ds-res-row{display:flex; align-items:baseline; gap:8px}
+.ds-res-lbl{font-size:15px; font-weight:600; color:var(--ink-2)}
+.ds-res-val{font-size:28px; font-weight:700; color:var(--accent)}
+.ds-hint{font-size:13px; color:var(--ink-3)}
+
+/* 底部控制条 */
+.gw-ctl{
+  flex:0 0 56px; height:56px;
+  display:flex; align-items:center; gap:10px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px; overflow:hidden;
+}
+.gw-ctl-div{width:2px; height:24px; background:var(--line-2); flex:0 0 2px}
+.gw-ctl-group{display:flex; align-items:center; gap:8px; flex-wrap:nowrap}
+.gw-ctl-label{font-size:14px; color:var(--ink-2); font-weight:600; white-space:nowrap}
+.gw-ctl-hint{font-size:13px; color:var(--ink-3); white-space:nowrap; margin-left:auto}
+
+/* SVG 绘图语义 */
+.sv-title{font-size:20px; font-weight:700; fill:var(--ink-1)}
+.sv-lbl{font-size:16px; fill:var(--ink-2)}
+.sv-lbl-b{font-size:17px; font-weight:700; fill:var(--ink-1)}
+.sv-tick-num{font-size:20px; font-weight:700; fill:var(--ink-1); font-family:Consolas,"Microsoft YaHei",monospace}
+.sv-grab{cursor:ew-resize}
+.sv-dim{font-size:18px; font-weight:700; font-family:Consolas,"Microsoft YaHei",monospace}
+.drag-tip{pointer-events:none}
+
+/* 1366 窄高紧凑微调 */
+@media (max-width:1440px), (max-height:800px){
+  .gw-ctl{flex:0 0 52px; height:52px; padding:0 8px; gap:8px}
+  .gw-tab{height:34px; padding:0 9px; font-size:13px}
+  .gw-btn{min-height:34px; padding:0 9px; font-size:13px}
+  .gw-read{width:222px; padding:8px 10px; top:60px}
+  .gw-read.no-alert{top:10px}
+  .gw-read-val{font-size:21px}
+  .gw-alert{top:8px; left:8px; right:8px; min-height:42px; padding:4px 10px}
+  .gw-alert-title{font-size:14px}
+  .gw-alert-desc{font-size:13px}
+  .quiz-grid{padding:8px; gap:8px}
+  .card-hd{flex:0 0 38px}
+  .card-body{padding:8px 10px; gap:6px}
+  .ds-item{height:58px}
+  .ds-item-val{font-size:21px}
+  .ds-res-val{font-size:24px}
+  .gw-ctl-hint{display:none}
+}
+@media (max-height:660px){
+  .gw-read-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="gw-app">
+  <!-- 独立态顶栏 -->
+  <header class="gw-top">
+    <div class="gw-title">刻度尺使用 · 估读与视差实验室</div>
+    <div class="gw-sep"></div>
+    <nav class="gw-tabs" id="topTabs" aria-label="子实验切换">
+      <button type="button" class="gw-tab on" data-tab="1">① 放尺与视线误差</button>
+      <button type="button" class="gw-tab" data-tab="2">② 双尺精度与估读</button>
+      <button type="button" class="gw-tab" data-tab="3">③ 读数闯关＆剔错</button>
+    </nav>
+    <div class="gw-spacer"></div>
+    <button type="button" class="gw-btn" id="btnResetTop" title="重置当前实验">↺ 重置</button>
+    <button type="button" class="gw-btn" id="btnFullTop" title="切换全屏（F）">⤢ 全屏</button>
+  </header>
+
+  <!-- 主舞台 -->
+  <main class="gw-main">
+    <!-- Tab 1：放尺与视线误差 -->
+    <section class="gw-panel on" id="panel1" aria-label="放尺与视线误差">
+      <div class="gw-alert warn show" id="alert1">
+        <span class="gw-alert-icon" id="alert1Icon">✓</span>
+        <div class="gw-alert-txt">
+          <span class="gw-alert-title" id="alert1Title">正确放法</span>
+          <span class="gw-alert-desc" id="alert1Desc">有刻度一侧紧贴物体、尺身放正、零刻度对齐左端；请拖动眼睛观察视线偏斜误差。</span>
+        </div>
+        <button type="button" class="gw-alert-close" id="alert1Close">知道了</button>
+      </div>
+
+      <div class="gw-read" id="read1">
+        <div class="gw-read-hd">
+          <span>视差实时监测</span>
+          <span class="gw-read-tag ok" id="r1State">正视准确</span>
+        </div>
+        <div class="gw-read-row">
+          <span class="gw-read-lbl">表观读数</span>
+          <span><span class="gw-read-val num" id="r1App">3.45</span><span class="gw-read-unit">cm</span></span>
+        </div>
+        <div class="gw-read-row">
+          <span class="gw-read-lbl">真实长度</span>
+          <span><span class="gw-read-val num" id="r1True">3.45</span><span class="gw-read-unit">cm</span></span>
+        </div>
+        <div class="gw-read-row">
+          <span class="gw-read-lbl">误差 ΔL</span>
+          <span><span class="gw-read-val num" id="r1Err">0.00</span><span class="gw-read-unit">cm</span></span>
+        </div>
+        <div class="gw-read-note" id="r1Note">拖动眼睛：左斜偏小，右斜偏大（请教师复核）。</div>
+      </div>
+
+      <svg class="gw-svg" id="svg1" viewBox="0 0 1560 720" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <button type="button" class="gw-reveal" id="reveal1">
+        <span class="gw-reveal-q">▸ 先猜后看：为什么厚尺放反、斜着看时，读数一定会偏大或偏小？</span>
+        <span class="gw-reveal-a">结论：刻度离物体越远，视线一斜，投影错位就越大；只有“刻度紧贴物体＋视线正对尺面垂直”才能消除视差！（请教师复核）</span>
+      </button>
+    </section>
+
+    <!-- Tab 2：双尺精度与估读 -->
+    <section class="gw-panel" id="panel2" aria-label="双尺精度与估读">
+      <div class="gw-alert ok" id="alert2">
+        <span class="gw-alert-icon">!</span>
+        <div class="gw-alert-txt">
+          <span class="gw-alert-title" id="alert2Title">整刻度补 0 提示</span>
+          <span class="gw-alert-desc" id="alert2Desc">对齐整刻度时，估读位是 0，不能省略！</span>
+        </div>
+        <button type="button" class="gw-alert-close" id="alert2Close">知道了</button>
+      </div>
+
+      <svg class="gw-svg" id="svg2" viewBox="0 0 1560 720" preserveAspectRatio="xMidYMid meet"></svg>
+
+      <button type="button" class="gw-reveal" id="reveal2">
+        <span class="gw-reveal-q">▸ 先猜后看：点击此处或按 R 揭晓「准确值 + 估计值 + 单位」拆解</span>
+        <span class="gw-reveal-a" id="reveal2Ans"></span>
+      </button>
+    </section>
+
+    <!-- Tab 3：读数闯关 & 剔错求平均 -->
+    <section class="gw-panel" id="panel3" aria-label="读数闯关与剔错求平均">
+      <div class="quiz-grid">
+        <!-- 左卡：读数闯关 -->
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">读数闯关（含非零起测＆补 0）</span>
+            <button type="button" class="gw-btn" id="btnNextQ">下一题 / 随机</button>
+          </div>
+          <div class="card-body">
+            <div class="q-pills" id="qPills"></div>
+            <div class="q-stage">
+              <svg id="svg3" viewBox="0 0 760 280" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+            <div class="q-stem" id="qStem"></div>
+            <div class="q-ans-row">
+              <span class="gw-ctl-label">你的答案：</span>
+              <input type="text" class="q-input num" id="qInput" placeholder="如 2.20" autocomplete="off">
+              <select class="q-select" id="qUnit" aria-label="选择单位">
+                <option value="">选单位</option>
+                <option value="cm">cm</option>
+                <option value="mm">mm</option>
+              </select>
+              <button type="button" class="gw-btn primary" id="btnCheckQ">核对答案</button>
+              <button type="button" class="gw-btn" id="btnShowQAns">看解析</button>
+            </div>
+            <div class="q-feedback" id="qFeedback">提示：读数 = 终点 − 起点；记得写单位，并估读到分度值的下一位。</div>
+          </div>
+        </div>
+
+        <!-- 右卡：剔错求平均 -->
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-title">4 组数据诊错＆剔错求平均</span>
+            <button type="button" class="gw-btn" id="btnResetDs">↺ 恢复</button>
+          </div>
+          <div class="card-body">
+            <div class="q-pills" id="dsPills"></div>
+            <div class="q-stem" id="dsStem"></div>
+            <div class="ds-list" id="dsList"></div>
+            <div class="ds-calc-box">
+              <div class="ds-eq num" id="dsEq">点击上方明显偏离的「错误数据」将其剔除。</div>
+              <div class="ds-res-row">
+                <span class="ds-res-lbl">当前平均值：</span>
+                <span class="ds-res-val num" id="dsRes">--</span>
+              </div>
+              <div class="ds-hint" id="dsHint">规则：先剔除错误数据，再用其余数据求平均，修约到分度值下一位（请教师复核）。</div>
+            </div>
+            <div class="q-ans-row">
+              <button type="button" class="gw-btn primary" id="btnCheckDs">核对剔错结果</button>
+              <span class="q-feedback" id="dsFb" style="flex:1;min-height:36px">请先点选错误数据。</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部控制条（嵌入态 Tab 在最左侧） -->
+  <footer class="gw-ctl">
+    <div class="gw-tabs gw-ctl-tabs" id="ctlTabs" aria-label="子实验切换">
+      <button type="button" class="gw-tab on" data-tab="1">① 放尺视差</button>
+      <button type="button" class="gw-tab" data-tab="2">② 精度估读</button>
+      <button type="button" class="gw-tab" data-tab="3">③ 闯关剔错</button>
+    </div>
+    <div class="gw-ctl-div gw-ctl-tabs"></div>
+
+    <!-- Tab 1 控制 -->
+    <div class="gw-ctl-group" id="ctl1">
+      <span class="gw-ctl-label">放尺方式</span>
+      <div class="gw-seg">
+        <button type="button" class="gw-btn seg on" data-mode="ok">正确紧贴</button>
+        <button type="button" class="gw-btn seg" data-mode="flip">厚尺放反</button>
+        <button type="button" class="gw-btn seg" data-mode="tilt">尺身放歪</button>
+        <button type="button" class="gw-btn seg" data-mode="worn">零刻度磨损</button>
+      </div>
+      <button type="button" class="gw-btn" id="btnCenterEye">视线归正</button>
+    </div>
+
+    <!-- Tab 2 控制 -->
+    <div class="gw-ctl-group" id="ctl2" style="display:none">
+      <span class="gw-ctl-label">分度值</span>
+      <div class="gw-seg">
+        <button type="button" class="gw-btn seg" data-prec="10">1 cm 粗尺</button>
+        <button type="button" class="gw-btn seg on" data-prec="1">1 mm 细尺</button>
+      </div>
+      <span class="gw-ctl-label">起点</span>
+      <div class="gw-seg">
+        <button type="button" class="gw-btn seg on" data-start="0">0 cm</button>
+        <button type="button" class="gw-btn seg" data-start="2">2 cm</button>
+        <button type="button" class="gw-btn seg" data-start="4">4 cm</button>
+      </div>
+      <button type="button" class="gw-btn" data-preset="fig1">图1</button>
+      <button type="button" class="gw-btn" data-preset="fig2">图2</button>
+      <button type="button" class="gw-btn" data-preset="fig3">图3(补0)</button>
+      <button type="button" class="gw-btn" data-preset="xy1">铅笔</button>
+      <button type="button" class="gw-btn" data-preset="zero">整刻度补0</button>
+    </div>
+
+    <!-- Tab 3 控制 -->
+    <div class="gw-ctl-group" id="ctl3" style="display:none">
+      <span class="gw-ctl-label">操作提示：左侧输入数值并选单位后核对；右侧点击错误数据画叉剔除。</span>
+    </div>
+
+    <span class="gw-ctl-hint" id="ctlHint">提示：1/2/3 切实验 · R 揭晓结论 · F 全屏</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 1. 双栖环境检测 ====================
+  const params = new URLSearchParams(location.search);
+  let embedded = false;
+  if (params.get('embed') === '1') embedded = true;
+  else if (params.get('standalone') === '1') embedded = false;
+  else {
+    try { embedded = window.self !== window.top; } catch (_) { embedded = true; }
+  }
+  document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
+
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, text) {
+    const n = document.createElementNS(NS, tag);
+    if (attrs) {
+      for (const k in attrs) n.setAttribute(k, attrs[k]);
+    }
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // ==================== 2. 物理模型（纯函数，单位 cm / mm） ====================
+  // Tab 1：视线视差投影模型
+  // 真实木块长度 L0 = 3.45 cm；当 mode='worn' 时木块左端对齐 2.00 cm（右端 5.45 cm）。
+  // 视线投影公式：表观右端位置 x_app = x_right + (x_eye - x_right) * (h_gap / (H_eye + h_gap))
+  // 其中 H_eye = 眼睛到物面上表面垂直距离（模型像素），h_gap = 物面上表面到刻度面垂直距离。
+  // 当「正确紧贴」时仍有极小木块厚度视差（约 0.14 cm），而「厚尺放反」时 h_gap 显著增大，视差误差放大约 4 倍！
+  const TAB1_MODEL = {
+    L_TRUE: 3.45,
+    BLOCK_H_PX: 78,
+    pxPerCm: 155,
+    baseX0: 290,
+    eyeMinX: 180,
+    eyeMaxX: 1380,
+    eyeY: 162,
+    rulerTopY: 468,
+    calc(mode, eyeX) {
+      const startCm = mode === 'worn' ? 2.00 : 0.00;
+      const rightCm = startCm + this.L_TRUE;
+      const rightPx = this.baseX0 + rightCm * this.pxPerCm;
+      // 刻度面与物面上表面间距（模型示意值，突出物理规律）
+      let gapFactor = 0.035; // 正确紧贴：小间隙仍可看出轻微视差
+      let tiltExtra = 0;
+      if (mode === 'flip') gapFactor = 0.165; // 厚尺放反：刻度线被厚度抬离物体
+      if (mode === 'tilt') {
+        gapFactor = 0.05;
+        // 尺身斜放角度 θ = 14°，沿斜尺测量值 L / cos(θ)
+        tiltExtra = this.L_TRUE * (1 / Math.cos(14 * Math.PI / 180) - 1);
+      }
+      const dxPx = (eyeX - rightPx) * gapFactor;
+      const appRightCm = rightCm + dxPx / this.pxPerCm + tiltExtra;
+      const appLen = mode === 'worn' ? (appRightCm - startCm) : appRightCm;
+      const err = appLen - this.L_TRUE;
+      return {
+        startCm,
+        rightCm,
+        rightPx,
+        appRightCm,
+        appRightPx: this.baseX0 + appRightCm * this.pxPerCm,
+        appLen,
+        err
+      };
+    }
+  };
+
+  // Tab 2：双尺精度与估读分解模型
+  // prec = 10（1 cm 分度值，估读到 0.1 cm）；prec = 1（1 mm = 0.1 cm 分度值，估读到 0.01 cm）
+  function decomposeReading(startCm, endCm, precMm) {
+    const len = Math.max(0.1, endCm - startCm);
+    if (precMm === 10) {
+      // 1 cm 粗尺：准确值到整数 cm，估读 1 位（十分位）
+      const totalStr = len.toFixed(1);
+      const parts = totalStr.split('.');
+      const acc = parts[0] + ' cm';
+      const est = '0.' + parts[1] + ' cm';
+      const isExact = parts[1] === '0';
+      return {
+        unit: 'cm',
+        startStr: startCm.toFixed(0),
+        endStr: endCm.toFixed(1),
+        totalStr,
+        accStr: acc,
+        estStr: est,
+        isExact,
+        formula: `${endCm.toFixed(1)} − ${startCm.toFixed(0)} = ${totalStr} cm`
+      };
+    } else {
+      // 1 mm 细尺：准确值到 0.1 cm，估读 1 位（百分位）
+      const totalStr = len.toFixed(2);
+      const startStr = startCm.toFixed(2);
+      const endStr = endCm.toFixed(2);
+      const num = parseFloat(totalStr);
+      const accVal = Math.floor(num * 10 + 1e-9) / 10;
+      const estVal = num - accVal;
+      const isExact = totalStr.endsWith('0');
+      return {
+        unit: 'cm',
+        startStr,
+        endStr,
+        totalStr,
+        accStr: accVal.toFixed(1) + ' cm',
+        estStr: estVal.toFixed(2) + ' cm',
+        isExact,
+        formula: `${endStr} − ${startStr} = ${totalStr} cm`
+      };
+    }
+  }
+
+  // ==================== 3. 全局状态 ====================
+  let curTab = 1;
+  const state1 = { mode: 'ok', eyeX: 825, alertDismissed: false };
+  const state2 = { prec: 1, startCm: 0, lenCm: 2.20, shape: 'block', alertShownExact: false };
+
+  // Tab 3 经典题库（含导学案原题与随机题；参考答案请教师复核）
+  const QUIZ_PRESETS = [
+    {
+      id: 'fig1', label: '图1(1cm)', prec: 10, start: 0, end: 3.4, shape: 'block',
+      unit: 'cm', ans: 3.4, tol: 0.12, exactEnd: false,
+      stem: '活动二 图1：分度值为 1 cm 的刻度尺，物体 A 的长度为？',
+      explain: '分度值 1 cm，估读到 0.1 cm，读数 3.4 cm（3.3～3.5 cm 均可，请教师复核）。'
+    },
+    {
+      id: 'fig2', label: '图2(1mm)', prec: 1, start: 0, end: 1.66, shape: 'block',
+      unit: 'cm', ans: 1.66, tol: 0.03, exactEnd: false,
+      stem: '活动二 图2：分度值为 1 mm 的刻度尺，木块长度为？',
+      explain: '分度值 1 mm，左端对齐 0.00 cm，右端在 1.6～1.7 cm 之间，约 1.66 cm（请教师复核）。'
+    },
+    {
+      id: 'fig3', label: '图3(非零补0)', prec: 1, start: 4, end: 6.20, shape: 'block',
+      unit: 'cm', ans: 2.20, tol: 0.015, exactEnd: true,
+      stem: '活动二 图3：从 4.00 cm 起测，木块长度是多少？（注意末尾 0）',
+      explain: '6.20 − 4.00 = 2.20 cm；对齐整刻度线，估读位 0 绝不能省略！（请教师复核）'
+    },
+    {
+      id: 'xy1', label: '学以致用1', prec: 1, start: 2, end: 7.25, shape: 'pencil',
+      unit: 'cm', ans: 5.25, tol: 0.03, exactEnd: false,
+      stem: '学以致用 1：铅笔从 2.00 cm 起测，铅笔总长度是多少？（准确值 5.2 cm）',
+      explain: '左端 2.00 cm，右端约 7.25 cm，总长 7.25 − 2.00 = 5.25 cm（5.24～5.26 cm 均合理，请教师复核）。'
+    },
+    {
+      id: 'rand', label: '随机出题', isRand: true
+    }
+  ];
+
+  // Tab 3 数据诊错题组（请教师复核）
+  const DS_PRESETS = [
+    {
+      id: 'jj3', label: '精讲 3 (cm)',
+      unit: 'cm', dec: 2, errIdx: 2,
+      vals: [15.50, 15.52, 15.64, 15.51],
+      stem: '精讲 3：四次测同一物体长度，哪个数据是错误的？剔除后结果是多少？',
+      explain: '15.64 cm 与其余三次（15.50/15.52/15.51 cm）相差约 0.13 cm，属错误数据；平均 (15.50+15.52+15.51)÷3 = 15.51 cm，选 C（请教师复核）。'
+    },
+    {
+      id: 'xy3', label: '学以致用 3 (mm)',
+      unit: 'mm', dec: 1, errIdx: 2,
+      vals: [25.2, 25.2, 27.2, 25.3],
+      stem: '学以致用 3：四次记录如下，先点出错误数据，再求应记作的物体长度。',
+      explain: '27.2 mm 偏离约 2 mm，属错误数据；平均 (25.2+25.2+25.3)÷3 ≈ 25.23 mm，修约到分度值下一位记作 25.2 mm（请教师复核）。'
+    },
+    {
+      id: 'rand_ds', label: '随机新组', isRand: true
+    }
+  ];
+
+  let curQIdx = 0;
+  let curQ = QUIZ_PRESETS[0];
+  let curDsIdx = 0;
+  let curDs = DS_PRESETS[0];
+  let dsStruck = new Set();
+
+  // ==================== 4. 公共 DOM 绑定 ====================
+  const allTabBtns = document.querySelectorAll('.gw-tab');
+  const panels = [null, document.getElementById('panel1'), document.getElementById('panel2'), document.getElementById('panel3')];
+  const ctls = [null, document.getElementById('ctl1'), document.getElementById('ctl2'), document.getElementById('ctl3')];
+
+  function switchTab(t) {
+    curTab = t;
+    allTabBtns.forEach(b => b.classList.toggle('on', Number(b.dataset.tab) === t));
+    for (let i = 1; i <= 3; i++) {
+      panels[i].classList.toggle('on', i === t);
+      ctls[i].style.display = i === t ? 'flex' : 'none';
+    }
+    // 切换 Tab 时收起先猜后看
+    document.getElementById('reveal1').classList.remove('open');
+    document.getElementById('reveal2').classList.remove('open');
+    if (t === 1) renderTab1();
+    if (t === 2) renderTab2();
+    if (t === 3) { renderQuizSvg(); renderDs(); }
+  }
+  allTabBtns.forEach(b => b.addEventListener('click', () => switchTab(Number(b.dataset.tab))));
+
+  document.getElementById('btnFullTop').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.getElementById('btnResetTop').addEventListener('click', () => {
+    if (curTab === 1) {
+      state1.mode = 'ok'; state1.eyeX = TAB1_MODEL.baseX0 + TAB1_MODEL.L_TRUE * TAB1_MODEL.pxPerCm;
+      state1.alertDismissed = false;
+      syncModeBtns();
+      document.getElementById('reveal1').classList.remove('open');
+      renderTab1();
+    } else if (curTab === 2) {
+      state2.prec = 1; state2.startCm = 0; state2.lenCm = 2.20; state2.shape = 'block';
+      syncTab2Btns();
+      document.getElementById('reveal2').classList.remove('open');
+      renderTab2();
+    } else {
+      loadQuiz(curQIdx);
+      loadDs(curDsIdx);
+    }
+  });
+
+  // 键盘快捷键（绝不劫持 ArrowLeft / ArrowRight）
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+    if (e.key === '1') switchTab(1);
+    else if (e.key === '2') switchTab(2);
+    else if (e.key === '3') switchTab(3);
+    else if (e.key === 'r' || e.key === 'R') {
+      if (curTab === 1) document.getElementById('reveal1').classList.toggle('open');
+      if (curTab === 2) document.getElementById('reveal2').classList.toggle('open');
+    } else if ((e.key === 'f' || e.key === 'F') && !embedded) {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  // ==================== 5. Tab 1 渲染与拖拽（放尺与视差） ====================
+  const svg1 = document.getElementById('svg1');
+  const alert1 = document.getElementById('alert1');
+  const alert1Icon = document.getElementById('alert1Icon');
+  const alert1Title = document.getElementById('alert1Title');
+  const alert1Desc = document.getElementById('alert1Desc');
+  const read1 = document.getElementById('read1');
+
+  const MODE_META = {
+    ok: {
+      cls: 'ok', icon: '✓', title: '正确放法',
+      desc: '有刻度一侧紧贴物体、尺身放正、零刻度对齐左端；拖动上方眼睛观察“左斜偏小、右斜偏大”。'
+    },
+    flip: {
+      cls: 'danger', icon: '!', title: '错误：厚尺放反（未紧贴）',
+      desc: '有刻度的一面背离了物体，刻度与物体间多出尺身厚度，视线稍斜就会产生巨大视差！'
+    },
+    tilt: {
+      cls: 'danger', icon: '!', title: '错误：尺身放歪（斜放）',
+      desc: '刻度尺没有与被测边平行，量到的是斜边，读数一定比真实长度偏大！'
+    },
+    worn: {
+      cls: 'warn', icon: '!', title: '零刻度线磨损 → 换用整刻度',
+      desc: '零刻度已磨损看不清，改为对齐 2.00 cm 整刻度起测，记得最终长度 = 终点 − 起点！'
+    }
+  };
+
+  function syncModeBtns() {
+    document.querySelectorAll('#ctl1 [data-mode]').forEach(b => {
+      b.classList.toggle('on', b.dataset.mode === state1.mode);
+    });
+  }
+  document.querySelectorAll('#ctl1 [data-mode]').forEach(b => {
+    b.addEventListener('click', () => {
+      state1.mode = b.dataset.mode;
+      state1.alertDismissed = false;
+      syncModeBtns();
+      renderTab1();
+    });
+  });
+  document.getElementById('btnCenterEye').addEventListener('click', () => {
+    const startCm = state1.mode === 'worn' ? 2.00 : 0.00;
+    state1.eyeX = TAB1_MODEL.baseX0 + (startCm + TAB1_MODEL.L_TRUE) * TAB1_MODEL.pxPerCm;
+    renderTab1();
+  });
+  document.getElementById('alert1Close').addEventListener('click', () => {
+    state1.alertDismissed = true;
+    alert1.classList.remove('show');
+    read1.classList.add('no-alert');
+  });
+  document.getElementById('reveal1').addEventListener('click', (e) => {
+    e.currentTarget.classList.toggle('open');
+  });
+
+  function drawRulerScale(g, x0, yTop, cmCount, pxPerCm, precMm, opts = {}) {
+    const w = cmCount * pxPerCm + 60;
+    const h = opts.height || 104;
+    const bodyFill = opts.bodyFill || '#F3EFE4';
+    const ticksDown = opts.ticksDown !== false; // true = 刻度在顶边
+    g.appendChild(el('rect', {
+      x: x0 - 30, y: yTop, width: w, height: h,
+      rx: 4, fill: bodyFill, stroke: '#4A4F57', 'stroke-width': 2
+    }));
+    // 磨损遮罩（零刻度磨损模式）
+    if (opts.wornZero) {
+      g.appendChild(el('rect', {
+        x: x0 - 16, y: yTop + 1, width: 32, height: 42,
+        fill: '#D6D4CC', stroke: '#B91C1C', 'stroke-width': 1.5, 'stroke-dasharray': '6 5'
+      }));
+      g.appendChild(el('line', {
+        x1: x0 - 10, y1: yTop + 10, x2: x0 + 10, y2: yTop + 34,
+        stroke: '#B91C1C', 'stroke-width': 2.5
+      }));
+      g.appendChild(el('line', {
+        x1: x0 + 10, y1: yTop + 10, x2: x0 - 10, y2: yTop + 34,
+        stroke: '#B91C1C', 'stroke-width': 2.5
+      }));
+    }
+    const startNum = opts.startNum || 0;
+    const subCount = precMm === 10 ? 1 : 10;
+    for (let i = 0; i <= cmCount * subCount; i++) {
+      const valCm = i / subCount;
+      const x = x0 + valCm * pxPerCm;
+      const isMajor = i % subCount === 0;
+      const isHalf = subCount === 10 && i % 5 === 0 && !isMajor;
+      const th = isMajor ? 34 : (isHalf ? 24 : 16);
+      const sw = isMajor ? 2.2 : (isHalf ? 1.5 : 1.1);
+      const y1 = ticksDown ? yTop : yTop + h;
+      const y2 = ticksDown ? yTop + th : yTop + h - th;
+      if (opts.wornZero && i <= 2) continue;
+      g.appendChild(el('line', {
+        x1: x, y1, x2: x, y2,
+        stroke: '#1C1F24', 'stroke-width': sw, 'stroke-linecap': 'round'
+      }));
+      if (isMajor) {
+        const ty = ticksDown ? yTop + 62 : yTop + h - 46;
+        g.appendChild(el('text', {
+          x, y: ty, 'text-anchor': 'middle',
+          class: 'sv-tick-num', fill: '#1C1F24'
+        }, String(startNum + Math.round(valCm))));
+      }
+    }
+    g.appendChild(el('text', {
+      x: x0 + cmCount * pxPerCm + 16,
+      y: ticksDown ? yTop + 62 : yTop + h - 46,
+      class: 'sv-lbl-b', fill: '#4A4F57'
+    }, 'cm'));
+  }
+
+  function renderTab1() {
+    const m = MODE_META[state1.mode];
+    alert1.className = 'gw-alert ' + m.cls + (state1.alertDismissed ? '' : ' show');
+    alert1Icon.textContent = m.icon;
+    alert1Title.textContent = m.title;
+    alert1Desc.textContent = m.desc;
+    read1.classList.toggle('no-alert', state1.alertDismissed);
+
+    const eyeX = clamp(state1.eyeX, TAB1_MODEL.eyeMinX, TAB1_MODEL.eyeMaxX);
+    state1.eyeX = eyeX;
+    const calc = TAB1_MODEL.calc(state1.mode, eyeX);
+
+    // 读数卡更新
+    const rState = document.getElementById('r1State');
+    const errRounded = Math.round(calc.err * 100) / 100;
+    if (Math.abs(errRounded) <= 0.02) {
+      rState.className = 'gw-read-tag ok'; rState.textContent = '正视准确';
+    } else if (errRounded < 0) {
+      rState.className = 'gw-read-tag small'; rState.textContent = '左斜偏小';
+    } else {
+      rState.className = 'gw-read-tag big'; rState.textContent = '右斜偏大';
+    }
+    document.getElementById('r1App').textContent = calc.appLen.toFixed(2);
+    document.getElementById('r1True').textContent = TAB1_MODEL.L_TRUE.toFixed(2);
+    const sign = errRounded > 0 ? '+' : '';
+    document.getElementById('r1Err').textContent = sign + errRounded.toFixed(2);
+    document.getElementById('r1Err').style.color = Math.abs(errRounded) <= 0.02 ? 'var(--ok)' : (errRounded < 0 ? 'var(--cold)' : 'var(--hot)');
+
+    // 清空并重绘 SVG
+    while (svg1.firstChild) svg1.removeChild(svg1.firstChild);
+    const bgY = 576;
+    // 桌面台面
+    svg1.appendChild(el('rect', { x: 40, y: bgY, width: 1480, height: 18, rx: 3, fill: '#E7E6E0', stroke: '#B4B1A6', 'stroke-width': 1.5 }));
+    svg1.appendChild(el('text', { x: 1480, y: bgY + 42, 'text-anchor': 'end', class: 'sv-lbl', fill: '#6B6F76' }, '实验台面'));
+
+    const x0 = TAB1_MODEL.baseX0;
+    const px = TAB1_MODEL.pxPerCm;
+    const startPx = x0 + calc.startCm * px;
+    const endPx = x0 + calc.rightCm * px;
+    const rTop = TAB1_MODEL.rulerTopY;
+
+    // 物体（木块 A）
+    const blockTop = state1.mode === 'flip' ? rTop - 134 : rTop - 78;
+    const blockBot = state1.mode === 'flip' ? rTop - 56 : rTop;
+    if (state1.mode === 'flip') {
+      // 厚尺厚度间隙示意
+      svg1.appendChild(el('rect', {
+        x: startPx, y: blockBot, width: endPx - startPx, height: rTop - blockBot,
+        fill: '#FDF3E1', stroke: '#B45309', 'stroke-width': 1.5, 'stroke-dasharray': '6 5'
+      }));
+      svg1.appendChild(el('text', {
+        x: (startPx + endPx) / 2, y: (blockBot + rTop) / 2 + 6,
+        'text-anchor': 'middle', class: 'sv-lbl', fill: '#B45309', 'font-weight': '700'
+      }, '刻度被厚尺垫高 → 间隙放大视差'));
+    }
+    svg1.appendChild(el('rect', {
+      x: startPx, y: blockTop, width: endPx - startPx, height: blockBot - blockTop,
+      rx: 3, fill: '#DCE6F2', stroke: '#1D5FA6', 'stroke-width': 2.5
+    }));
+    svg1.appendChild(el('text', {
+      x: (startPx + endPx) / 2, y: (blockTop + blockBot) / 2 + 8,
+      'text-anchor': 'middle', class: 'sv-title', fill: '#1D5FA6'
+    }, '被测木块 A（真长 3.45 cm）'));
+
+    // 刻度尺（斜放模式旋转）
+    const rGroup = el('g');
+    if (state1.mode === 'tilt') {
+      rGroup.setAttribute('transform', `rotate(-11 ${startPx} ${rTop})`);
+    }
+    drawRulerScale(rGroup, x0, rTop, 6, px, 1, {
+      height: 108,
+      ticksDown: state1.mode !== 'flip',
+      wornZero: state1.mode === 'worn',
+      bodyFill: state1.mode === 'flip' ? '#ECE8DE' : '#F6F3EA'
+    });
+    svg1.appendChild(rGroup);
+
+    // 真实投影虚线（垂直参考）
+    svg1.appendChild(el('line', {
+      x1: endPx, y1: blockTop, x2: endPx, y2: rTop + 34,
+      stroke: '#15803D', 'stroke-width': 2, 'stroke-dasharray': '8 6'
+    }));
+    svg1.appendChild(el('text', {
+      x: endPx, y: rTop + 152, 'text-anchor': 'middle',
+      class: 'sv-dim', fill: '#15803D'
+    }, `真实位置 ${calc.rightCm.toFixed(2)} cm`));
+
+    // 左端对齐指示
+    svg1.appendChild(el('line', {
+      x1: startPx, y1: blockTop, x2: startPx, y2: rTop + 34,
+      stroke: '#1D5FA6', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+    }));
+    svg1.appendChild(el('text', {
+      x: startPx, y: rTop + 152, 'text-anchor': 'middle',
+      class: 'sv-dim', fill: '#1D5FA6'
+    }, `起点 ${calc.startCm.toFixed(2)} cm`));
+
+    // 视线射线（经过木块右上角，落到刻度面）
+    const eyeY = TAB1_MODEL.eyeY;
+    const cornerX = endPx;
+    const cornerY = blockTop;
+    const rayColor = Math.abs(errRounded) <= 0.02 ? '#15803D' : (errRounded < 0 ? '#0E7490' : '#C2410C');
+    // 延伸到刻度尺顶面
+    const targetY = state1.mode === 'flip' ? rTop + 108 : rTop;
+    const t = (targetY - eyeY) / (cornerY - eyeY);
+    const hitX = eyeX + (cornerX - eyeX) * t;
+    svg1.appendChild(el('line', {
+      x1: eyeX, y1: eyeY, x2: clamp(hitX, 80, 1480), y2: targetY,
+      stroke: rayColor, 'stroke-width': 3, 'stroke-dasharray': '8 6', 'stroke-linecap': 'round'
+    }));
+    // 表观落点圆点
+    svg1.appendChild(el('circle', {
+      cx: clamp(hitX, 80, 1480), cy: state1.mode === 'flip' ? rTop + 98 : rTop + 2,
+      r: 8, fill: rayColor, stroke: '#FFFFFF', 'stroke-width': 2
+    }));
+    // 表观落点偏差标签
+    if (Math.abs(errRounded) > 0.02) {
+      const lblX = clamp(hitX, 180, 1340);
+      svg1.appendChild(el('rect', {
+        x: lblX - 88, y: rTop - 168 > eyeY + 46 ? blockTop - 52 : rTop + 148,
+        width: 176, height: 32, rx: 6,
+        fill: errRounded < 0 ? '#E6F2F5' : '#FBEBE4', stroke: rayColor, 'stroke-width': 1.5
+      }));
+      svg1.appendChild(el('text', {
+        x: lblX, y: (rTop - 168 > eyeY + 46 ? blockTop - 52 : rTop + 148) + 22,
+        'text-anchor': 'middle', class: 'sv-lbl-b', fill: rayColor
+      }, `${errRounded < 0 ? '偏小' : '偏大'} ${errRounded > 0 ? '+' : ''}${errRounded.toFixed(2)} cm`));
+    }
+
+    // 眼睛图标（可左右拖拽）
+    const eyeG = el('g', { id: 'eyeHandle', class: 'sv-grab' });
+    // 透明热区
+    eyeG.appendChild(el('circle', { cx: eyeX, cy: eyeY, r: 44, fill: 'transparent' }));
+    // 抓手外环
+    eyeG.appendChild(el('circle', {
+      cx: eyeX, cy: eyeY, r: 34, fill: '#E6EEF7', stroke: '#1D5FA6', 'stroke-width': 2.5
+    }));
+    // 简笔眼球
+    eyeG.appendChild(el('path', {
+      d: `M ${eyeX - 24} ${eyeY} Q ${eyeX} ${eyeY - 18} ${eyeX + 24} ${eyeY} Q ${eyeX} ${eyeY + 18} ${eyeX - 24} ${eyeY} Z`,
+      fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 2.5
+    }));
+    const pupilDx = clamp((cornerX - eyeX) * 0.03, -8, 8);
+    eyeG.appendChild(el('circle', { cx: eyeX + pupilDx, cy: eyeY + 2, r: 7, fill: '#1C1F24' }));
+    eyeG.appendChild(el('circle', { cx: eyeX + pupilDx + 2.5, cy: eyeY - 0.5, r: 2, fill: '#FFFFFF' }));
+    eyeG.appendChild(el('text', {
+      x: eyeX, y: eyeY - 42, 'text-anchor': 'middle',
+      class: 'sv-lbl-b', fill: '#1D5FA6'
+    }, '拖动眼睛 ⟷'));
+    svg1.appendChild(eyeG);
+
+    // 零刻度磨损提示算式
+    if (state1.mode === 'worn') {
+      svg1.appendChild(el('rect', { x: 420, y: 120, width: 420, height: 42, rx: 6, fill: '#FDF3E1', stroke: '#B45309', 'stroke-width': 1.5 }));
+      svg1.appendChild(el('text', { x: 630, y: 147, 'text-anchor': 'middle', class: 'sv-dim', fill: '#B45309' },
+        `换起点：${calc.appRightCm.toFixed(2)} − 2.00 = ${calc.appLen.toFixed(2)} cm`));
+    }
+
+    // 绑定拖拽事件
+    eyeG.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      eyeG.setPointerCapture(ev.pointerId);
+      const onMove = (e2) => {
+        const pt = svg1.createSVGPoint();
+        pt.x = e2.clientX; pt.y = e2.clientY;
+        const ctm = svg1.getScreenCTM().inverse();
+        const local = pt.matrixTransform(ctm);
+        // 正视位置吸附（±12px 内）
+        const trueExact = TAB1_MODEL.baseX0 + ((state1.mode === 'worn' ? 2 : 0) + TAB1_MODEL.L_TRUE) * TAB1_MODEL.pxPerCm;
+        state1.eyeX = Math.abs(local.x - trueExact) < 16 ? trueExact : clamp(local.x, TAB1_MODEL.eyeMinX, TAB1_MODEL.eyeMaxX);
+        renderTab1();
+      };
+      const onUp = () => {
+        eyeG.removeEventListener('pointermove', onMove);
+        eyeG.removeEventListener('pointerup', onUp);
+        eyeG.removeEventListener('pointercancel', onUp);
+      };
+      eyeG.addEventListener('pointermove', onMove);
+      eyeG.addEventListener('pointerup', onUp);
+      eyeG.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  // ==================== 6. Tab 2 渲染与拖拽（双尺精度与估读） ====================
+  const svg2 = document.getElementById('svg2');
+  const alert2 = document.getElementById('alert2');
+
+  function syncTab2Btns() {
+    document.querySelectorAll('#ctl2 [data-prec]').forEach(b => b.classList.toggle('on', Number(b.dataset.prec) === state2.prec));
+    document.querySelectorAll('#ctl2 [data-start]').forEach(b => b.classList.toggle('on', Number(b.dataset.start) === state2.startCm));
+  }
+  document.querySelectorAll('#ctl2 [data-prec]').forEach(b => {
+    b.addEventListener('click', () => {
+      state2.prec = Number(b.dataset.prec);
+      if (state2.prec === 10) state2.lenCm = Math.round(state2.lenCm * 10) / 10;
+      document.getElementById('reveal2').classList.remove('open');
+      syncTab2Btns(); renderTab2();
+    });
+  });
+  document.querySelectorAll('#ctl2 [data-start]').forEach(b => {
+    b.addEventListener('click', () => {
+      state2.startCm = Number(b.dataset.start);
+      if (state2.startCm + state2.lenCm > 7.8) state2.lenCm = Math.max(0.5, 7.6 - state2.startCm);
+      document.getElementById('reveal2').classList.remove('open');
+      syncTab2Btns(); renderTab2();
+    });
+  });
+  const PRESET_MAP = {
+    fig1: { prec: 10, startCm: 0, lenCm: 3.4, shape: 'block' },
+    fig2: { prec: 1, startCm: 0, lenCm: 1.66, shape: 'block' },
+    fig3: { prec: 1, startCm: 4, lenCm: 2.20, shape: 'block' },
+    xy1:  { prec: 1, startCm: 2, lenCm: 5.25, shape: 'pencil' },
+    zero: { prec: 1, startCm: 2, lenCm: 3.00, shape: 'block' }
+  };
+  document.querySelectorAll('#ctl2 [data-preset]').forEach(b => {
+    b.addEventListener('click', () => {
+      const p = PRESET_MAP[b.dataset.preset];
+      Object.assign(state2, p);
+      document.getElementById('reveal2').classList.remove('open');
+      syncTab2Btns(); renderTab2();
+    });
+  });
+  document.getElementById('alert2Close').addEventListener('click', () => alert2.classList.remove('show'));
+  document.getElementById('reveal2').addEventListener('click', (e) => e.currentTarget.classList.toggle('open'));
+
+  function drawPencilSVG(g, x1, x2, yBot, height) {
+    const tipW = Math.min(82, (x2 - x1) * 0.28);
+    const bodyEnd = x2 - tipW;
+    const yTop = yBot - height;
+    // 笔身
+    g.appendChild(el('rect', { x: x1, y: yTop, width: bodyEnd - x1, height, fill: '#F4E3B2', stroke: '#1C1F24', 'stroke-width': 2.5 }));
+    g.appendChild(el('line', { x1, y1: yTop + height * 0.34, x2: bodyEnd, y2: yTop + height * 0.34, stroke: '#B45309', 'stroke-width': 1.5 }));
+    g.appendChild(el('line', { x1, y1: yTop + height * 0.66, x2: bodyEnd, y2: yTop + height * 0.66, stroke: '#B45309', 'stroke-width': 1.5 }));
+    // 削尖木头
+    g.appendChild(el('polygon', {
+      points: `${bodyEnd},${yTop} ${x2},${yTop + height / 2} ${bodyEnd},${yBot}`,
+      fill: '#EAD6BD', stroke: '#1C1F24', 'stroke-width': 2.5
+    }));
+    // 铅芯
+    const leadX = x2 - tipW * 0.22;
+    g.appendChild(el('polygon', {
+      points: `${leadX},${yTop + height * 0.39} ${x2},${yTop + height / 2} ${leadX},${yTop + height * 0.61}`,
+      fill: '#1C1F24'
+    }));
+    // 笔尖垂直虚线
+    g.appendChild(el('line', {
+      x1: x2, y1: yTop - 18, x2: x2, y2: yBot + 4,
+      stroke: '#1C1F24', 'stroke-width': 2, 'stroke-dasharray': '6 5'
+    }));
+  }
+
+  function renderTab2() {
+    while (svg2.firstChild) svg2.removeChild(svg2.firstChild);
+    const endCm = state2.startCm + state2.lenCm;
+    const dec = decomposeReading(state2.startCm, endCm, state2.prec);
+
+    // 整刻度补 0 警示条
+    if (dec.isExact) {
+      alert2.className = 'gw-alert warn show';
+      document.getElementById('alert2Title').textContent = '对齐整刻度！末尾 0 不能省';
+      document.getElementById('alert2Desc').textContent =
+        state2.prec === 1
+          ? `分度值 1 mm，必须估读到 0.01 cm 位 → 写作 ${dec.totalStr} cm，少写末尾 0 扣分！`
+          : `分度值 1 cm，必须估读到 0.1 cm 位 → 写作 ${dec.totalStr} cm，不能只写整数！`;
+    } else {
+      alert2.classList.remove('show');
+    }
+
+    // 先猜后看答案
+    document.getElementById('reveal2Ans').textContent =
+      `读数：${dec.formula} ｜ 准确值 ${dec.accStr} ＋ 估计值 ${dec.estStr}（请教师复核）`;
+
+    // 主尺位置（左侧主区宽 1020px）
+    const x0 = 96;
+    const px = 112; // 8 cm * 112 = 896 px
+    const rTop = 410;
+    const startX = x0 + state2.startCm * px;
+    const endX = x0 + endCm * px;
+
+    // 标题标牌
+    svg2.appendChild(el('text', { x: 96, y: 112, class: 'sv-title', fill: '#1C1F24' },
+      `当前标尺：分度值 ${state2.prec === 10 ? '1 cm（粗尺）' : '1 mm（细尺）'} · 拖动木块右端抓手改长度`));
+    svg2.appendChild(el('text', { x: 96, y: 146, class: 'sv-lbl', fill: '#4A4F57' },
+      '提示：点击底部「图1 / 图2 / 图3 / 铅笔 / 整刻度补0」一键调出本课导学案原题。'));
+
+    // 物体绘制
+    const blockH = 74;
+    if (state2.shape === 'pencil') {
+      drawPencilSVG(svg2, startX, endX, rTop, blockH);
+    } else {
+      svg2.appendChild(el('rect', {
+        x: startX, y: rTop - blockH, width: Math.max(8, endX - startX), height: blockH,
+        rx: 3, fill: '#DCE6F2', stroke: '#1D5FA6', 'stroke-width': 2.5
+      }));
+      svg2.appendChild(el('text', {
+        x: (startX + endX) / 2, y: rTop - blockH / 2 + 8,
+        'text-anchor': 'middle', class: 'sv-lbl-b', fill: '#1D5FA6'
+      }, '物体 A'));
+    }
+
+    // 主刻度尺
+    drawRulerScale(svg2, x0, rTop, 8, px, state2.prec, { height: 112, ticksDown: true });
+
+    // 左端参考线
+    svg2.appendChild(el('line', { x1: startX, y1: rTop - blockH - 18, x2: startX, y2: rTop + 34, stroke: '#1D5FA6', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+    svg2.appendChild(el('text', { x: startX, y: rTop + 144, 'text-anchor': 'middle', class: 'sv-dim', fill: '#1D5FA6' }, `起点 ${dec.startStr}`));
+
+    // 右端可拖拽抓手
+    const hG = el('g', { class: 'sv-grab' });
+    hG.appendChild(el('line', { x1: endX, y1: rTop - blockH - 22, x2: endX, y2: rTop + 36, stroke: '#C2410C', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }));
+    hG.appendChild(el('circle', { cx: endX, cy: rTop - blockH / 2, r: 34, fill: 'transparent' }));
+    hG.appendChild(el('circle', { cx: endX, cy: rTop - blockH / 2, r: 16, fill: '#FFFFFF', stroke: '#C2410C', 'stroke-width': 3 }));
+    hG.appendChild(el('text', { x: endX, y: rTop - blockH - 28, 'text-anchor': 'middle', class: 'sv-lbl-b', fill: '#C2410C' }, '拖动右端 ⟷'));
+    svg2.appendChild(hG);
+
+    // 长度双向标注线（上方）
+    const dimY = rTop - blockH - 64;
+    svg2.appendChild(el('line', { x1: startX, y1: dimY, x2: endX, y2: dimY, stroke: '#1C1F24', 'stroke-width': 2.5 }));
+    svg2.appendChild(el('line', { x1: startX, y1: dimY - 8, x2: startX, y2: dimY + 8, stroke: '#1C1F24', 'stroke-width': 2.5 }));
+    svg2.appendChild(el('line', { x1: endX, y1: dimY - 8, x2: endX, y2: dimY + 8, stroke: '#1C1F24', 'stroke-width': 2.5 }));
+    svg2.appendChild(el('rect', { x: (startX + endX) / 2 - 76, y: dimY - 18, width: 152, height: 34, rx: 6, fill: '#F8F7F3', stroke: '#B4B1A6', 'stroke-width': 1.5 }));
+    svg2.appendChild(el('text', { x: (startX + endX) / 2, y: dimY + 6, 'text-anchor': 'middle', class: 'sv-dim', fill: '#1C1F24' },
+      document.getElementById('reveal2').classList.contains('open') ? `${dec.totalStr} cm` : '长度 = ?'));
+
+    // 右侧 4× 放大镜局部视窗
+    const lx = 1090, ly = 130, lw = 430, lh = 410;
+    svg2.appendChild(el('rect', { x: lx, y: ly, width: lw, height: lh, rx: 8, fill: '#F8F7F3', stroke: '#1D5FA6', 'stroke-width': 2.5 }));
+    svg2.appendChild(el('text', { x: lx + 18, y: ly + 34, class: 'sv-title', fill: '#1D5FA6' }, '4× 右端放大镜（看清估读）'));
+
+    // 放大镜内部裁剪
+    const defs = el('defs');
+    const clip = el('clipPath', { id: 'loupeClip' });
+    clip.appendChild(el('rect', { x: lx + 18, y: ly + 52, width: lw - 36, height: 228, rx: 6 }));
+    defs.appendChild(clip);
+    svg2.appendChild(defs);
+
+    const zG = el('g', { 'clip-path': 'url(#loupeClip)' });
+    zG.appendChild(el('rect', { x: lx + 18, y: ly + 52, width: lw - 36, height: 228, fill: '#FFFFFF' }));
+    // 放大比例：1 cm = 360px（对于 1mm 尺）；对于 1cm 尺则 1 cm = 190px 便于同时看到左右整数刻度
+    const zPx = state2.prec === 1 ? 360 : 190;
+    const zMidX = lx + lw / 2;
+    const zRulerY = ly + 186;
+    const zZeroX = zMidX - endCm * zPx;
+
+    // 放大物体右端
+    zG.appendChild(el('rect', {
+      x: lx, y: ly + 96, width: zMidX - lx, height: 90,
+      fill: '#DCE6F2', stroke: '#1D5FA6', 'stroke-width': 3
+    }));
+    // 放大刻度尺
+    zG.appendChild(el('rect', { x: lx, y: zRulerY, width: lw, height: 100, fill: '#F6F3EA', stroke: '#1C1F24', 'stroke-width': 2.5 }));
+    const sub = state2.prec === 1 ? 10 : 1;
+    const minCm = Math.max(0, Math.floor(endCm - 2));
+    const maxCm = Math.min(8, Math.ceil(endCm + 2));
+    for (let i = minCm * sub; i <= maxCm * sub; i++) {
+      const v = i / sub;
+      const sx = zZeroX + v * zPx;
+      const isMajor = i % sub === 0;
+      const isHalf = sub === 10 && i % 5 === 0 && !isMajor;
+      const th = isMajor ? 48 : (isHalf ? 36 : 24);
+      zG.appendChild(el('line', {
+        x1: sx, y1: zRulerY, x2: sx, y2: zRulerY + th,
+        stroke: '#1C1F24', 'stroke-width': isMajor ? 3 : 2
+      }));
+      if (isMajor) {
+        zG.appendChild(el('text', { x: sx, y: zRulerY + 88, 'text-anchor': 'middle', class: 'sv-title', fill: '#1D5FA6' }, `${Math.round(v)} cm`));
+      } else if (state2.prec === 1 && (Math.abs(v - endCm) < 0.35)) {
+        zG.appendChild(el('text', { x: sx, y: zRulerY + 56, 'text-anchor': 'middle', class: 'sv-lbl', fill: '#4A4F57' }, v.toFixed(1)));
+      }
+    }
+    // 红色瞄准线
+    zG.appendChild(el('line', { x1: zMidX, y1: ly + 62, x2: zMidX, y2: zRulerY + 34, stroke: '#C2410C', 'stroke-width': 3.5 }));
+    svg2.appendChild(zG);
+    svg2.appendChild(el('rect', { x: lx + 18, y: ly + 52, width: lw - 36, height: 228, rx: 6, fill: 'none', stroke: '#B4B1A6', 'stroke-width': 1.5 }));
+
+    // 放大镜底部读数拆解盒（准确值 / 估计值 / 单位）
+    const boxY = ly + 298;
+    const isOpen = document.getElementById('reveal2').classList.contains('open');
+    const items = [
+      { lbl: '准确值', val: isOpen ? dec.accStr : '?', c: '#1D5FA6', bg: '#E6EEF7' },
+      { lbl: '估计值', val: isOpen ? dec.estStr : '?', c: '#C2410C', bg: '#FBEBE4' },
+      { lbl: '终点读数', val: isOpen ? `${dec.endStr} cm` : '?', c: '#1C1F24', bg: '#E7E6E0' }
+    ];
+    items.forEach((it, idx) => {
+      const bx = lx + 18 + idx * 134;
+      svg2.appendChild(el('rect', { x: bx, y: boxY, width: 126, height: 92, rx: 6, fill: it.bg, stroke: it.c, 'stroke-width': 1.5 }));
+      svg2.appendChild(el('text', { x: bx + 63, y: boxY + 28, 'text-anchor': 'middle', class: 'sv-lbl', fill: it.c, 'font-weight': '700' }, it.lbl));
+      svg2.appendChild(el('text', { x: bx + 63, y: boxY + 66, 'text-anchor': 'middle', class: 'sv-dim', fill: '#1C1F24' }, it.val));
+    });
+
+    // 连接线示意
+    svg2.appendChild(el('line', { x1: endX + 16, y1: rTop - blockH / 2, x2: lx, y2: ly + 170, stroke: '#1D5FA6', 'stroke-width': 1.5, 'stroke-dasharray': '8 6' }));
+
+    // 拖拽右端
+    hG.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      hG.setPointerCapture(ev.pointerId);
+      const onMove = (e2) => {
+        const pt = svg2.createSVGPoint();
+        pt.x = e2.clientX; pt.y = e2.clientY;
+        const local = pt.matrixTransform(svg2.getScreenCTM().inverse());
+        let targetEnd = (local.x - x0) / px;
+        targetEnd = clamp(targetEnd, state2.startCm + 0.4, 7.8);
+        // 吸附：1 cm 尺按 0.1 cm；1 mm 尺按 0.01 cm，接近 0.1 整数±0.015 时轻吸附演示补 0
+        if (state2.prec === 10) {
+          targetEnd = Math.round(targetEnd * 10) / 10;
+        } else {
+          const nearTenth = Math.round(targetEnd * 10) / 10;
+          targetEnd = Math.abs(targetEnd - nearTenth) < 0.018 ? nearTenth : Math.round(targetEnd * 100) / 100;
+        }
+        state2.lenCm = targetEnd - state2.startCm;
+        renderTab2();
+      };
+      const onUp = () => {
+        hG.removeEventListener('pointermove', onMove);
+        hG.removeEventListener('pointerup', onUp);
+        hG.removeEventListener('pointercancel', onUp);
+      };
+      hG.addEventListener('pointermove', onMove);
+      hG.addEventListener('pointerup', onUp);
+      hG.addEventListener('pointercancel', onUp);
+    });
+  }
+
+  // ==================== 7. Tab 3 读数闯关 & 剔错求平均 ====================
+  function makeRandomQuiz() {
+    const isMm = Math.random() > 0.25;
+    const prec = isMm ? 1 : 10;
+    const start = isMm ? [0, 1, 2, 3, 4][Math.floor(Math.random() * 5)] : [0, 1, 2][Math.floor(Math.random() * 3)];
+    let len = isMm ? (1.2 + Math.floor(Math.random() * 28) * 0.1 + (Math.random() > 0.7 ? 0 : (Math.floor(Math.random() * 9) + 1) * 0.01)) : (1.5 + Math.floor(Math.random() * 30) * 0.1);
+    len = isMm ? Math.round(len * 100) / 100 : Math.round(len * 10) / 10;
+    const end = start + len;
+    const exactEnd = isMm ? (len.toFixed(2).endsWith('0')) : (len.toFixed(1).endsWith('0'));
+    return {
+      id: 'rand', label: '随机出题', prec, start, end, shape: 'block',
+      unit: 'cm', ans: len, tol: isMm ? 0.03 : 0.12, exactEnd,
+      stem: `随机练习：分度值 ${isMm ? '1 mm' : '1 cm'}，从 ${isMm ? start.toFixed(2) : start} cm 起测，木块长度为？`,
+      explain: `终点 − 起点 = ${isMm ? end.toFixed(2) : end.toFixed(1)} − ${isMm ? start.toFixed(2) : start} = ${isMm ? len.toFixed(2) : len.toFixed(1)} cm（请教师复核）。`
+    };
+  }
+
+  function renderQPills() {
+    const box = document.getElementById('qPills');
+    box.innerHTML = '';
+    QUIZ_PRESETS.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-pill' + (idx === curQIdx ? ' on' : '');
+      b.textContent = p.label;
+      b.addEventListener('click', () => loadQuiz(idx));
+      box.appendChild(b);
+    });
+  }
+
+  function loadQuiz(idx) {
+    curQIdx = idx;
+    const p = QUIZ_PRESETS[idx];
+    curQ = p.isRand ? makeRandomQuiz() : p;
+    document.getElementById('qStem').textContent = curQ.stem;
+    document.getElementById('qInput').value = '';
+    document.getElementById('qUnit').value = '';
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'q-feedback';
+    fb.textContent = '提示：读数 = 终点 − 起点；记得写单位，并估读到分度值的下一位。';
+    renderQPills();
+    renderQuizSvg();
+  }
+
+  function renderQuizSvg() {
+    const s = document.getElementById('svg3');
+    while (s.firstChild) s.removeChild(s.firstChild);
+    const minCm = Math.max(0, Math.floor(curQ.start));
+    const maxCm = Math.ceil(curQ.end) + 1;
+    const span = Math.max(4, maxCm - minCm);
+    const px = Math.min(130, 620 / span);
+    const x0 = 60;
+    const rTop = 148;
+    const sx = x0 + (curQ.start - minCm) * px;
+    const ex = x0 + (curQ.end - minCm) * px;
+
+    if (curQ.shape === 'pencil') {
+      drawPencilSVG(s, sx, ex, rTop, 62);
+    } else {
+      s.appendChild(el('rect', { x: sx, y: rTop - 56, width: ex - sx, height: 56, rx: 3, fill: '#DCE6F2', stroke: '#1D5FA6', 'stroke-width': 2.5 }));
+      s.appendChild(el('text', { x: (sx + ex) / 2, y: rTop - 22, 'text-anchor': 'middle', class: 'sv-lbl-b', fill: '#1D5FA6' }, '被测物'));
+      s.appendChild(el('line', { x1: ex, y1: rTop - 68, x2: ex, y2: rTop + 4, stroke: '#1C1F24', 'stroke-width': 2, 'stroke-dasharray': '6 5' }));
+    }
+    drawRulerScale(s, x0, rTop, span, px, curQ.prec, { startNum: minCm, height: 96, ticksDown: true });
+  }
+
+  document.getElementById('btnNextQ').addEventListener('click', () => loadQuiz(4));
+  document.getElementById('btnShowQAns').addEventListener('click', () => {
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'q-feedback warn';
+    fb.textContent = '参考解析：' + curQ.explain;
+  });
+  document.getElementById('btnCheckQ').addEventListener('click', () => {
+    const raw = document.getElementById('qInput').value.trim();
+    const unit = document.getElementById('qUnit').value;
+    const fb = document.getElementById('qFeedback');
+    if (!raw) {
+      fb.className = 'q-feedback warn';
+      fb.textContent = '请先输入读数数值。'; return;
+    }
+    if (!unit) {
+      fb.className = 'q-feedback bad';
+      fb.textContent = '✖ 诊断：忘记写单位！物理测量结果必须包含「数值＋单位」。'; return;
+    }
+    const val = Number(raw);
+    if (Number.isNaN(val)) {
+      fb.className = 'q-feedback warn';
+      fb.textContent = '请输入合法数字（如 2.20）。'; return;
+    }
+    const valCm = unit === 'mm' ? val / 10 : val;
+    // 检查常见错误：未减起点
+    if (curQ.start > 0 && Math.abs(valCm - curQ.end) <= curQ.tol + 0.05) {
+      fb.className = 'q-feedback bad';
+      fb.textContent = `✖ 诊断：忘记减去起点 ${curQ.start} cm！非零起测必须算「终点 − 起点」。`; return;
+    }
+    // 检查数值在容差内
+    if (Math.abs(valCm - curQ.ans) <= curQ.tol) {
+      const decPart = raw.includes('.') ? raw.split('.')[1].length : 0;
+      const needDec = unit === 'cm' ? (curQ.prec === 1 ? 2 : 1) : (curQ.prec === 1 ? 1 : 0);
+      if (decPart < needDec) {
+        fb.className = 'q-feedback warn';
+        fb.textContent = `△ 数值接近，但少了估读位！${curQ.prec === 1 ? '1 mm' : '1 cm'} 尺用 ${unit} 作单位应写到小数点后 ${needDec} 位（尤其整刻度末尾 0 不能省）。`;
+        return;
+      }
+      fb.className = 'q-feedback ok';
+      fb.textContent = `✓ 准确！${curQ.explain}`;
+    } else {
+      fb.className = 'q-feedback bad';
+      fb.textContent = `✖ 读数偏差较大，请重看起点 ${curQ.start} cm 与右端刻度。参考：${curQ.explain}`;
+    }
+  });
+
+  // 右侧：剔错求平均
+  function makeRandomDs() {
+    const unit = Math.random() > 0.5 ? 'cm' : 'mm';
+    const dec = unit === 'cm' ? 2 : 1;
+    const base = unit === 'cm' ? 12 + Math.floor(Math.random() * 8) + Math.floor(Math.random() * 9) * 0.1 : 18 + Math.floor(Math.random() * 15);
+    const vals = [];
+    for (let i = 0; i < 4; i++) {
+      const jitter = unit === 'cm' ? (Math.floor(Math.random() * 3) - 1) * 0.01 : (Math.floor(Math.random() * 3) - 1) * 0.1;
+      vals.push(Number((base + jitter).toFixed(dec)));
+    }
+    const errIdx = Math.floor(Math.random() * 4);
+    vals[errIdx] = Number((base + (unit === 'cm' ? 0.35 : 2.1)).toFixed(dec));
+    const good = vals.filter((_, i) => i !== errIdx);
+    const avg = (good.reduce((a, b) => a + b, 0) / 3).toFixed(dec);
+    return {
+      id: 'rand_ds', label: '随机新组', unit, dec, errIdx, vals,
+      stem: `随机诊错（单位 ${unit}）：请找出 1 个错误数据点击剔除，并计算平均值。`,
+      explain: `错误数据为 ${vals[errIdx].toFixed(dec)} ${unit}；其余三数平均并修约得 ${avg} ${unit}（请教师复核）。`
+    };
+  }
+
+  function renderDsPills() {
+    const box = document.getElementById('dsPills');
+    box.innerHTML = '';
+    DS_PRESETS.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-pill' + (idx === curDsIdx ? ' on' : '');
+      b.textContent = p.label;
+      b.addEventListener('click', () => loadDs(idx));
+      box.appendChild(b);
+    });
+  }
+
+  function loadDs(idx) {
+    curDsIdx = idx;
+    const p = DS_PRESETS[idx];
+    curDs = p.isRand ? makeRandomDs() : p;
+    dsStruck = new Set();
+    const fb = document.getElementById('dsFb');
+    fb.className = 'q-feedback';
+    fb.textContent = '请先点选错误数据。';
+    renderDsPills();
+    renderDs();
+  }
+
+  function renderDs() {
+    document.getElementById('dsStem').textContent = curDs.stem;
+    const list = document.getElementById('dsList');
+    list.innerHTML = '';
+    curDs.vals.forEach((v, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ds-item' + (dsStruck.has(idx) ? ' struck' : '');
+      btn.innerHTML = `<span class="ds-item-idx">第 ${idx + 1} 次</span><span class="ds-item-val num">${v.toFixed(curDs.dec)} ${curDs.unit}</span>`;
+      btn.addEventListener('click', () => {
+        if (dsStruck.has(idx)) dsStruck.delete(idx);
+        else dsStruck.add(idx);
+        renderDs();
+      });
+      list.appendChild(btn);
+    });
+    const kept = curDs.vals.filter((_, i) => !dsStruck.has(i));
+    if (kept.length === 0) {
+      document.getElementById('dsEq').textContent = '至少保留 1 个有效数据。';
+      document.getElementById('dsRes').textContent = '--';
+    } else {
+      const sum = kept.reduce((a, b) => a + b, 0);
+      const avg = sum / kept.length;
+      document.getElementById('dsEq').textContent =
+        `(${kept.map(x => x.toFixed(curDs.dec)).join(' + ')}) ÷ ${kept.length} = ${avg.toFixed(curDs.dec + 2)} ${curDs.unit}`;
+      document.getElementById('dsRes').textContent = `${avg.toFixed(curDs.dec)} ${curDs.unit}`;
+    }
+  }
+
+  document.getElementById('btnResetDs').addEventListener('click', () => {
+    dsStruck = new Set();
+    const fb = document.getElementById('dsFb');
+    fb.className = 'q-feedback';
+    fb.textContent = '已恢复全部 4 个数据，请重新判错。';
+    renderDs();
+  });
+
+  document.getElementById('btnCheckDs').addEventListener('click', () => {
+    const fb = document.getElementById('dsFb');
+    if (dsStruck.size === 1 && dsStruck.has(curDs.errIdx)) {
+      fb.className = 'q-feedback ok';
+      fb.textContent = '✓ 判错准确！' + curDs.explain;
+    } else if (dsStruck.size === 0) {
+      fb.className = 'q-feedback warn';
+      fb.textContent = '还未剔除错误数据：找出明显偏离的那 1 个数据点一下。';
+    } else {
+      fb.className = 'q-feedback bad';
+      fb.textContent = '✖ 剔除有误！正确应只剔除 ' + curDs.vals[curDs.errIdx].toFixed(curDs.dec) + ' ' + curDs.unit + '。';
+    }
+  });
+
+  // ==================== 8. 初始化 ====================
+  state1.eyeX = TAB1_MODEL.baseX0 + TAB1_MODEL.L_TRUE * TAB1_MODEL.pxPerCm;
+  loadQuiz(0);
+  loadDs(0);
+  renderTab1();
+  // 监听尺寸/可见性变化
+  window.addEventListener('pagehide', () => {});
+  document.addEventListener('visibilitychange', () => {});
+})();
+</script>
+</body>
+</html>
