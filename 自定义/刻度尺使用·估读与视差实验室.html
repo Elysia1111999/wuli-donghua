@@ -403,11 +403,14 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     <!-- Tab 3：读数闯关 & 剔错求平均 -->
     <section class="gw-panel" id="panel3" aria-label="读数闯关与剔错求平均">
       <div class="quiz-grid">
-        <!-- 左卡：读数闯关 -->
+        <!-- 左卡：读数闯关 / 反推分度值 -->
         <div class="card">
           <div class="card-hd">
-            <span class="card-title">读数闯关（含非零起测＆补 0）</span>
-            <button type="button" class="gw-btn" id="btnNextQ">下一题 / 随机</button>
+            <div class="gw-seg" role="tablist" aria-label="左卡模式切换">
+              <button type="button" class="gw-btn seg on" id="modeReadBtn" style="min-height:30px;padding:0 10px;font-size:13px">读数闯关</button>
+              <button type="button" class="gw-btn seg" id="modeRevBtn" style="min-height:30px;padding:0 10px;font-size:13px">反推分度值</button>
+            </div>
+            <button type="button" class="gw-btn" id="btnNextQ" style="min-height:30px;padding:0 10px;font-size:13px">下一题 / 随机</button>
           </div>
           <div class="card-body">
             <div class="q-pills" id="qPills"></div>
@@ -415,7 +418,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
               <svg id="svg3" viewBox="0 0 760 280" style="width:100%;height:100%;display:block" preserveAspectRatio="xMidYMid meet"></svg>
             </div>
             <div class="q-stem" id="qStem"></div>
-            <div class="q-ans-row">
+            <div class="q-ans-row" id="qReadRow">
               <span class="gw-ctl-label">你的答案：</span>
               <input type="text" class="q-input num" id="qInput" placeholder="如 2.20" autocomplete="off">
               <select class="q-select" id="qUnit" aria-label="选择单位">
@@ -425,6 +428,17 @@ html.is-embedded .gw-ctl-tabs{display:flex}
               </select>
               <button type="button" class="gw-btn primary" id="btnCheckQ">核对答案</button>
               <button type="button" class="gw-btn" id="btnShowQAns">看解析</button>
+            </div>
+            <div class="q-ans-row" id="qRevRow" style="display:none">
+              <span class="gw-ctl-label">分度值：</span>
+              <div class="gw-seg" id="revOptSeg">
+                <button type="button" class="gw-btn seg" data-rev="1 dm">1 dm</button>
+                <button type="button" class="gw-btn seg" data-rev="1 cm">1 cm</button>
+                <button type="button" class="gw-btn seg" data-rev="1 mm">1 mm</button>
+                <button type="button" class="gw-btn seg" data-rev="0.1 mm">0.1 mm</button>
+              </div>
+              <button type="button" class="gw-btn primary" id="btnCheckRev">核对答案</button>
+              <button type="button" class="gw-btn" id="btnShowRevAns">看解析</button>
             </div>
             <div class="q-feedback" id="qFeedback">提示：读数 = 终点 − 起点；记得写单位，并估读到分度值的下一位。</div>
           </div>
@@ -700,7 +714,11 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     document.getElementById('reveal2').classList.remove('open');
     if (t === 1) renderTab1();
     if (t === 2) renderTab2();
-    if (t === 3) { renderQuizSvg(); renderDs(); }
+    if (t === 3) {
+      if (leftQuizMode === 'read') renderQuizSvg();
+      else renderRevSvg();
+      renderDs();
+    }
   }
   allTabBtns.forEach(b => b.addEventListener('click', () => switchTab(Number(b.dataset.tab))));
 
@@ -722,7 +740,8 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       document.getElementById('reveal2').classList.remove('open');
       renderTab2();
     } else {
-      loadQuiz(curQIdx);
+      if (leftQuizMode === 'read') loadQuiz(curQIdx);
+      else loadRev(curRevIdx);
       loadDs(curDsIdx);
     }
   });
@@ -1275,7 +1294,206 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     });
   }
 
-  // ==================== 7. Tab 3 读数闯关 & 剔错求平均 ====================
+  // ==================== 7. Tab 3 读数闯关 / 反推分度值 & 剔错求平均 ====================
+  let leftQuizMode = 'read'; // 'read' | 'rev'
+  const REV_PRESETS = [
+    {
+      id: 'r1', label: '5.7 cm', numStr: '5.7', unit: 'cm', ans: '1 cm',
+      accStr: '5 cm', estStr: '0.7 cm', penultLabel: 'cm 位（分度值位）',
+      stem: '反推练习 1：测得某物体长度为 5.7 cm，所用刻度尺的分度值是多少？',
+      explain: '「7」是估读位，倒数第二位「5」对应 cm 位 → 分度值为 1 cm（准确值 5 cm ＋ 估计值 0.7 cm，请教师复核）。'
+    },
+    {
+      id: 'r2', label: '2.78 cm', numStr: '2.78', unit: 'cm', ans: '1 mm',
+      accStr: '2.7 cm', estStr: '0.08 cm', penultLabel: '0.1 cm＝1 mm 位',
+      stem: '反推练习 2：记录结果为 2.78 cm，请判断准确值、估计值及刻度尺分度值。',
+      explain: '「8」是估读位，倒数第二位「7」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 2.7 cm ＋ 估计值 0.08 cm，请教师复核）。'
+    },
+    {
+      id: 'r3', label: '18.40 cm', numStr: '18.40', unit: 'cm', ans: '1 mm',
+      accStr: '18.4 cm', estStr: '0.00 cm', penultLabel: '0.1 cm＝1 mm 位',
+      stem: '反推练习 3：记录结果为 18.40 cm（末尾有 0），所用刻度尺分度值是多少？',
+      explain: '末尾「0」是估读位不能省！倒数第二位「4」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 18.4 cm ＋ 估计值 0.00 cm，请教师复核）。'
+    },
+    {
+      id: 'r4', label: '0.365 m', numStr: '0.365', unit: 'm', ans: '1 cm',
+      accStr: '0.36 m', estStr: '0.005 m', penultLabel: '0.01 m＝1 cm 位',
+      stem: '反推练习 4：记录结果为 0.365 m，所用刻度尺的分度值是多少？',
+      explain: '「5」是估读位，倒数第二位「6」对应 0.01 m＝1 cm → 分度值为 1 cm（准确值 0.36 m ＋ 估计值 0.005 m，请教师复核）。'
+    },
+    { id: 'r_rand', label: '随机新题', isRand: true }
+  ];
+  let curRevIdx = 0;
+  let curRev = REV_PRESETS[0];
+  let revRevealed = false;
+  let selectedRevOpt = '';
+
+  function makeRandomRev() {
+    const bank = [
+      { numStr: (1 + Math.floor(Math.random() * 19)) + '.' + Math.floor(Math.random() * 10), unit: 'cm', ans: '1 cm', penultLabel: 'cm 位（分度值位）', dec: 1 },
+      { numStr: (2 + Math.floor(Math.random() * 22)) + '.' + Math.floor(Math.random() * 10) + Math.floor(Math.random() * 10), unit: 'cm', ans: '1 mm', penultLabel: '0.1 cm＝1 mm 位', dec: 2 },
+      { numStr: '0.' + (1 + Math.floor(Math.random() * 8)) + Math.floor(Math.random() * 10) + Math.floor(Math.random() * 10), unit: 'm', ans: '1 cm', penultLabel: '0.01 m＝1 cm 位', dec: 3 },
+      { numStr: (12 + Math.floor(Math.random() * 40)) + '.' + Math.floor(Math.random() * 10), unit: 'mm', ans: '1 mm', penultLabel: 'mm 位（分度值位）', dec: 1 },
+      { numStr: (12 + Math.floor(Math.random() * 30)) + '.' + Math.floor(Math.random() * 10) + Math.floor(Math.random() * 10), unit: 'mm', ans: '0.1 mm', penultLabel: '0.1 mm 位', dec: 2 }
+    ];
+    const pick = bank[Math.floor(Math.random() * bank.length)];
+    const val = parseFloat(pick.numStr);
+    const scale = Math.pow(10, pick.dec - 1);
+    const accVal = Math.floor(val * scale + 1e-9) / scale;
+    const estVal = val - accVal;
+    const accStr = accVal.toFixed(pick.dec - 1) + ' ' + pick.unit;
+    const estStr = estVal.toFixed(pick.dec) + ' ' + pick.unit;
+    return {
+      id: 'r_rand', label: '随机新题', numStr: pick.numStr, unit: pick.unit,
+      ans: pick.ans, accStr, estStr, penultLabel: pick.penultLabel,
+      stem: `随机反推：测得长度记录为 ${pick.numStr} ${pick.unit}，所用刻度尺的分度值是多少？`,
+      explain: `最后一位是估读位，倒数第二位对应 ${pick.penultLabel} → 分度值为 ${pick.ans}（准确值 ${accStr} ＋ 估计值 ${estStr}，请教师复核）。`
+    };
+  }
+
+  function renderRevPills() {
+    const box = document.getElementById('qPills');
+    box.innerHTML = '';
+    REV_PRESETS.forEach((p, idx) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'q-pill' + (idx === curRevIdx ? ' on' : '');
+      b.textContent = p.label;
+      b.addEventListener('click', () => loadRev(idx));
+      box.appendChild(b);
+    });
+  }
+
+  function syncRevOptBtns() {
+    document.querySelectorAll('#revOptSeg [data-rev]').forEach(b => {
+      b.classList.toggle('on', b.dataset.rev === selectedRevOpt);
+    });
+  }
+
+  function loadRev(idx) {
+    curRevIdx = idx;
+    const p = REV_PRESETS[idx];
+    curRev = p.isRand ? makeRandomRev() : p;
+    revRevealed = false;
+    selectedRevOpt = '';
+    syncRevOptBtns();
+    document.getElementById('qStem').textContent = curRev.stem;
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'q-feedback';
+    fb.textContent = '技巧：从右往左数——最后一位是估读位，倒数第二位对应刻度尺的分度值！';
+    renderRevPills();
+    renderRevSvg();
+  }
+
+  function renderRevSvg() {
+    const s = document.getElementById('svg3');
+    while (s.firstChild) s.removeChild(s.firstChild);
+    s.appendChild(el('rect', { x: 16, y: 12, width: 728, height: 256, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }));
+    s.appendChild(el('text', { x: 380, y: 46, 'text-anchor': 'middle', class: 'sv-lbl-b', fill: '#4A4F57' },
+      revRevealed ? `拆解结果：倒数第二位 ＝ ${curRev.penultLabel} → 分度值 ${curRev.ans}` : '观察下面测量记录，找出倒数第二位对应的单位'));
+
+    // 逐字符定位数字（忽略小数点计数）
+    const chars = curRev.numStr.split('');
+    const digitIndices = [];
+    chars.forEach((ch, idx) => { if (ch >= '0' && ch <= '9') digitIndices.push(idx); });
+    const penultIdx = digitIndices.length >= 2 ? digitIndices[digitIndices.length - 2] : -1;
+    const lastIdx = digitIndices.length >= 1 ? digitIndices[digitIndices.length - 1] : -1;
+
+    const unitW = curRev.unit.length * 36 + 18;
+    const charWs = chars.map(ch => ch === '.' ? 30 : 68);
+    const totalW = charWs.reduce((a, b) => a + b, 0) + 20 + unitW;
+    let cx = (760 - totalW) / 2;
+    const cy = 96;
+    const boxH = 88;
+
+    chars.forEach((ch, idx) => {
+      const w = charWs[idx];
+      if (ch === '.') {
+        s.appendChild(el('text', {
+          x: cx + w / 2, y: cy + 68, 'text-anchor': 'middle',
+          fill: '#1C1F24', 'font-size': 56, 'font-weight': '700',
+          'font-family': 'Consolas,"Microsoft YaHei",monospace'
+        }, '.'));
+      } else {
+        const isPenult = revRevealed && idx === penultIdx;
+        const isLast = revRevealed && idx === lastIdx;
+        const fill = isPenult ? '#E6EEF7' : (isLast ? '#FBEBE4' : '#FFFFFF');
+        const stroke = isPenult ? '#1D5FA6' : (isLast ? '#C2410C' : '#B4B1A6');
+        const sw = (isPenult || isLast) ? 3 : 1.5;
+        s.appendChild(el('rect', { x: cx + 4, y: cy, width: w - 8, height: boxH, rx: 8, fill, stroke, 'stroke-width': sw }));
+        s.appendChild(el('text', {
+          x: cx + w / 2, y: cy + 62, 'text-anchor': 'middle',
+          fill: isPenult ? '#1D5FA6' : (isLast ? '#C2410C' : '#1C1F24'),
+          'font-size': 48, 'font-weight': '700',
+          'font-family': 'Consolas,"Microsoft YaHei",monospace'
+        }, ch));
+        if (isPenult) {
+          s.appendChild(el('text', { x: cx + w / 2, y: cy - 12, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': '700', fill: '#1D5FA6' }, '分度值位'));
+        }
+        if (isLast) {
+          s.appendChild(el('text', { x: cx + w / 2, y: cy - 12, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': '700', fill: '#C2410C' }, '估读位'));
+        }
+      }
+      cx += w;
+    });
+
+    // 单位
+    s.appendChild(el('text', {
+      x: cx + 18, y: cy + 62, 'text-anchor': 'start',
+      fill: '#4A4F57', 'font-size': 42, 'font-weight': '700',
+      'font-family': 'Consolas,"Microsoft YaHei",monospace'
+    }, curRev.unit));
+
+    // 底部拆解栏
+    const footY = 212;
+    s.appendChild(el('rect', { x: 64, y: footY, width: 632, height: 40, rx: 6, fill: revRevealed ? '#E8F3EC' : '#FFFFFF', stroke: revRevealed ? '#15803D' : '#D6D4CC', 'stroke-width': 1.5 }));
+    s.appendChild(el('text', {
+      x: 380, y: footY + 26, 'text-anchor': 'middle',
+      class: 'sv-dim', fill: revRevealed ? '#15803D' : '#6B6F76'
+    }, revRevealed ? `准确值 ${curRev.accStr}  ＋  估计值 ${curRev.estStr}  ＝  ${curRev.numStr} ${curRev.unit}` : '准确值  ？  ＋  估计值  ？  ＋  单位（核对后显示拆解）'));
+  }
+
+  function setLeftQuizMode(mode) {
+    leftQuizMode = mode;
+    document.getElementById('modeReadBtn').classList.toggle('on', mode === 'read');
+    document.getElementById('modeRevBtn').classList.toggle('on', mode === 'rev');
+    document.getElementById('qReadRow').style.display = mode === 'read' ? 'flex' : 'none';
+    document.getElementById('qRevRow').style.display = mode === 'rev' ? 'flex' : 'none';
+    if (mode === 'read') loadQuiz(curQIdx);
+    else loadRev(curRevIdx);
+  }
+  document.getElementById('modeReadBtn').addEventListener('click', () => setLeftQuizMode('read'));
+  document.getElementById('modeRevBtn').addEventListener('click', () => setLeftQuizMode('rev'));
+  document.querySelectorAll('#revOptSeg [data-rev]').forEach(b => {
+    b.addEventListener('click', () => {
+      selectedRevOpt = b.dataset.rev;
+      syncRevOptBtns();
+    });
+  });
+  document.getElementById('btnCheckRev').addEventListener('click', () => {
+    const fb = document.getElementById('qFeedback');
+    if (!selectedRevOpt) {
+      fb.className = 'q-feedback warn';
+      fb.textContent = '请先点击选择分度值（1 dm / 1 cm / 1 mm / 0.1 mm）。'; return;
+    }
+    revRevealed = true;
+    renderRevSvg();
+    if (selectedRevOpt === curRev.ans) {
+      fb.className = 'q-feedback ok';
+      fb.textContent = '✓ 准确！' + curRev.explain;
+    } else {
+      fb.className = 'q-feedback bad';
+      fb.textContent = `✖ 再看看：你选了 ${selectedRevOpt}，正确答案是 ${curRev.ans}。${curRev.explain}`;
+    }
+  });
+  document.getElementById('btnShowRevAns').addEventListener('click', () => {
+    revRevealed = true;
+    renderRevSvg();
+    const fb = document.getElementById('qFeedback');
+    fb.className = 'q-feedback warn';
+    fb.textContent = '参考解析：' + curRev.explain;
+  });
+
   function makeRandomQuiz() {
     const isMm = Math.random() > 0.25;
     const prec = isMm ? 1 : 10;
@@ -1341,7 +1559,10 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     drawRulerScale(s, x0, rTop, span, px, curQ.prec, { startNum: minCm, height: 96, ticksDown: true });
   }
 
-  document.getElementById('btnNextQ').addEventListener('click', () => loadQuiz(4));
+  document.getElementById('btnNextQ').addEventListener('click', () => {
+    if (leftQuizMode === 'read') loadQuiz(4);
+    else loadRev(4);
+  });
   document.getElementById('btnShowQAns').addEventListener('click', () => {
     const fb = document.getElementById('qFeedback');
     fb.className = 'q-feedback warn';
