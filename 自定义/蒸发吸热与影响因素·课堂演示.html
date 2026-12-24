@@ -348,7 +348,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
   'use strict';
   const isEmb = document.documentElement.classList.contains('is-embedded');
 
-  /* ===== 1. 物理模型（定性定量教学示意，请教师复核） ===== */
+  /* ===== 1. 物理模型（定性定量教学示意） ===== */
   const ROOM_T = 25.0;
   // 四组双编码：颜色 + 线型各异，保证黑白投影仍可分辨
   const THERMS = [
@@ -385,11 +385,11 @@ html.is-embedded .gw-tabs-inline{display:flex}
   const REV_ITEMS = {
     rev1: [
       '（1）A 与 B 始终重合在 25.0 ℃：干燥温度计表面无液体蒸发，扇风只加快空气流动而不会降温。',
-      '（2）D 下降最快且最低（15.5 ℃）：酒精蒸发吸热＋扇风加快表面空气流动使蒸发吸热更快；蒸干后吸热回升至室温（学以致用第1题选 D，请教师复核）。'
+      '（2）D 下降最快且最低（15.5 ℃）：酒精蒸发吸热＋扇风加快表面空气流动使蒸发吸热更快；蒸干后吸热回升至室温（学以致用第1题选 D）。'
     ],
     rev2: [
       '（1）检验温度高低选「甲 + 乙」；检验空气流速选「甲 + 丙」（丙先干）。',
-      '（2）不能用「乙 + 丁」检验表面积大小：因为同时改变了液体温度和液体表面积，违反控制变量法（精讲第5题，请教师复核）。'
+      '（2）不能用「乙 + 丁」检验表面积大小：因为同时改变了液体温度和液体表面积，违反控制变量法（精讲第5题）。'
     ]
   };
 
@@ -792,7 +792,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
       const concl = vName === '液体温度' ? '液体温度越高，蒸发越快'
         : vName === '表面空气流动快慢' ? '液体表面空气流动越快，蒸发越快'
         : '液体表面积越大，蒸发越快';
-      showAlert('ok', `装置【${winner}】先蒸干（${PLATES[winner].dryTime.toFixed(1)} s）`, `唯一变量：${vName} → 结论：其他条件相同时，${concl}（请教师复核）。`, true);
+      showAlert('ok', `装置【${winner}】先蒸干（${PLATES[winner].dryTime.toFixed(1)} s）`, `唯一变量：${vName} → 结论：其他条件相同时，${concl}。`, true);
     }
   }
 

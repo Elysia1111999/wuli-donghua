@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>眼睛的调焦与视力矫正</title>
-<!-- 版式母版：M1 主舞台 + 紧凑标尺讲解带 + 底部操作台 | 生理数据：眼轴24mm、12D调节力、±3.00D、镜眼距12mm（请教师复核） -->
+<!-- 版式母版：M1 主舞台 + 紧凑标尺讲解带 + 底部操作台 | 生理数据：眼轴24mm、12D调节力、±3.00D、镜眼距12mm -->
 <style>
 :root{
   --bg-0:#EEEDE8;
@@ -330,7 +330,7 @@ input[type=range]::-moz-range-thumb{
   }
   document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-  /* ---------- 真实生理 / 临床常量（薄透镜近轴模型，请教师复核） ----------
+  /* ---------- 真实生理 / 临床常量（薄透镜近轴模型） ----------
      - 眼轴 L = 2.40 cm（成人正常约 23.5–24 mm）
      - 调节幅度 A_ACC = 12 D（15 岁 Duane 调节力表）
      - 近视 RX_MY = -3.00 D（远点 33.3 cm）；远视 RX_HY = +3.00 D
@@ -661,7 +661,7 @@ input[type=range]::-moz-range-thumb{
     d.appendChild(el('line', { x1: X_LENS + LPX, y1: yd, x2: X_LENS + LPX, y2: yd - 16, stroke: '#6B6F76', 'stroke-width': 1.5 }));
     d.appendChild(el('line', { x1: X_LENS, y1: yd, x2: X_LENS + LPX, y2: yd, stroke: '#6B6F76', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }));
     d.appendChild(txt(X_LENS + LPX / 2, yd + 20, '眼轴 2.40 cm 固定不变', { 'text-anchor': 'middle', 'font-size': 14, fill: '#4A4F57', 'font-weight': 700 }));
-    d.appendChild(txt(26, yd + 20, '注：横向物距已压缩示意，请教师复核', { 'font-size': 13, fill: '#6B6F76' }));
+    d.appendChild(txt(26, yd + 20, '注：横向物距已压缩示意', { 'font-size': 13, fill: '#6B6F76' }));
 
     drawInset(d, rayPaths, xImg, behind, a0, a1, spread, spotC, focused);
     const sd = clamp((spread - 0.6) * 1.7, 0, 6.5);
@@ -866,7 +866,7 @@ input[type=range]::-moz-range-thumb{
     } else {
       s = dv < 0 ? '正常眼误戴凹透镜且未调节时，像成在视网膜前，反而模糊。' : '当前镜片度数不足以弥补近处调节缺口。';
     }
-    $('#note').innerHTML = '<span class="tag">原理讲解</span>' + s + ' <span style="color:var(--ink-3)">（请教师复核）</span>';
+    $('#note').innerHTML = '<span class="tag">原理讲解</span>' + s + '';
   }
 
   function dataStrip(r) {

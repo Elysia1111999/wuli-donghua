@@ -361,7 +361,7 @@ html.is-standalone .m2-grid{padding:0}
   'use strict';
   const isEmb = document.documentElement.classList.contains('is-embedded');
 
-  /* ===== 1. 物理模型（苏科版八上 P93-94，含精讲1原题 -6℃ 与精讲3选 B，请教师复核） ===== */
+  /* ===== 1. 物理模型（苏科版八上 P93-94，含精讲1原题 -6℃ 与精讲3选 B） ===== */
   const TRUE_TEMP = 32.0;
   const PLACE_INFO = {
     ok:      { kind: 'ok',     title: '操作规范（精讲3选 B）', msg: '玻璃泡全部浸没在被测液体中，且不碰容器底、不碰容器壁（3 秒后自动收起）。' },
@@ -372,7 +372,7 @@ html.is-standalone .m2-grid{padding:0}
 
   const REV1_LIST = [
     '（1）碰底碰壁会受杯壁/加热源温度干扰，离开液体后液柱会随室温升降——必须全浸不碰底壁、且不离开被测液体。',
-    '（2）视线须与液柱上表面相平：俯视视线斜向下，对应背面刻度偏高 → 读数偏大；仰视读数偏小（请教师复核）。'
+    '（2）视线须与液柱上表面相平：俯视视线斜向下，对应背面刻度偏高 → 读数偏大；仰视读数偏小。'
   ];
 
   const NS_SVG = document.getElementById('svgPlace').namespaceURI;
@@ -392,8 +392,8 @@ html.is-standalone .m2-grid{padding:0}
     return [
       `（1）当前示数：${tTxt} ℃，读作「${spoken}」（分度值 ${divVal} ℃）。`,
       temp2 < 0
-        ? '（2）读数要点：数字从上往下 0→10 变大，液面落在 0 刻度下方，必须从 0 往下数格并加负号（请教师复核）。'
-        : '（2）读数要点：先看清分度值，找到 0 刻度线确认液面在 0 上方，再从下往上数格读数（请教师复核）。'
+        ? '（2）读数要点：数字从上往下 0→10 变大，液面落在 0 刻度下方，必须从 0 往下数格并加负号。'
+        : '（2）读数要点：先看清分度值，找到 0 刻度线确认液面在 0 上方，再从下往上数格读数。'
     ];
   }
 

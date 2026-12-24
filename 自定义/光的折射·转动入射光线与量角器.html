@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>光的折射（可逆 · 临界角 · 量角器）</title>
-<!-- 版式母版：M1 主舞台 + 右侧可收起记录/对比栏 + 底部操作台 | 物理常数：n_air=1.0, n_water=1.333（请教师复核） -->
+<!-- 版式母版：M1 主舞台 + 右侧可收起记录/对比栏 + 底部操作台 | 物理常数：n_air=1.0, n_water=1.333 -->
 <style>
 :root{
   --bg-0:#EEEDE8;
@@ -335,7 +335,7 @@ input[type=range]::-moz-range-thumb{
       <!-- 全反射警示条 -->
       <div class="gw-alert" id="tirAlert" role="status">
         <b>发生全反射</b>
-        <span id="tirText">入射角超过临界角 48.6°，光全部反射回水中（初中拓展观察，请教师复核）。</span>
+        <span id="tirText">入射角超过临界角 48.6°，光全部反射回水中（初中拓展观察）。</span>
       </div>
 
       <!-- 三线共面：可翻折光屏覆盖层 -->
@@ -430,8 +430,7 @@ input[type=range]::-moz-range-thumb{
     <button type="button" class="btn on" id="btnSideToggle" title="展开/收起右侧记录与对比栏">记录栏</button>
     <button type="button" class="btn" id="btnResetCtl" title="重置（0 / R）">↺ 重置</button>
     <span class="ctl-sp"></span>
-    <span class="ctl-mark">请教师复核</span>
-  </footer>
+    </footer>
 </div>
 
 <script>
@@ -448,7 +447,7 @@ input[type=range]::-moz-range-thumb{
   }
   document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-  /* ---------- 物理常数（请教师复核） ---------- */
+  /* ---------- 物理常数 ---------- */
   const svg = document.getElementById('scene');
   const NS = svg.namespaceURI;
   const VB = { w: 1600, h: 640 };
@@ -848,7 +847,7 @@ input[type=range]::-moz-range-thumb{
       el.valG.textContent = '全反射';
       el.valG.classList.add('tir');
       el.tirAlert.classList.add('show');
-      el.tirText.textContent = '入射角已超临界角 ' + CRITICAL.toFixed(1) + '°，光全部反射回水中（请教师复核）。';
+      el.tirText.textContent = '入射角已超临界角 ' + CRITICAL.toFixed(1) + '°，光全部反射回水中。';
     } else {
       el.valG.textContent = state.showAns ? (Math.round(gamma) + '°') : '？';
       el.valG.classList.remove('tir');

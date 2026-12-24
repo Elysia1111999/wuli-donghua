@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>曲面镜：多边形逼近圆</title>
-<!-- 版式母版：M1（主舞台 + 右上角紧凑浮卡 + 底部操作条）| 物理复核标注：示教几何近似模型，请教师复核 -->
+<!-- 版式母版：M1（主舞台 + 右上角紧凑浮卡 + 底部操作条） -->
 <style>
 :root{
   --bg-0:#EEEDE8;
@@ -206,9 +206,9 @@ html.is-embedded .ctl-sep{display:inline-block}
     <button type="button" id="btnResetCtl" class="btn ctl-embed-only" title="重置（0 / R）">↺ 重置</button>
     <div class="hint-wrap">
       <div id="hintText">点击画面或按空格逐步加边，观察折线如何逼近圆弧；点击任意光线可展开课本标注。</div>
-      <div class="hint-keys">操作：空格 / PageDown 加边 · PageUp 减边 · 点击光线或按 P 标注法线与反射角（请教师复核）</div>
+      <div class="hint-keys">操作：空格 / PageDown 加边 · PageUp 减边 · 点击光线或按 P 标注法线与反射角</div>
     </div>
-    <span class="hint-note">示教模型 · 请教师复核</span>
+    <span class="hint-note">示教模型</span>
   </footer>
 </div>
 
@@ -226,7 +226,7 @@ html.is-embedded .ctl-sep{display:inline-block}
   }
   document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-  /* ---------- 物理常量与演示序列（几何近似模型，请教师复核） ---------- */
+  /* ---------- 物理常量与演示序列（几何近似模型） ---------- */
   const N_SEQ = [4, 5, 6, 8, 10, 12, 16, 20, 26, 34, 44, 58, 76, 100, Infinity];
   const COUNT = 120;
   const MORPH_DUR = 360;

@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>液化空间定位与回南天 · 课堂演示</title>
 <!-- 母版：M4(双Tab递进) + M1/M3(热蒸气显影主舞台+右侧判别与先猜后看)
-     物理模型与数据说明（请教师复核）：
+     物理模型与数据说明：
      1. 壶嘴三段（苏科版八上P102活动4.3）：紧贴壶嘴高温区为透明无色水蒸气（不可见）；稍远处遇冷空气放热液化成小水滴（「白气」）；高处小水滴扩散蒸发再消失；
      2. 冰水杯 vs 热水杯（学以致用1＆活动一红茶例题）：冰水使外壁低于室温，杯外热空气水蒸气撞冷外壁→外壁凝珠；热水使内蒸气撞冷杯壁→内壁凝珠；
      3. 盛夏开冰箱 vs 寒冬哈气（学以致用3）：开冰箱时是箱外热湿空气水蒸气遇冷气液化（冷白气微下沉）；冬天哈气是口腔热湿水蒸气遇外冷空气液化；
      4. 回南天密封箱（精讲5）：初始24℃/96%；A球＞24℃干燥、B球＜24℃表面液化放热使箱温微升（24.0℃→25.8℃示意）、空气水蒸气减少使相对湿度下降（96%→82%示意）；
-     5. 青藏铁路热棒（教材P103图4-20＋教参P161～162）：冬季冻土热＞气温，下端液氨吸热汽化上升至顶端散热片液化放热并沿壁回流；夏季气温＞冻土温，上端受热液氨全处于气态不向下导热（单向导热）。
+     5. 青藏铁路热棒（教材P103图4-20）：冬季冻土热＞气温，下端液氨吸热汽化上升至顶端散热片液化放热并沿壁回流；夏季气温＞冻土温，上端受热液氨全处于气态不向下导热（单向导热）。
      快捷键：1/2 切Tab｜Space 开始/暂停｜R 先猜后看｜0 双击重置｜F 独立态全屏｜←/→ 交由整合版外壳切课 -->
 <script>
 (() => {
@@ -213,7 +213,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
           </div>
 
           <div class="rule-card">
-            <div class="rule-title">名师拆解步步看</div>
+            <div class="rule-title">原理拆解步步看</div>
             <ol class="rule-list" id="p1Steps"></ol>
             <div class="legend-row">
               <span class="leg-item"><span class="leg-dot-vapor"></span>显影无色水蒸气（气体）</span>
@@ -414,7 +414,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
       document.getElementById('p2S2').textContent = isWin ? '向高空放热并流回底端' : '热量不会顺着热棒传给冻土';
       document.getElementById('p2KeyLbl').textContent = '热棒单向导热机制（教材 P103）';
       document.getElementById('p2KeyVal').textContent = isWin ? '冬季不耗电「把冻土热量搬到高空放掉」' : '夏季自动断路「不把外部热量传进冻土」';
-      document.getElementById('p2RuleTitle').textContent = '青藏铁路热棒工作要点（请教师复核）';
+      document.getElementById('p2RuleTitle').textContent = '青藏铁路热棒工作要点';
       [
         '1. 管内灌有极易汽化的「液态氨」，密闭无电源',
         '2. 冬季气温极低：下端吸冻土热「汽化」上升，上端遇冷「液化放热」后回流',

@@ -12,7 +12,6 @@
     Tab 2 ② 双尺精度与估读（1 cm 粗尺 vs 1 mm 细尺、非零起测、4× 局部放大镜、整刻度补 0、先猜后看）
     Tab 3 ③ 读数闯关＆剔错求平均（5 题经典+随机读数诊断 + 精讲 3 / 学以致用 3 四组数据剔错求平均）
   快捷键：1/2/3 切换 Tab ｜ R 揭晓/收起先猜后看 ｜ F 全屏（仅独立态）
-  物理结论与参考答案：请教师复核
 -->
 <style>
 :root{
@@ -370,14 +369,14 @@ html.is-embedded .gw-ctl-tabs{display:flex}
           <span class="gw-read-lbl">误差 ΔL</span>
           <span><span class="gw-read-val num" id="r1Err">0.00</span><span class="gw-read-unit">cm</span></span>
         </div>
-        <div class="gw-read-note" id="r1Note">拖动眼睛：左斜偏小，右斜偏大（请教师复核）。</div>
+        <div class="gw-read-note" id="r1Note">拖动眼睛：左斜偏小，右斜偏大。</div>
       </div>
 
       <svg class="gw-svg" id="svg1" viewBox="0 0 1560 720" preserveAspectRatio="xMidYMid meet"></svg>
 
       <button type="button" class="gw-reveal" id="reveal1">
         <span class="gw-reveal-q">▸ 先猜后看：为什么厚尺放反、斜着看时，读数一定会偏大或偏小？</span>
-        <span class="gw-reveal-a">结论：刻度离物体越远，视线一斜，投影错位就越大；只有“刻度紧贴物体＋视线正对尺面垂直”才能消除视差！（请教师复核）</span>
+        <span class="gw-reveal-a">结论：刻度离物体越远，视线一斜，投影错位就越大；只有“刻度紧贴物体＋视线正对尺面垂直”才能消除视差！</span>
       </button>
     </section>
 
@@ -460,7 +459,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
                 <span class="ds-res-lbl">当前平均值：</span>
                 <span class="ds-res-val num" id="dsRes">--</span>
               </div>
-              <div class="ds-hint" id="dsHint">规则：先剔除错误数据，再用其余数据求平均，修约到分度值下一位（请教师复核）。</div>
+              <div class="ds-hint" id="dsHint">规则：先剔除错误数据，再用其余数据求平均，修约到分度值下一位。</div>
             </div>
             <div class="q-ans-row">
               <button type="button" class="gw-btn primary" id="btnCheckDs">核对剔错结果</button>
@@ -639,52 +638,52 @@ html.is-embedded .gw-ctl-tabs{display:flex}
   const state1 = { mode: 'ok', eyeX: 825, alertDismissed: false };
   const state2 = { prec: 1, startCm: 0, lenCm: 2.20, shape: 'block', alertShownExact: false };
 
-  // Tab 3 经典题库（含导学案原题与随机题；参考答案请教师复核）
+  // Tab 3 经典题库（含导学案原题与随机题）
   const QUIZ_PRESETS = [
     {
       id: 'fig1', label: '图1(1cm)', prec: 10, start: 0, end: 3.4, shape: 'block',
       unit: 'cm', ans: 3.4, tol: 0.12, exactEnd: false,
       stem: '活动二 图1：分度值为 1 cm 的刻度尺，物体 A 的长度为？',
-      explain: '分度值 1 cm，估读到 0.1 cm，读数 3.4 cm（3.3～3.5 cm 均可，请教师复核）。'
+      explain: '分度值 1 cm，估读到 0.1 cm，读数 3.4 cm（3.3～3.5 cm 均可）。'
     },
     {
       id: 'fig2', label: '图2(1mm)', prec: 1, start: 0, end: 1.66, shape: 'block',
       unit: 'cm', ans: 1.66, tol: 0.03, exactEnd: false,
       stem: '活动二 图2：分度值为 1 mm 的刻度尺，木块长度为？',
-      explain: '分度值 1 mm，左端对齐 0.00 cm，右端在 1.6～1.7 cm 之间，约 1.66 cm（请教师复核）。'
+      explain: '分度值 1 mm，左端对齐 0.00 cm，右端在 1.6～1.7 cm 之间，约 1.66 cm。'
     },
     {
       id: 'fig3', label: '图3(非零补0)', prec: 1, start: 4, end: 6.20, shape: 'block',
       unit: 'cm', ans: 2.20, tol: 0.015, exactEnd: true,
       stem: '活动二 图3：从 4.00 cm 起测，木块长度是多少？（注意末尾 0）',
-      explain: '6.20 − 4.00 = 2.20 cm；对齐整刻度线，估读位 0 绝不能省略！（请教师复核）'
+      explain: '6.20 − 4.00 = 2.20 cm；对齐整刻度线，估读位 0 绝不能省略！'
     },
     {
       id: 'xy1', label: '学以致用1', prec: 1, start: 2, end: 7.25, shape: 'pencil',
       unit: 'cm', ans: 5.25, tol: 0.03, exactEnd: false,
       stem: '学以致用 1：铅笔从 2.00 cm 起测，铅笔总长度是多少？（准确值 5.2 cm）',
-      explain: '左端 2.00 cm，右端约 7.25 cm，总长 7.25 − 2.00 = 5.25 cm（5.24～5.26 cm 均合理，请教师复核）。'
+      explain: '左端 2.00 cm，右端约 7.25 cm，总长 7.25 − 2.00 = 5.25 cm（5.24～5.26 cm 均合理）。'
     },
     {
       id: 'rand', label: '随机出题', isRand: true
     }
   ];
 
-  // Tab 3 数据诊错题组（请教师复核）
+  // Tab 3 数据诊错题组
   const DS_PRESETS = [
     {
       id: 'jj3', label: '精讲 3 (cm)',
       unit: 'cm', dec: 2, errIdx: 2,
       vals: [15.50, 15.52, 15.64, 15.51],
       stem: '精讲 3：四次测同一物体长度，哪个数据是错误的？剔除后结果是多少？',
-      explain: '15.64 cm 与其余三次（15.50/15.52/15.51 cm）相差约 0.13 cm，属错误数据；平均 (15.50+15.52+15.51)÷3 = 15.51 cm，选 C（请教师复核）。'
+      explain: '15.64 cm 与其余三次（15.50/15.52/15.51 cm）相差约 0.13 cm，属错误数据；平均 (15.50+15.52+15.51)÷3 = 15.51 cm，选 C。'
     },
     {
       id: 'xy3', label: '学以致用 3 (mm)',
       unit: 'mm', dec: 1, errIdx: 2,
       vals: [25.2, 25.2, 27.2, 25.3],
       stem: '学以致用 3：四次记录如下，先点出错误数据，再求应记作的物体长度。',
-      explain: '27.2 mm 偏离约 2 mm，属错误数据；平均 (25.2+25.2+25.3)÷3 ≈ 25.23 mm，修约到分度值下一位记作 25.2 mm（请教师复核）。'
+      explain: '27.2 mm 偏离约 2 mm，属错误数据；平均 (25.2+25.2+25.3)÷3 ≈ 25.23 mm，修约到分度值下一位记作 25.2 mm。'
     },
     {
       id: 'rand_ds', label: '随机新组', isRand: true
@@ -1140,7 +1139,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
 
     // 先猜后看答案
     document.getElementById('reveal2Ans').textContent =
-      `读数：${dec.formula} ｜ 准确值 ${dec.accStr} ＋ 估计值 ${dec.estStr}（请教师复核）`;
+      `读数：${dec.formula} ｜ 准确值 ${dec.accStr} ＋ 估计值 ${dec.estStr}`;
 
     // 主尺位置（左侧主区宽 1020px）
     const x0 = 96;
@@ -1301,25 +1300,25 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       id: 'r1', label: '5.7 cm', numStr: '5.7', unit: 'cm', ans: '1 cm',
       accStr: '5 cm', estStr: '0.7 cm', penultLabel: 'cm 位（分度值位）',
       stem: '反推练习 1：测得某物体长度为 5.7 cm，所用刻度尺的分度值是多少？',
-      explain: '「7」是估读位，倒数第二位「5」对应 cm 位 → 分度值为 1 cm（准确值 5 cm ＋ 估计值 0.7 cm，请教师复核）。'
+      explain: '「7」是估读位，倒数第二位「5」对应 cm 位 → 分度值为 1 cm（准确值 5 cm ＋ 估计值 0.7 cm）。'
     },
     {
       id: 'r2', label: '2.78 cm', numStr: '2.78', unit: 'cm', ans: '1 mm',
       accStr: '2.7 cm', estStr: '0.08 cm', penultLabel: '0.1 cm＝1 mm 位',
       stem: '反推练习 2：记录结果为 2.78 cm，请判断准确值、估计值及刻度尺分度值。',
-      explain: '「8」是估读位，倒数第二位「7」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 2.7 cm ＋ 估计值 0.08 cm，请教师复核）。'
+      explain: '「8」是估读位，倒数第二位「7」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 2.7 cm ＋ 估计值 0.08 cm）。'
     },
     {
       id: 'r3', label: '18.40 cm', numStr: '18.40', unit: 'cm', ans: '1 mm',
       accStr: '18.4 cm', estStr: '0.00 cm', penultLabel: '0.1 cm＝1 mm 位',
       stem: '反推练习 3：记录结果为 18.40 cm（末尾有 0），所用刻度尺分度值是多少？',
-      explain: '末尾「0」是估读位不能省！倒数第二位「4」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 18.4 cm ＋ 估计值 0.00 cm，请教师复核）。'
+      explain: '末尾「0」是估读位不能省！倒数第二位「4」对应 0.1 cm＝1 mm → 分度值为 1 mm（准确值 18.4 cm ＋ 估计值 0.00 cm）。'
     },
     {
       id: 'r4', label: '0.365 m', numStr: '0.365', unit: 'm', ans: '1 cm',
       accStr: '0.36 m', estStr: '0.005 m', penultLabel: '0.01 m＝1 cm 位',
       stem: '反推练习 4：记录结果为 0.365 m，所用刻度尺的分度值是多少？',
-      explain: '「5」是估读位，倒数第二位「6」对应 0.01 m＝1 cm → 分度值为 1 cm（准确值 0.36 m ＋ 估计值 0.005 m，请教师复核）。'
+      explain: '「5」是估读位，倒数第二位「6」对应 0.01 m＝1 cm → 分度值为 1 cm（准确值 0.36 m ＋ 估计值 0.005 m）。'
     },
     { id: 'r_rand', label: '随机新题', isRand: true }
   ];
@@ -1347,7 +1346,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       id: 'r_rand', label: '随机新题', numStr: pick.numStr, unit: pick.unit,
       ans: pick.ans, accStr, estStr, penultLabel: pick.penultLabel,
       stem: `随机反推：测得长度记录为 ${pick.numStr} ${pick.unit}，所用刻度尺的分度值是多少？`,
-      explain: `最后一位是估读位，倒数第二位对应 ${pick.penultLabel} → 分度值为 ${pick.ans}（准确值 ${accStr} ＋ 估计值 ${estStr}，请教师复核）。`
+      explain: `最后一位是估读位，倒数第二位对应 ${pick.penultLabel} → 分度值为 ${pick.ans}（准确值 ${accStr} ＋ 估计值 ${estStr}）。`
     };
   }
 
@@ -1506,7 +1505,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       id: 'rand', label: '随机出题', prec, start, end, shape: 'block',
       unit: 'cm', ans: len, tol: isMm ? 0.03 : 0.12, exactEnd,
       stem: `随机练习：分度值 ${isMm ? '1 mm' : '1 cm'}，从 ${isMm ? start.toFixed(2) : start} cm 起测，木块长度为？`,
-      explain: `终点 − 起点 = ${isMm ? end.toFixed(2) : end.toFixed(1)} − ${isMm ? start.toFixed(2) : start} = ${isMm ? len.toFixed(2) : len.toFixed(1)} cm（请教师复核）。`
+      explain: `终点 − 起点 = ${isMm ? end.toFixed(2) : end.toFixed(1)} − ${isMm ? start.toFixed(2) : start} = ${isMm ? len.toFixed(2) : len.toFixed(1)} cm。`
     };
   }
 
@@ -1625,7 +1624,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     return {
       id: 'rand_ds', label: '随机新组', unit, dec, errIdx, vals,
       stem: `随机诊错（单位 ${unit}）：请找出 1 个错误数据点击剔除，并计算平均值。`,
-      explain: `错误数据为 ${vals[errIdx].toFixed(dec)} ${unit}；其余三数平均并修约得 ${avg} ${unit}（请教师复核）。`
+      explain: `错误数据为 ${vals[errIdx].toFixed(dec)} ${unit}；其余三数平均并修约得 ${avg} ${unit}。`
     };
   }
 

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>凸透镜成像 · 3D 光路演示</title>
-<!-- 版式母版：M2 左侧3D光具座主舞台 + 右侧测量/记录栏 + 底部操作台 | 物理模型：薄透镜 1/u+1/v=1/f（请教师复核） -->
+<!-- 版式母版：M2 左侧3D光具座主舞台 + 右侧测量/记录栏 + 底部操作台 | 物理模型：薄透镜 1/u+1/v=1/f -->
 <style>
 :root{
   --bg-0:#EEEDE8;
@@ -268,7 +268,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
         <b>看得到像</b>
         <span>光屏前方 · 看光屏</span>
       </div>
-      <div class="hintbar">拖动空白处转视角 · 直接沿导轨拖动 F 光源或光屏（Shift 精调）· 滚轮缩放（请教师复核）</div>
+      <div class="hintbar">拖动空白处转视角 · 直接沿导轨拖动 F 光源或光屏（Shift 精调）· 滚轮缩放</div>
     </main>
 
     <aside class="side">
@@ -392,7 +392,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
   }
   document.documentElement.classList.add(embedded ? 'is-embedded' : 'is-standalone');
 
-  /* ---------- 物理常量与参数（薄透镜模型，请教师复核） ---------- */
+  /* ---------- 物理常量与参数（薄透镜模型） ---------- */
   const CM = 0.1;
   const OBJ_H_CM = 4;
   const RAIL_X0 = -5.0, RAIL_X1 = 5.0;
@@ -1319,7 +1319,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
     const tip = el('tip');
     if (screenOn && okF) {
       tip.className = 'tip ok show';
-      tip.innerHTML = '焦点已确认：<b>f = ' + (vScreenCm - 50).toFixed(1) + ' cm</b>（请教师复核）。';
+      tip.innerHTML = '焦点已确认：<b>f = ' + (vScreenCm - 50).toFixed(1) + ' cm</b>。';
     } else if (!screenOn) {
       tip.className = 'tip show';
       tip.innerHTML = '光屏已撤去，先装回光屏才能接光斑。';

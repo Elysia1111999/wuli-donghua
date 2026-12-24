@@ -2609,7 +2609,7 @@ demos.d18={draw(t,dt){
   let h='时间 <b>'+tm.toFixed(1)+' min</b>　'+C.label+' <b>'+Tcr.toFixed(1)+' ℃（'+stC+'）</b>　石蜡 <b>'+Tam.toFixed(1)+' ℃（'+stA+'）</b>';
   if(!heatOn)h+='<br><span style="color:#B91C1C;font-weight:700">'+(mode==='heat'?'已撤去热源（停止吸热）：熔化进程立即暂停，证明晶体熔化必须「达到熔点＋继续吸热」。':'已撤去冷源（停止放热）：凝固进程立即暂停，证明晶体凝固必须「达到凝固点＋继续放热」。')+'</span>';
   else if(fc>0&&fc<1)h+='<br>晶体正在'+(mode==='heat'?'熔化：持续吸热，温度保持在熔点 '+C.Tm+' ℃ 不变（红色水平段 · 固液共存）':'凝固：持续放热，温度保持在凝固点 '+C.Tm+' ℃ 不变（红色水平段 · 固液共存）');
-  else h+='<br>晶体有固定'+(mode==='heat'?'熔点':'凝固点')+'（'+C.label+' '+C.Tm+' ℃）；非晶体没有固定'+(mode==='heat'?'熔点':'凝固点')+'，边'+(mode==='heat'?'吸热边升温，逐渐变软变稀':'放热边降温，逐渐变硬')+'（请教师复核）。';
+  else h+='<br>晶体有固定'+(mode==='heat'?'熔点':'凝固点')+'（'+C.label+' '+C.Tm+' ℃）；非晶体没有固定'+(mode==='heat'?'熔点':'凝固点')+'，边'+(mode==='heat'?'吸热边升温，逐渐变软变稀':'放热边降温，逐渐变硬')+'。';
   setHTML(out,h);
 }};
 })();
@@ -5971,7 +5971,7 @@ window.__circ = {
 (() => {
   'use strict';
   if (!('serviceWorker' in navigator) || !location.protocol.startsWith('http')) return;
-  const BUILD_VER = "20261224-fbe679fcad";
+  const BUILD_VER = "20261224-8bee11259f";
   const DEMO_CNT = 42;
   const badge = document.getElementById('pwaBadge');
   const badgeTxt = document.getElementById('pwaBadgeTxt');
