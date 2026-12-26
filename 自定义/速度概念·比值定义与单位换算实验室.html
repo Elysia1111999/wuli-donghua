@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>速度概念·比值定义与单位换算实验室</title>
+<!--
+  母版：M4（三 Tab 递进）+ M1/M2 组合
+  课题：苏科版八年级上册 5.2 速度（第 1 课时：比较快慢、速度概念与单位换算）
+  子实验清单：
+    Tab 1 ① 1秒尺子·比值定义（双跑道同步/1秒频闪切片对比，内置冲突组/纸锥组/自定义组，先猜后看揭示 v=s/t）
+    Tab 2 ② 3.6由来·车速表换算（1s→10s→60s→3600s 阶梯展开、单位长度直比、可拖拽汽车速度表盘与规范读法提示）
+    Tab 3 ③ 换算闯关·错因快诊（经典 6 题＋随机题，自动诊断乘除 3.6 方向反、漏换 min、未统一单位排序）
+  快捷键：1/2/3 切换 Tab ｜ Space 开始/暂停运动（Tab ①）｜ R 揭晓/收起先猜后看（Tab ①）｜ F 全屏（仅独立态）
+  物理模型常量说明：
+    - 冲突组：男 1000 m / 200 s (v=5.00 m/s) vs 女 800 m / 150 s (v=16/3≈5.33 m/s)
+    - 纸锥组：按 2.0 m 高度展开，A 2.0 m / 1.0 s (2.00 m/s) vs B 2.0 m / 1.6 s (1.25 m/s)（课堂演示参考值）
+    - 换算精确关系：1 m/s = (1/1000 km) / (1/3600 h) = 3.6 km/h；1 km/min = 1000/60 m/s ≈ 16.67 m/s
+-->
+<style>
+:root{
+  --bg-0:#EEEDE8; --bg-1:#F8F7F3; --bg-stage:#FFFFFF; --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC; --line-2:#B4B1A6; --ink-1:#1C1F24; --ink-2:#4A4F57; --ink-3:#6B6F76;
+  --accent:#1D5FA6; --accent-hover:#174E8A; --accent-weak:#E6EEF7;
+  --hot:#C2410C; --cold:#0E7490; --danger:#B91C1C; --ok:#15803D; --amber:#B45309; --amber-bg:#FDF3E1;
+  --r-1:4px; --r-2:6px; --r-3:8px;
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%; margin:0; padding:0; overflow:hidden;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  color:var(--ink-1); background:var(--bg-0);
+  font-size:15px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums; font-family:Consolas,"Microsoft YaHei",monospace}
+button,input,select{font-family:inherit; font-size:14px; color:var(--ink-1)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent); outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+
+.gw-app{
+  height:100vh; width:100%;
+  display:flex; flex-direction:column;
+  padding:8px; gap:8px; overflow:hidden;
+}
+html.is-embedded body{background:var(--bg-stage)}
+html.is-embedded .gw-app{padding:0; gap:0}
+html.is-embedded .gw-top{display:none}
+html.is-embedded .gw-main{border:none; border-radius:0}
+html.is-embedded .gw-ctl{border-radius:0; border-left:none; border-right:none; border-bottom:none}
+html.is-standalone .gw-ctl-tabs{display:none}
+html.is-embedded .gw-ctl-tabs{display:flex}
+
+.gw-top{
+  flex:0 0 46px; height:46px;
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px;
+}
+.gw-title{font-size:18px; font-weight:700; white-space:nowrap}
+.gw-sep{width:1px; height:22px; background:var(--line-1); flex:0 0 1px}
+.gw-spacer{flex:1}
+
+.gw-tabs{display:flex; align-items:center; gap:6px}
+.gw-tab{
+  height:36px; padding:0 12px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:background 140ms, border-color 140ms, color 140ms;
+}
+@media (hover:hover){ .gw-tab:hover{border-color:var(--line-2); color:var(--ink-1)} }
+.gw-tab.on{background:var(--accent); border-color:var(--accent); color:#FFFFFF}
+
+.gw-btn{
+  min-height:36px; padding:0 11px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-1); font-size:14px; font-weight:500;
+  cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:background 140ms, border-color 140ms;
+}
+@media (hover:hover){ .gw-btn:hover{background:var(--bg-1); border-color:var(--ink-3)} }
+.gw-btn:active{background:var(--bg-sunken)}
+.gw-btn.primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF; font-weight:600}
+@media (hover:hover){ .gw-btn.primary:hover{background:var(--accent-hover)} }
+.gw-btn.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent); font-weight:600}
+.gw-btn.seg{border-radius:0; margin-left:-1px}
+.gw-btn.seg:first-child{border-radius:var(--r-2) 0 0 var(--r-2); margin-left:0}
+.gw-btn.seg:last-child{border-radius:0 var(--r-2) var(--r-2) 0}
+.gw-seg{display:inline-flex; align-items:center}
+
+.gw-main{
+  flex:1; min-height:0; position:relative;
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  overflow:hidden; display:flex;
+}
+.gw-pane{display:none; width:100%; height:100%; min-height:0; overflow:hidden; position:relative}
+.gw-pane.on{display:flex; flex-direction:column}
+
+/* 舞台与双栏布局 */
+.pane-row{flex:1; min-height:0; display:flex; overflow:hidden}
+.stage-col{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; position:relative; background:var(--bg-stage)}
+.stage-svg{width:100%; height:100%; display:block; touch-action:none; user-select:none}
+.side-panel{
+  flex:0 0 310px; width:310px; border-left:1px solid var(--line-1);
+  background:var(--bg-1); padding:12px 14px;
+  display:flex; flex-direction:column; gap:10px; overflow:hidden;
+}
+@media (max-height:700px){
+  .side-panel{flex:0 0 280px; width:280px; padding:10px 12px; gap:8px}
+}
+
+.panel-card{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:10px 12px;
+}
+.panel-h{font-size:15px; font-weight:700; color:var(--ink-1); margin:0 0 6px 0; display:flex; align-items:center; justify-content:space-between}
+.kv-row{display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:3px 0}
+.kv-label{font-size:14px; color:var(--ink-2)}
+.kv-val{font-size:26px; font-weight:700; font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; line-height:1.15}
+.kv-val.cold{color:var(--cold)}
+.kv-val.hot{color:var(--hot)}
+.kv-val.accent{color:var(--accent)}
+.kv-unit{font-size:15px; font-weight:500; color:var(--ink-2); margin-left:2px}
+.kv-sub{font-size:13px; color:var(--ink-3)}
+
+.slider-grp{display:flex; flex-direction:column; gap:4px; margin-top:4px}
+.slider-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-2)}
+.slider-row span.sl-lbl{flex:0 0 54px; font-weight:600}
+.slider-row input[type=range]{flex:1; min-width:0; accent-color:var(--accent); height:24px; cursor:pointer}
+.slider-row span.sl-val{flex:0 0 60px; text-align:right; font-weight:700; color:var(--ink-1); font-variant-numeric:tabular-nums; font-family:Consolas,"Microsoft YaHei",monospace}
+
+/* 先猜后看条 */
+.gw-reveal-wrap{
+  flex:0 0 auto; padding:8px 12px 10px 12px; background:var(--bg-stage); border-top:1px solid var(--line-1);
+}
+.gw-reveal{
+  min-height:42px; width:100%; border:1px dashed var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-1); color:var(--ink-2);
+  padding:8px 12px; display:flex; align-items:center; gap:10px;
+  cursor:pointer; text-align:left; font-size:15px; font-weight:600;
+  transition:background 140ms, border-color 140ms;
+}
+.gw-reveal.open{
+  border:1px solid var(--accent); border-left:4px solid var(--accent);
+  background:var(--accent-weak); color:var(--ink-1);
+}
+.gw-reveal-ans{font-size:16px; font-weight:700; color:var(--accent)}
+
+/* Tab 2 双栏：左阶梯推导、右车速表 */
+.tab2-grid{flex:1; min-height:0; display:flex; overflow:hidden}
+.tab2-left{
+  flex:0 0 48%; width:48%; min-width:0; border-right:1px solid var(--line-1);
+  display:flex; flex-direction:column; padding:12px 16px; gap:10px; overflow:hidden; background:var(--bg-stage);
+}
+.tab2-right{
+  flex:1; min-width:0; display:flex; flex-direction:column; padding:10px 16px 8px 16px; gap:6px; overflow:hidden; background:var(--bg-1);
+}
+.step-pills{display:flex; gap:6px; flex-wrap:nowrap}
+.step-pill{
+  flex:1; height:38px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap;
+}
+.step-pill.on{background:var(--accent); border-color:var(--accent); color:#FFFFFF}
+.formula-box{
+  background:var(--bg-1); border:1px solid var(--line-1); border-left:4px solid var(--accent);
+  border-radius:var(--r-2); padding:10px 14px;
+  display:flex; flex-direction:column; gap:4px;
+}
+.formula-main{font-size:17px; font-weight:700; color:var(--ink-1); font-family:Consolas,"Microsoft YaHei",monospace}
+.formula-rule{font-size:15px; font-weight:700; color:var(--hot)}
+.ladder-svg{width:100%; flex:1; min-height:0; display:block}
+.gauge-wrap{flex:1; min-height:0; display:flex; align-items:center; justify-content:center; position:relative}
+.gauge-svg{width:100%; height:100%; display:block; touch-action:none; user-select:none}
+.preset-bar{display:flex; gap:6px; flex-wrap:nowrap; justify-content:center}
+.preset-btn{
+  flex:1; min-height:36px; padding:0 4px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); font-size:13px; font-weight:600; cursor:pointer; white-space:nowrap;
+}
+.preset-btn.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent)}
+.read-strip{
+  display:flex; gap:10px; align-items:stretch;
+}
+.read-box{
+  flex:1; background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:8px 12px; display:flex; flex-direction:column; gap:2px;
+}
+.read-num{font-size:28px; font-weight:700; font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; line-height:1.1}
+.read-pron{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-left:4px solid var(--ok);
+  border-radius:var(--r-2); padding:7px 12px; font-size:15px; color:var(--ink-1);
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+}
+.read-pron strong{color:var(--ok)}
+
+/* Tab 3 换算闯关 */
+.quiz-wrap{
+  flex:1; min-height:0; display:flex; padding:16px 20px; gap:16px; overflow:hidden; background:var(--bg-1);
+}
+.quiz-main{
+  flex:1; min-width:0; background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:18px 22px; display:flex; flex-direction:column; gap:12px; overflow:hidden; position:relative;
+}
+.quiz-side{
+  flex:0 0 280px; width:280px; display:flex; flex-direction:column; gap:10px; overflow:hidden;
+}
+.q-meta{display:flex; align-items:center; justify-content:space-between; font-size:14px; color:var(--ink-2)}
+.q-badge{display:inline-flex; align-items:center; padding:2px 10px; border-radius:var(--r-1); background:var(--accent-weak); color:var(--accent); font-weight:700; font-size:13px}
+.q-stem{font-size:21px; font-weight:700; color:var(--ink-1); line-height:1.45}
+.q-items{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+.q-item-card{
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:9px 12px; font-size:16px; font-weight:600; color:var(--ink-1);
+}
+.q-input-row{display:flex; align-items:center; gap:10px; margin-top:4px}
+.q-input{
+  width:180px; height:48px; border:2px solid var(--line-2); border-radius:var(--r-2);
+  padding:0 12px; font-size:22px; font-weight:700; font-family:Consolas,"Microsoft YaHei",monospace;
+  font-variant-numeric:tabular-nums; color:var(--ink-1); background:var(--bg-stage);
+}
+.q-input:focus{border-color:var(--accent); outline:none}
+.q-unit{font-size:20px; font-weight:700; color:var(--ink-2)}
+.q-opts{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.q-opt{
+  min-height:50px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); padding:8px 14px; text-align:left; font-size:17px; font-weight:600;
+  cursor:pointer; display:flex; align-items:center; gap:8px;
+}
+.q-opt.selected{border:2px solid var(--accent); background:var(--accent-weak); color:var(--accent)}
+.q-opt.right{border:2px solid var(--ok); background:#E8F3EC; color:var(--ok)}
+.q-opt.wrong{border:2px solid var(--danger); background:#FBEAEA; color:var(--danger)}
+
+.gw-alert{
+  display:none; align-items:flex-start; gap:10px; padding:10px 14px;
+  border-radius:var(--r-2); border:1px solid var(--line-1); font-size:15px; line-height:1.45;
+  margin-top:auto;
+}
+.gw-alert.show{display:flex}
+.gw-alert.danger{background:#FBEAEA; border-color:#E5B7B7; border-left:4px solid var(--danger); color:var(--ink-1)}
+.gw-alert.amber{background:var(--amber-bg); border-color:#E5C890; border-left:4px solid var(--amber); color:var(--ink-1)}
+.gw-alert.ok{background:#E8F3EC; border-color:#B7DEC3; border-left:4px solid var(--ok); color:var(--ink-1)}
+.gw-alert-t{font-weight:700; margin-right:6px}
+
+.q-list{display:flex; flex-direction:column; gap:6px; overflow:hidden}
+.q-list-btn{
+  min-height:40px; padding:6px 10px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); text-align:left; font-size:14px; font-weight:600; color:var(--ink-2);
+  cursor:pointer; display:flex; align-items:center; justify-content:space-between;
+}
+.q-list-btn.on{border-color:var(--accent); background:var(--accent-weak); color:var(--accent)}
+.q-status{font-size:13px; font-weight:700}
+.q-status.ok{color:var(--ok)}
+.q-status.err{color:var(--danger)}
+
+/* 底部控制条 */
+.gw-ctl{
+  flex:0 0 56px; height:56px;
+  display:flex; align-items:center; gap:8px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px; overflow:hidden;
+}
+.gw-ctl-tabs{align-items:center; gap:4px}
+.gw-vsep{width:2px; height:28px; background:var(--line-2); flex:0 0 2px; margin:0 2px}
+.gw-ctl-grp{display:flex; align-items:center; gap:6px}
+.gw-time-lbl{
+  font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums;
+  font-size:16px; font-weight:700; min-width:94px; text-align:right; color:var(--ink-1);
+}
+.gw-hint{font-size:13px; color:var(--ink-3); white-space:nowrap}
+
+@media (max-height:700px){
+  .gw-ctl{flex:0 0 50px; height:50px; padding:0 10px; gap:6px}
+  .gw-btn,.gw-tab{min-height:34px; height:34px; padding:0 9px; font-size:13px}
+  .read-num{font-size:24px}
+  .kv-val{font-size:22px}
+  .q-stem{font-size:18px}
+  .quiz-wrap{padding:12px 14px; gap:12px}
+  .quiz-main{padding:14px 16px; gap:9px}
+  .tab2-left,.tab2-right{padding:10px 12px; gap:6px}
+  .formula-box{padding:7px 10px}
+  .formula-main{font-size:15px}
+  .formula-rule{font-size:14px}
+  .gw-reveal-wrap{padding:6px 10px}
+  .gw-reveal{min-height:38px; padding:6px 10px; font-size:14px}
+  .gw-reveal-ans{font-size:14px}
+  .gw-hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="gw-app">
+  <!-- 独立态顶栏（嵌入态自动隐藏） -->
+  <header class="gw-top">
+    <div class="gw-title">速度概念 · 比值定义与单位换算实验室</div>
+    <div class="gw-sep"></div>
+    <nav class="gw-tabs" id="topTabs">
+      <button class="gw-tab on" data-tab="0">① 1秒尺子·比值定义</button>
+      <button class="gw-tab" data-tab="1">② 3.6由来·车速表换算</button>
+      <button class="gw-tab" data-tab="2">③ 换算闯关·错因快诊</button>
+    </nav>
+    <div class="gw-spacer"></div>
+    <button class="gw-btn" id="btnTopReset">↺ 重置</button>
+    <button class="gw-btn" id="btnFull">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- Tab ①：1 秒尺子·比值定义 -->
+    <section class="gw-pane on" id="pane0">
+      <div class="pane-row">
+        <div class="stage-col">
+          <svg id="trackSvg" class="stage-svg" viewBox="0 0 1180 620" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+        <aside class="side-panel">
+          <div class="panel-card">
+            <div class="panel-h">
+              <span>甲（蓝线）</span>
+              <span class="kv-sub" id="lblAName">男子 1000 m</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">路程 / 时间</span>
+              <span class="num" style="font-size:15px;font-weight:700" id="lblAFrac">1000 m / 200 s</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">每 1 s 走</span>
+              <div><span class="kv-val cold" id="valAV">5.00</span><span class="kv-unit">m/s</span></div>
+            </div>
+            <div id="customA" class="slider-grp" style="display:none">
+              <label class="slider-row"><span class="sl-lbl">路程 s</span><input type="range" id="slAS" min="10" max="100" step="5" value="60"><span class="sl-val" id="txtAS">60 m</span></label>
+              <label class="slider-row"><span class="sl-lbl">时间 t</span><input type="range" id="slAT" min="4" max="20" step="1" value="12"><span class="sl-val" id="txtAT">12 s</span></label>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-h">
+              <span>乙（橙线）</span>
+              <span class="kv-sub" id="lblBName">女子 800 m</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">路程 / 时间</span>
+              <span class="num" style="font-size:15px;font-weight:700" id="lblBFrac">800 m / 150 s</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-label">每 1 s 走</span>
+              <div><span class="kv-val hot" id="valBV">5.33</span><span class="kv-unit">m/s</span></div>
+            </div>
+            <div id="customB" class="slider-grp" style="display:none">
+              <label class="slider-row"><span class="sl-lbl">路程 s</span><input type="range" id="slBS" min="10" max="100" step="5" value="48"><span class="sl-val" id="txtBS">48 m</span></label>
+              <label class="slider-row"><span class="sl-lbl">时间 t</span><input type="range" id="slBT" min="4" max="20" step="1" value="8"><span class="sl-val" id="txtBT">8 s</span></label>
+            </div>
+          </div>
+
+          <div class="panel-card" style="background:var(--accent-weak);border-color:#B6CCE5">
+            <div class="panel-h" style="color:var(--accent);margin-bottom:4px"><span>统一尺子：观众法 vs 裁判法</span></div>
+            <div style="font-size:13.5px;color:var(--ink-1);line-height:1.45" id="compareVerdict">
+              点击下方「▶ 开始」观看运动，再切「1 秒频闪切片」看两人每 1 秒走多远。
+            </div>
+          </div>
+        </aside>
+      </div>
+      <div class="gw-reveal-wrap">
+        <button class="gw-reveal" id="revealBtn">
+          <span id="revealLabel">▸ 先猜后看：路程和时间都不相同时，怎样用一把统一的尺子比快慢？点击或按 R 揭晓</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Tab ②：3.6 由来·车速表换算 -->
+    <section class="gw-pane" id="pane1">
+      <div class="tab2-grid">
+        <div class="tab2-left">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+            <div style="font-size:16px;font-weight:700">1 m/s 经过不同时间，累计走多远？</div>
+            <span class="q-badge" id="stepBadge">当前：1 s</span>
+          </div>
+          <div class="step-pills" id="stepPills">
+            <button class="step-pill on" data-step="0">1 s</button>
+            <button class="step-pill" data-step="1">10 s</button>
+            <button class="step-pill" data-step="2">60 s (1 min)</button>
+            <button class="step-pill" data-step="3">3600 s (1 h)</button>
+          </div>
+          <svg id="ladderSvg" class="ladder-svg" viewBox="0 0 640 340" preserveAspectRatio="xMidYMid meet"></svg>
+          <div class="formula-box">
+            <div class="formula-main">1 m/s = (1 ÷ 1000) km ÷ (1 ÷ 3600) h = 3.6 km/h</div>
+            <div style="font-size:14px;color:var(--ink-2)">反过来：1 km/h = 1 ÷ 3.6 m/s ≈ 0.28 m/s　｜　<strong>1 m/s 比 1 km/h 快得多！</strong></div>
+            <div class="formula-rule">转换口诀：秒变时 × 3.6（数值变大）　｜　时变秒 ÷ 3.6（数值变小）</div>
+          </div>
+        </div>
+        <div class="tab2-right">
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="font-size:16px;font-weight:700">汽车速度表盘（拖动指针双向换算）</div>
+            <span class="kv-sub">外圈 km/h · 内圈 m/s</span>
+          </div>
+          <div class="gauge-wrap">
+            <svg id="gaugeSvg" class="gauge-svg" viewBox="0 0 540 390" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="preset-bar" id="gaugePresets">
+            <button class="preset-btn" data-kmh="3.6">1 m/s</button>
+            <button class="preset-btn" data-kmh="54">54 km/h</button>
+            <button class="preset-btn" data-kmh="72">72 km/h</button>
+            <button class="preset-btn on" data-kmh="100">100 km/h</button>
+            <button class="preset-btn" data-kmh="120">120 km/h</button>
+            <button class="preset-btn" data-kmh="144">144 km/h</button>
+          </div>
+          <div class="read-strip">
+            <div class="read-box">
+              <span class="kv-sub">常用单位（千米每时）</span>
+              <div><span class="read-num" style="color:var(--hot)" id="rdKmh">100.0</span><span class="kv-unit">km/h</span></div>
+            </div>
+            <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;font-weight:700;color:var(--accent);padding:0 2px;white-space:nowrap">
+              <span>÷ 3.6 →</span>
+              <span>← × 3.6</span>
+            </div>
+            <div class="read-box">
+              <span class="kv-sub">国际单位（米每秒）</span>
+              <div><span class="read-num" style="color:var(--cold)" id="rdMs">27.8</span><span class="kv-unit">m/s</span></div>
+            </div>
+          </div>
+          <div class="read-pron">
+            <span>规范读法：<strong id="rdPron">一百千米每时</strong></span>
+            <span class="kv-sub" style="color:var(--danger);font-weight:600" id="rdNoPron">勿读「每小时 100 千米」</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab ③：换算闯关·错因快诊 -->
+    <section class="gw-pane" id="pane2">
+      <div class="quiz-wrap">
+        <div class="quiz-main">
+          <div class="q-meta">
+            <span class="q-badge" id="qBadge">第 1 / 6 题 · 活动二</span>
+            <span class="num" style="font-weight:700" id="qScore">答对 0 / 0</span>
+          </div>
+          <div class="q-stem" id="qStem">题目加载中…</div>
+          <div id="qExtra"></div>
+          <div id="qAnswerArea"></div>
+          <div class="gw-alert" id="qAlert" role="status">
+            <span id="qAlertIcon" style="font-weight:700"></span>
+            <div style="flex:1"><span class="gw-alert-t" id="qAlertTitle"></span><span id="qAlertBody"></span></div>
+          </div>
+        </div>
+        <aside class="quiz-side">
+          <div class="panel-card">
+            <div class="panel-h"><span>题库清单</span><button class="gw-btn" id="btnRandQ" style="min-height:30px;padding:0 8px;font-size:13px">+ 随机一题</button></div>
+            <div class="q-list" id="qList"></div>
+          </div>
+          <div class="panel-card" style="background:var(--bg-stage)">
+            <div class="panel-h" style="margin-bottom:4px"><span>排错速查卡</span></div>
+            <div style="font-size:13.5px;color:var(--ink-2);line-height:1.55">
+              （1）m/s → km/h：<strong>× 3.6</strong><br>
+              （2）km/h → m/s：<strong>÷ 3.6</strong><br>
+              （3）km/min → m/s：<strong>× 1000 ÷ 60</strong><br>
+              （4）比大小排序：<strong>先统一成 m/s</strong>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部控制条（嵌入态时 Tab 并入最左侧） -->
+  <footer class="gw-ctl">
+    <div class="gw-ctl-tabs" id="ctlTabs">
+      <button class="gw-tab on" data-tab="0">① 1秒尺子</button>
+      <button class="gw-tab" data-tab="1">② 3.6与表盘</button>
+      <button class="gw-tab" data-tab="2">③ 换算闯关</button>
+      <div class="gw-vsep"></div>
+    </div>
+
+    <!-- Tab ① 控制组 -->
+    <div class="gw-ctl-grp" id="ctl0">
+      <div class="gw-seg" id="presetSeg">
+        <button class="gw-btn seg on" data-preset="conflict">冲突：1000 m vs 800 m</button>
+        <button class="gw-btn seg" data-preset="cone">纸锥 A vs B</button>
+        <button class="gw-btn seg" data-preset="custom">自定义</button>
+      </div>
+      <div class="gw-seg" id="modeSeg">
+        <button class="gw-btn seg on" data-mode="slice">1 秒频闪切片</button>
+        <button class="gw-btn seg" data-mode="cont">连续运动</button>
+      </div>
+      <button class="gw-btn primary" id="btnPlay">▶ 开始</button>
+      <button class="gw-btn" id="btnReset0">↺ 重置</button>
+      <span class="gw-time-lbl" id="lblTimer">t = 0.0 s</span>
+    </div>
+
+    <!-- Tab ② 控制组 -->
+    <div class="gw-ctl-grp" id="ctl1" style="display:none">
+      <button class="gw-btn" id="btnPrevStep">‹ 上一步</button>
+      <button class="gw-btn primary" id="btnNextStep">下一步 ›</button>
+      <span class="gw-hint">拖动右表盘指针，或点击预设值直接对照换算与读法</span>
+    </div>
+
+    <!-- Tab ③ 控制组 -->
+    <div class="gw-ctl-grp" id="ctl2" style="display:none">
+      <button class="gw-btn" id="btnPrevQ">‹ 上一题</button>
+      <button class="gw-btn primary" id="btnCheckQ">提交检查</button>
+      <button class="gw-btn" id="btnNextQ">下一题 ›</button>
+      <button class="gw-btn" id="btnResetQuiz">↺ 清空进度</button>
+    </div>
+
+    <div class="gw-spacer"></div>
+    <span class="gw-hint" id="ctlKeyHint">空格播放 · R 揭晓 · 1/2/3 切页</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---- 1. 双栖环境检测 ----
+  const params = new URLSearchParams(location.search);
+  let isEmbed = false;
+  try { isEmbed = window.self !== window.top; } catch (e) { isEmbed = true; }
+  if (params.get('embed') === '1') isEmbed = true;
+  if (params.get('standalone') === '1') isEmbed = false;
+  document.documentElement.classList.add(isEmbed ? 'is-embedded' : 'is-standalone');
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, attrs = {}, parent = null) => {
+    const n = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+  const txt = (str, attrs = {}, parent = null) => {
+    const n = el('text', attrs, parent);
+    n.textContent = str;
+    return n;
+  };
+
+  // ---- 2. 物理模型数据 ----
+  const PRESETS = {
+    conflict: {
+      nameA: '男子 1000 m', nameB: '女子 800 m',
+      sA: 1000, tA: 200, sB: 800, tB: 150,
+      maxS: 1000, sliceDt: 20, speedScale: 20,
+      unitNote: '跑道总长 1000 m（回放 20×，每 20 s 打一格频闪点）',
+      barScaleMax: 6.5, barUnitLabel: '每 1 s 通过的路程（放大标尺）',
+      isCone: false
+    },
+    cone: {
+      nameA: '纸锥 A（顶角小）', nameB: '纸锥 B（顶角大）',
+      sA: 2.0, tA: 1.0, sB: 2.0, tB: 1.6,
+      maxS: 2.0, sliceDt: 0.25, speedScale: 0.6,
+      unitNote: '按同一高度 2.0 m 水平展开（慢放 0.6×，每 0.25 s 打一格）',
+      barScaleMax: 2.5, barUnitLabel: '每 1 s 下落的高度（比值 v = s/t）',
+      isCone: true
+    },
+    custom: {
+      nameA: '甲（自定义）', nameB: '乙（自定义）',
+      sA: 60, tA: 12, sB: 48, tB: 8,
+      maxS: 100, sliceDt: 1, speedScale: 1,
+      unitNote: '跑道总长 100 m（1× 实速，每 1 s 打一格频闪点）',
+      barScaleMax: 12, barUnitLabel: '每 1 s 通过的路程（比值 v = s/t）',
+      isCone: false
+    }
+  };
+
+  const LADDER_STEPS = [
+    { t: 1, label: '1 s', desc: '1 秒走 1 m', distM: 1, distText: '1 m', sub: '起点基准：这就是 1 m/s' },
+    { t: 10, label: '10 s', desc: '10 秒走 10 m', distM: 10, distText: '10 m', sub: '时间 ×10，路程也 ×10' },
+    { t: 60, label: '60 s (1 min)', desc: '1 分钟走 60 m', distM: 60, distText: '60 m', sub: '约 1 个标准泳池多一点' },
+    { t: 3600, label: '3600 s (1 h)', desc: '1 小时走 3600 m = 3.6 km', distM: 3600, distText: '3600 m = 3.6 km', sub: '所以 1 m/s = 3.6 km/h！' }
+  ];
+
+  const FIXED_QUIZ = [
+    {
+      id: 'act2_a', badge: '活动二 · 换算', type: 'num',
+      stem: '请把国际单位速度 15 m/s 换算成常用单位 km/h：',
+      unit: 'km/h', ans: 54, tol: 0.1,
+      wrongRev: 15 / 3.6,
+      okMsg: '15 × 3.6 = 54 km/h（m/s 是大单位，秒变时乘 3.6，数值变大）。'
+    },
+    {
+      id: 'act2_b', badge: '活动二 · 换算', type: 'num',
+      stem: '汽车速度表显示 144 km/h，相当于多少 m/s？',
+      unit: 'm/s', ans: 40, tol: 0.1,
+      wrongRev: 144 * 3.6,
+      okMsg: '144 ÷ 3.6 = 40 m/s（时变秒除以 3.6，数值变小）。'
+    },
+    {
+      id: 'jj2', badge: '精讲 2 · 排序', type: 'choice',
+      stem: '将下列四个物体按速度从大到小排列（只填序号）：',
+      extra: [
+        '① 光在真空中：3×10⁵ km/s',
+        '② 猎豹奔跑：32 m/s',
+        '③ 高速限速：120 km/h',
+        '④ 人造卫星最小速度：7.9 km/s'
+      ],
+      options: ['①④③②', '①④②③', '①③②④', '④①③②'],
+      ansIdx: 0,
+      wrongMap: {
+        1: '③ 120 km/h = 120 ÷ 3.6 ≈ 33.3 m/s，比 ② 32 m/s 快，不要凭直觉猜！',
+        2: '把 ③ 120 km/h 当成比 ④ 7.9 km/s 大的数了——单位没统一，先全部换算成 m/s！',
+        3: '① 光速是 3×10⁸ m/s，远大于 ④ 7900 m/s。'
+      },
+      okMsg: '统一成 m/s：① 3×10⁸ ＞ ④ 7900 ＞ ③ 33.3 ＞ ② 32，故排 ①④③②。'
+    },
+    {
+      id: 'swift', badge: '进阶快测 · 破 3.6', type: 'num',
+      stem: '雨燕在天空中飞翔的速度可达 3 km/min，换算成 m/s 是多少？',
+      unit: 'm/s', ans: 50, tol: 0.1,
+      wrongMin36: [3 * 3.6, 3 / 3.6],
+      okMsg: '3 km/min = 3000 m ÷ 60 s = 50 m/s（比猎豹 30 m/s、旗鱼 27.8 m/s 都快！）。'
+    },
+    {
+      id: 'walk', badge: '生活量感 · 换算', type: 'num',
+      stem: '人正常步行的速度约为 1.2 m/s，相当于多少 km/h？（保留 2 位小数）',
+      unit: 'km/h', ans: 4.32, tol: 0.05,
+      wrongRev: 1.2 / 3.6,
+      okMsg: '1.2 × 3.6 = 4.32 km/h，和生活里每小时走四公里多完全吻合。'
+    },
+    {
+      id: 'car108', badge: '高速常见 · 换算', type: 'num',
+      stem: '某轿车在公路上行驶速度为 108 km/h，合多少 m/s？',
+      unit: 'm/s', ans: 30, tol: 0.1,
+      wrongRev: 108 * 3.6,
+      okMsg: '108 ÷ 3.6 = 30 m/s（相当于 1 秒冲出 30 m，约 10 层楼高！）。'
+    }
+  ];
+
+  // ---- 3. 全局状态 ----
+  let activeTab = 0;
+  let presetKey = 'conflict';
+  let viewMode = 'slice';
+  let simTime = 0; // 物理时间 s
+  let playing = false;
+  let rafId = null;
+  let lastTs = 0;
+  let revealOpen = false;
+  let customA = { s: 60, t: 12 };
+  let customB = { s: 48, t: 8 };
+  let ladderStep = 0;
+  let gaugeKmh = 100;
+  let gaugeDragging = false;
+
+  let quizList = FIXED_QUIZ.slice();
+  let quizIdx = 0;
+  let quizStatus = {}; // id -> {ok, msg, type}
+  let quizSelIdx = null;
+  let randCount = 0;
+
+  function getScenario() {
+    const p = PRESETS[presetKey];
+    if (presetKey === 'custom') {
+      return {
+        ...p,
+        sA: customA.s, tA: customA.t,
+        sB: customB.s, tB: customB.t,
+        maxS: 100,
+        barScaleMax: Math.max(10, Math.ceil(Math.max(customA.s / customA.t, customB.s / customB.t) * 1.18))
+      };
+    }
+    return p;
+  }
+
+  // ---- 4. Tab 1 渲染：双跑道 ＋ 1 秒频闪尺 ----
+  const trackSvg = document.getElementById('trackSvg');
+
+  function renderTrack() {
+    const sc = getScenario();
+    const vA = sc.sA / sc.tA;
+    const vB = sc.sB / sc.tB;
+    const tMax = Math.max(sc.tA, sc.tB);
+
+    const posA = Math.min(sc.sA, vA * simTime);
+    const posB = Math.min(sc.sB, vB * simTime);
+
+    document.getElementById('lblAName').textContent = sc.nameA;
+    document.getElementById('lblBName').textContent = sc.nameB;
+    document.getElementById('lblAFrac').textContent = `${sc.sA} m / ${sc.tA} s`;
+    document.getElementById('lblBFrac').textContent = `${sc.sB} m / ${sc.tB} s`;
+    document.getElementById('valAV').textContent = vA.toFixed(2);
+    document.getElementById('valBV').textContent = vB.toFixed(2);
+    document.getElementById('lblTimer').textContent = `t = ${simTime.toFixed(sc.tA <= 2 ? 2 : 1)} s`;
+
+    const verdict = document.getElementById('compareVerdict');
+    if (Math.abs(vA - vB) < 0.005) {
+      verdict.innerHTML = '甲、乙每 1 秒通过的路程相同，<strong>速度一样快</strong>（均约 ' + vA.toFixed(2) + ' m/s）。';
+    } else if (vB > vA) {
+      verdict.innerHTML = `比 1 s 路程：<strong>乙（${vB.toFixed(2)} m）＞ 甲（${vA.toFixed(2)} m）</strong>，所以 <strong>乙更快</strong>！` +
+        (presetKey === 'conflict' ? '<br>虽然男 1000 m 跑得更远，但女 800 m 每秒走得更多。' : '');
+    } else {
+      verdict.innerHTML = `比 1 s 路程：<strong>甲（${vA.toFixed(2)} m）＞ 乙（${vB.toFixed(2)} m）</strong>，所以 <strong>甲更快</strong>！`;
+    }
+
+    while (trackSvg.firstChild) trackSvg.removeChild(trackSvg.firstChild);
+
+    // 画布坐标规划
+    const X0 = 130, X1 = 1110, TW = X1 - X0;
+    const toX = (s) => X0 + (s / sc.maxS) * TW;
+
+    // 标题说明
+    txt(sc.unitNote, { x: X0, y: 38, 'font-size': 17, 'font-weight': 700, fill: '#4A4F57' }, trackSvg);
+
+    // 主跑道背景框
+    el('rect', { x: X0, y: 66, width: TW, height: 264, rx: 8, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }, trackSvg);
+
+    // 网格刻度
+    const ticks = sc.maxS === 2 ? [0, 0.5, 1.0, 1.5, 2.0] : [0, 0.2, 0.4, 0.6, 0.8, 1.0].map(f => Math.round(f * sc.maxS));
+    ticks.forEach(d => {
+      const tx = toX(d);
+      el('line', { x1: tx, y1: 66, x2: tx, y2: 330, stroke: '#E7E6E0', 'stroke-width': 1.5 }, trackSvg);
+      el('line', { x1: tx, y1: 330, x2: tx, y2: 338, stroke: '#6B6F76', 'stroke-width': 1.5 }, trackSvg);
+      txt(sc.maxS === 2 ? d.toFixed(1) + ' m' : d + ' m', {
+        x: tx, y: 358, 'font-size': 16, fill: '#4A4F57', 'text-anchor': 'middle', 'font-family': 'Consolas,Microsoft YaHei,monospace'
+      }, trackSvg);
+    });
+
+    // 跑道分隔虚线
+    el('line', { x1: X0, y1: 198, x2: X1, y2: 198, stroke: '#D6D4CC', 'stroke-width': 1.5, 'stroke-dasharray': '8 6' }, trackSvg);
+
+    // 跑道标签
+    txt('甲', { x: 42, y: 128, 'font-size': 22, 'font-weight': 700, fill: '#0E7490' }, trackSvg);
+    txt(sc.isCone ? '纸锥A' : '蓝道', { x: 42, y: 152, 'font-size': 15, fill: '#6B6F76' }, trackSvg);
+    txt('乙', { x: 42, y: 260, 'font-size': 22, 'font-weight': 700, fill: '#C2410C' }, trackSvg);
+    txt(sc.isCone ? '纸锥B' : '橙道', { x: 42, y: 284, 'font-size': 15, fill: '#6B6F76' }, trackSvg);
+
+    // 终点线（各自由 sA / sB 决定）
+    const endAX = toX(sc.sA), endBX = toX(sc.sB);
+    el('line', { x1: endAX, y1: 72, x2: endAX, y2: 192, stroke: '#0E7490', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, trackSvg);
+    txt(`终点 ${sc.sA} m`, { x: endAX - 8, y: 88, 'font-size': 14, 'font-weight': 700, fill: '#0E7490', 'text-anchor': 'end' }, trackSvg);
+
+    el('line', { x1: endBX, y1: 204, x2: endBX, y2: 324, stroke: '#C2410C', 'stroke-width': 2.5, 'stroke-dasharray': '6 5' }, trackSvg);
+    txt(`终点 ${sc.sB} m`, { x: endBX - 8, y: 220, 'font-size': 14, 'font-weight': 700, fill: '#C2410C', 'text-anchor': 'end' }, trackSvg);
+
+    // 轨道中线
+    el('line', { x1: X0, y1: 132, x2: endAX, y2: 132, stroke: '#B4B1A6', 'stroke-width': 3, 'stroke-linecap': 'round' }, trackSvg);
+    el('line', { x1: X0, y1: 264, x2: endBX, y2: 264, stroke: '#B4B1A6', 'stroke-width': 3, 'stroke-linecap': 'round' }, trackSvg);
+
+    // 已走过轨迹条
+    el('line', { x1: X0, y1: 132, x2: toX(posA), y2: 132, stroke: '#0E7490', 'stroke-width': 8, 'stroke-linecap': 'round' }, trackSvg);
+    el('line', { x1: X0, y1: 264, x2: toX(posB), y2: 264, stroke: '#C2410C', 'stroke-width': 8, 'stroke-linecap': 'round' }, trackSvg);
+
+    // 频闪切片点
+    if (viewMode === 'slice') {
+      const step = sc.sliceDt;
+      for (let t = step; t <= Math.min(simTime, sc.tA) + 0.0001; t += step) {
+        const px = toX(Math.min(sc.sA, vA * t));
+        el('line', { x1: px, y1: 112, x2: px, y2: 152, stroke: '#0E7490', 'stroke-width': 2 }, trackSvg);
+        el('circle', { cx: px, cy: 132, r: 5, fill: '#FFFFFF', stroke: '#0E7490', 'stroke-width': 2.5 }, trackSvg);
+      }
+      for (let t = step; t <= Math.min(simTime, sc.tB) + 0.0001; t += step) {
+        const px = toX(Math.min(sc.sB, vB * t));
+        el('line', { x1: px, y1: 244, x2: px, y2: 284, stroke: '#C2410C', 'stroke-width': 2 }, trackSvg);
+        el('circle', { cx: px, cy: 264, r: 5, fill: '#FFFFFF', stroke: '#C2410C', 'stroke-width': 2.5 }, trackSvg);
+      }
+      // 第一个完整切片区间标出「1段」
+      if (simTime >= step) {
+        const x1A = toX(Math.min(sc.sA, vA * step));
+        el('rect', { x: X0, y: 156, width: Math.max(2, x1A - X0), height: 22, rx: 3, fill: '#E3F0F5', stroke: '#0E7490', 'stroke-width': 1.5 }, trackSvg);
+        if (x1A - X0 > 46) {
+          txt(`${(vA * step).toFixed(sc.maxS === 2 ? 2 : 0)} m`, { x: (X0 + x1A) / 2, y: 172, 'font-size': 13, 'font-weight': 700, fill: '#0E7490', 'text-anchor': 'middle' }, trackSvg);
+        }
+        const x1B = toX(Math.min(sc.sB, vB * step));
+        el('rect', { x: X0, y: 288, width: Math.max(2, x1B - X0), height: 22, rx: 3, fill: '#FDE8DD', stroke: '#C2410C', 'stroke-width': 1.5 }, trackSvg);
+        if (x1B - X0 > 46) {
+          txt(`${(vB * step).toFixed(sc.maxS === 2 ? 2 : 0)} m`, { x: (X0 + x1B) / 2, y: 304, 'font-size': 13, 'font-weight': 700, fill: '#C2410C', 'text-anchor': 'middle' }, trackSvg);
+        }
+      }
+    }
+
+    // 物体标记（圆滑块 / 纸锥轮廓）
+    const ax = toX(posA), bx = toX(posB);
+    if (sc.isCone) {
+      el('polygon', { points: `${ax + 18},132 ${ax - 12},116 ${ax - 12},148`, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
+      el('polygon', { points: `${bx + 18},264 ${bx - 12},242 ${bx - 12},286`, fill: '#C2410C', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
+    } else {
+      el('circle', { cx: ax, cy: 132, r: 16, fill: '#0E7490', stroke: '#FFFFFF', 'stroke-width': 3 }, trackSvg);
+      txt('甲', { x: ax, y: 138, 'font-size': 16, 'font-weight': 700, fill: '#FFFFFF', 'text-anchor': 'middle' }, trackSvg);
+      el('circle', { cx: bx, cy: 264, r: 16, fill: '#C2410C', stroke: '#FFFFFF', 'stroke-width': 3 }, trackSvg);
+      txt('乙', { x: bx, y: 270, 'font-size': 16, 'font-weight': 700, fill: '#FFFFFF', 'text-anchor': 'middle' }, trackSvg);
+    }
+
+    // 当前实时位置气泡
+    const aDone = simTime >= sc.tA;
+    const bDone = simTime >= sc.tB;
+    txt(aDone ? `到达！用时 ${sc.tA} s` : `${posA.toFixed(sc.maxS === 2 ? 2 : 0)} m`, {
+      x: Math.min(ax, X1 - 60), y: 105, 'font-size': 15, 'font-weight': 700, fill: '#0E7490', 'text-anchor': 'middle'
+    }, trackSvg);
+    txt(bDone ? `到达！用时 ${sc.tB} s` : `${posB.toFixed(sc.maxS === 2 ? 2 : 0)} m`, {
+      x: Math.min(bx, X1 - 60), y: 237, 'font-size': 15, 'font-weight': 700, fill: '#C2410C', 'text-anchor': 'middle'
+    }, trackSvg);
+
+    // ---- 下半部：1 秒尺子直比框（把「每 1 秒通过的路程」拉出来并排比！）----
+    el('rect', { x: X0, y: 392, width: TW, height: 196, rx: 8, fill: '#FFFFFF', stroke: '#1D5FA6', 'stroke-width': 1.5 }, trackSvg);
+    txt(sc.barUnitLabel, { x: X0 + 20, y: 422, 'font-size': 18, 'font-weight': 700, fill: '#1D5FA6' }, trackSvg);
+    txt('比值定义：v = s / t（即每 1 秒走多远）', { x: X1 - 20, y: 422, 'font-size': 16, 'font-weight': 700, fill: '#4A4F57', 'text-anchor': 'end' }, trackSvg);
+
+    const BX0 = X0 + 96, BX1 = X1 - 245, BW = BX1 - BX0;
+    const bMax = sc.barScaleMax;
+    const bToW = (v) => Math.max(8, (v / bMax) * BW);
+
+    // 标尺底轴
+    const stepAxis = bMax <= 3 ? 0.5 : (bMax <= 7 ? 1 : 2);
+    for (let x = 0; x <= bMax + 0.001; x += stepAxis) {
+      const px = BX0 + (x / bMax) * BW;
+      el('line', { x1: px, y1: 444, x2: px, y2: 552, stroke: '#E7E6E0', 'stroke-width': 1 }, trackSvg);
+      txt(Number.isInteger(x) ? `${x}` : x.toFixed(1), {
+        x: px, y: 572, 'font-size': 15, fill: '#6B6F76', 'text-anchor': 'middle', 'font-family': 'Consolas,Microsoft YaHei,monospace'
+      }, trackSvg);
+    }
+    txt('m / s', { x: BX1 + 14, y: 572, 'font-size': 15, 'font-weight': 700, fill: '#4A4F57' }, trackSvg);
+
+    // 甲 1s 条
+    const wA = bToW(vA), wB = bToW(vB);
+    const aWin = vA - vB >= 0.005;
+    const bWin = vB - vA >= 0.005;
+    txt('甲 1 s', { x: X0 + 20, y: 479, 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, trackSvg);
+    el('rect', { x: BX0, y: 454, width: wA, height: 34, rx: 4, fill: '#0E7490' }, trackSvg);
+    txt(`${vA.toFixed(2)} m${aWin ? '（更长＝更快）' : ''}`, { x: BX0 + wA + 12, y: 478, 'font-size': 17, 'font-weight': 700, fill: '#0E7490', 'font-family': 'Consolas,Microsoft YaHei,monospace' }, trackSvg);
+
+    // 乙 1s 条
+    txt('乙 1 s', { x: X0 + 20, y: 532, 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, trackSvg);
+    el('rect', { x: BX0, y: 507, width: wB, height: 34, rx: 4, fill: '#C2410C' }, trackSvg);
+    txt(`${vB.toFixed(2)} m${bWin ? '（更长＝更快）' : ''}`, { x: BX0 + wB + 12, y: 531, 'font-size': 17, 'font-weight': 700, fill: '#C2410C', 'font-family': 'Consolas,Microsoft YaHei,monospace' }, trackSvg);
+
+    // 对齐比较虚线（突出谁的 1 s 尺子更长）
+    const minW = Math.min(wA, wB);
+    el('line', { x1: BX0 + minW, y1: 448, x2: BX0 + minW, y2: 548, stroke: '#1C1F24', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, trackSvg);
+
+    // 右上角显示动画完成提示
+    if (simTime >= tMax - 0.001 && tMax > 0) {
+      el('rect', { x: X1 - 128, y: 16, width: 128, height: 30, rx: 6, fill: '#E8F3EC', stroke: '#15803D', 'stroke-width': 1.2 }, trackSvg);
+      txt('✓ 运动完成', { x: X1 - 64, y: 36, 'font-size': 15, 'font-weight': 700, fill: '#15803D', 'text-anchor': 'middle' }, trackSvg);
+    }
+  }
+
+  function stepAnim(ts) {
+    if (!playing || activeTab !== 0) return;
+    if (!lastTs) lastTs = ts;
+    const realDt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    const sc = getScenario();
+    const tMax = Math.max(sc.tA, sc.tB);
+    simTime += realDt * sc.speedScale;
+    if (simTime >= tMax) {
+      simTime = tMax;
+      playing = false;
+      updatePlayBtn();
+    }
+    renderTrack();
+    if (playing) rafId = requestAnimationFrame(stepAnim);
+  }
+
+  function stopAnim() {
+    playing = false;
+    lastTs = 0;
+    if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+    updatePlayBtn();
+  }
+
+  function updatePlayBtn() {
+    const sc = getScenario();
+    const tMax = Math.max(sc.tA, sc.tB);
+    const btn = document.getElementById('btnPlay');
+    if (playing) btn.textContent = '⏸ 暂停';
+    else if (simTime > 0 && simTime < tMax) btn.textContent = '▶ 继续';
+    else btn.textContent = '▶ 开始';
+  }
+
+  function togglePlay() {
+    if (activeTab !== 0) return;
+    const sc = getScenario();
+    const tMax = Math.max(sc.tA, sc.tB);
+    if (playing) {
+      stopAnim();
+      return;
+    }
+    if (simTime >= tMax) simTime = 0;
+    playing = true;
+    lastTs = 0;
+    updatePlayBtn();
+    rafId = requestAnimationFrame(stepAnim);
+  }
+
+  function resetTab0() {
+    stopAnim();
+    simTime = 0;
+    revealOpen = false;
+    renderReveal();
+    renderTrack();
+  }
+
+  function renderReveal() {
+    const btn = document.getElementById('revealBtn');
+    const lbl = document.getElementById('revealLabel');
+    btn.classList.toggle('open', revealOpen);
+    if (revealOpen) {
+      lbl.innerHTML = '✓ <span class="gw-reveal-ans">统一比「每 1 秒走多远」：路程 ÷ 时间（v = s / t）。物理学采用观众法（时间相同比路程），数值越大运动越快！</span>';
+    } else {
+      lbl.textContent = '▸ 先猜后看：路程和时间都不相同时，怎样用一把统一的尺子比快慢？点击或按 R 揭晓';
+    }
+  }
+
+  // ---- 5. Tab 2 渲染：3.6 由来阶梯 ＋ 可拖拽车速表 ----
+  const ladderSvg = document.getElementById('ladderSvg');
+  const gaugeSvg = document.getElementById('gaugeSvg');
+
+  function renderLadder() {
+    document.querySelectorAll('#stepPills .step-pill').forEach((b, i) => b.classList.toggle('on', i === ladderStep));
+    const cur = LADDER_STEPS[ladderStep];
+    document.getElementById('stepBadge').textContent = `当前：${cur.label}`;
+
+    while (ladderSvg.firstChild) ladderSvg.removeChild(ladderSvg.firstChild);
+
+    // 4 级阶梯卡片（用对数友好宽度显示累加量级，清晰标注数值倍数）
+    const widths = [56, 128, 224, 410];
+    const colors = ['#0E7490', '#1D5FA6', '#1D5FA6', '#C2410C'];
+    txt('阶梯展开：假设始终以 1 m/s 的速度前进', { x: 18, y: 26, 'font-size': 16, 'font-weight': 700, fill: '#4A4F57' }, ladderSvg);
+
+    LADDER_STEPS.forEach((st, i) => {
+      const y = 44 + i * 48;
+      const active = i <= ladderStep;
+      const isCur = i === ladderStep;
+      el('rect', {
+        x: 18, y, width: 604, height: 38, rx: 6,
+        fill: isCur ? '#FDF3E1' : '#F8F7F3',
+        stroke: isCur ? '#C2410C' : '#D6D4CC',
+        'stroke-width': isCur ? 2 : 1
+      }, ladderSvg);
+      txt(st.label, { x: 32, y: y + 25, 'font-size': 15, 'font-weight': 700, fill: active ? '#1C1F24' : '#6B6F76' }, ladderSvg);
+      el('rect', {
+        x: 148, y: y + 8, width: active ? widths[i] : 16, height: 22, rx: 4,
+        fill: active ? colors[i] : '#E7E6E0'
+      }, ladderSvg);
+      if (active) {
+        const tx = Math.min(148 + widths[i] + 10, 446);
+        txt(st.distText, {
+          x: i === 3 ? 352 : tx, y: y + 25,
+          'font-size': 15, 'font-weight': 700,
+          fill: i === 3 ? '#FFFFFF' : '#1C1F24',
+          'text-anchor': i === 3 ? 'middle' : 'start',
+          'font-family': 'Consolas,Microsoft YaHei,monospace'
+        }, ladderSvg);
+      } else {
+        txt('点击展开', { x: 174, y: y + 24, 'font-size': 13, fill: '#6B6F76' }, ladderSvg);
+      }
+    });
+
+    // 底部破误区：1 m/s vs 1 km/h 直比尺
+    el('rect', { x: 18, y: 248, width: 604, height: 82, rx: 8, fill: '#F8F7F3', stroke: '#1D5FA6', 'stroke-width': 1.5 }, ladderSvg);
+    txt('破误区：1 m/s 和 1 km/h，谁才是大单位？（1 小时路程同比例尺）', { x: 32, y: 270, 'font-size': 15, 'font-weight': 700, fill: '#1D5FA6' }, ladderSvg);
+
+    const bx = 132, maxW = 360;
+    txt('1 m/s', { x: 32, y: 294, 'font-size': 15, 'font-weight': 700, fill: '#0E7490' }, ladderSvg);
+    el('rect', { x: bx, y: 280, width: maxW, height: 18, rx: 3, fill: '#0E7490' }, ladderSvg);
+    txt('3.6 km（更快！）', { x: bx + maxW + 10, y: 294, 'font-size': 14, 'font-weight': 700, fill: '#0E7490' }, ladderSvg);
+
+    txt('1 km/h', { x: 32, y: 318, 'font-size': 15, 'font-weight': 700, fill: '#6B6F76' }, ladderSvg);
+    el('rect', { x: bx, y: 304, width: maxW / 3.6, height: 18, rx: 3, fill: '#B4B1A6' }, ladderSvg);
+    txt('1.0 km', { x: bx + maxW / 3.6 + 10, y: 318, 'font-size': 14, 'font-weight': 700, fill: '#4A4F57' }, ladderSvg);
+  }
+
+  // 汽车速度表盘（0..180 km/h 对应 -135°..+135°）
+  const G_CX = 270, G_CY = 198, G_R = 172;
+  const MIN_ANG = -135, MAX_ANG = 135; // 相对正上方 0°
+  const MAX_KMH = 180;
+
+  function kmhToRad(kmh) {
+    const deg = MIN_ANG + (kmh / MAX_KMH) * (MAX_ANG - MIN_ANG);
+    return (deg - 90) * Math.PI / 180;
+  }
+
+  function renderGauge() {
+    while (gaugeSvg.firstChild) gaugeSvg.removeChild(gaugeSvg.firstChild);
+
+    // 表盘外圈底板
+    el('circle', { cx: G_CX, cy: G_CY, r: G_R + 14, fill: '#FFFFFF', stroke: '#B4B1A6', 'stroke-width': 2 }, gaugeSvg);
+    el('circle', { cx: G_CX, cy: G_CY, r: G_R, fill: '#F8F7F3', stroke: '#D6D4CC', 'stroke-width': 1.5 }, gaugeSvg);
+
+    // 超速高亮弧（>120 km/h）
+    const p120 = kmhToRad(120), p180 = kmhToRad(180);
+    const arcR = G_R - 8;
+    const dRed = `M ${G_CX + arcR * Math.cos(p120)} ${G_CY + arcR * Math.sin(p120)} A ${arcR} ${arcR} 0 0 1 ${G_CX + arcR * Math.cos(p180)} ${G_CY + arcR * Math.sin(p180)}`;
+    el('path', { d: dRed, fill: 'none', stroke: '#B91C1C', 'stroke-width': 6, 'stroke-linecap': 'round' }, gaugeSvg);
+
+    // 外圈刻度（km/h，每 5 小格、每 20 主格）
+    for (let k = 0; k <= MAX_KMH; k += 5) {
+      const a = kmhToRad(k);
+      const isMajor = k % 20 === 0;
+      const isMid = k % 10 === 0;
+      const r1 = G_R - 4;
+      const r2 = isMajor ? G_R - 22 : (isMid ? G_R - 14 : G_R - 9);
+      el('line', {
+        x1: G_CX + r1 * Math.cos(a), y1: G_CY + r1 * Math.sin(a),
+        x2: G_CX + r2 * Math.cos(a), y2: G_CY + r2 * Math.sin(a),
+        stroke: k >= 120 ? '#B91C1C' : '#1C1F24',
+        'stroke-width': isMajor ? 2.6 : 1.3
+      }, gaugeSvg);
+      if (isMajor) {
+        const rt = G_R - 39;
+        txt(`${k}`, {
+          x: G_CX + rt * Math.cos(a), y: G_CY + rt * Math.sin(a) + 6,
+          'font-size': 16, 'font-weight': 700, fill: k >= 120 ? '#B91C1C' : '#1C1F24',
+          'text-anchor': 'middle', 'font-family': 'Consolas,Microsoft YaHei,monospace'
+        }, gaugeSvg);
+      }
+    }
+
+    // 内圈刻度（m/s，0..50，每 10 标字）
+    el('circle', { cx: G_CX, cy: G_CY, r: 96, fill: 'none', stroke: '#0E7490', 'stroke-width': 1.2, 'stroke-dasharray': '6 5' }, gaugeSvg);
+    for (let m = 0; m <= 50; m += 5) {
+      const kmh = m * 3.6;
+      if (kmh > MAX_KMH) continue;
+      const a = kmhToRad(kmh);
+      const isM = m % 10 === 0;
+      el('line', {
+        x1: G_CX + 96 * Math.cos(a), y1: G_CY + 96 * Math.sin(a),
+        x2: G_CX + (isM ? 85 : 90) * Math.cos(a), y2: G_CY + (isM ? 85 : 90) * Math.sin(a),
+        stroke: '#0E7490', 'stroke-width': isM ? 2 : 1.2
+      }, gaugeSvg);
+      if (isM) {
+        txt(`${m}`, {
+          x: G_CX + 70 * Math.cos(a), y: G_CY + 70 * Math.sin(a) + 5,
+          'font-size': 14, 'font-weight': 700, fill: '#0E7490',
+          'text-anchor': 'middle', 'font-family': 'Consolas,Microsoft YaHei,monospace'
+        }, gaugeSvg);
+      }
+    }
+
+    txt('km/h', { x: G_CX, y: G_CY + 104, 'font-size': 16, 'font-weight': 700, fill: '#C2410C', 'text-anchor': 'middle' }, gaugeSvg);
+    txt('内圈 m/s', { x: G_CX, y: G_CY + 126, 'font-size': 14, 'font-weight': 700, fill: '#0E7490', 'text-anchor': 'middle' }, gaugeSvg);
+    txt('拖动指针切换', { x: G_CX, y: G_CY + 148, 'font-size': 13, fill: '#6B6F76', 'text-anchor': 'middle' }, gaugeSvg);
+
+    // 指针
+    const ang = kmhToRad(gaugeKmh);
+    const tipX = G_CX + (G_R - 24) * Math.cos(ang);
+    const tipY = G_CY + (G_R - 24) * Math.sin(ang);
+    const tailX = G_CX - 26 * Math.cos(ang);
+    const tailY = G_CY - 26 * Math.sin(ang);
+    el('line', { x1: tailX, y1: tailY, x2: tipX, y2: tipY, stroke: '#C2410C', 'stroke-width': 5, 'stroke-linecap': 'round' }, gaugeSvg);
+    // 抓手圆环（落在内外刻度环之间的空白带 r=112，不压任何数字）
+    const hx = G_CX + 112 * Math.cos(ang), hy = G_CY + 112 * Math.sin(ang);
+    el('circle', { cx: hx, cy: hy, r: 9, fill: '#FFFFFF', stroke: '#1D5FA6', 'stroke-width': 2.5 }, gaugeSvg);
+    el('circle', { cx: G_CX, cy: G_CY, r: 11, fill: '#1C1F24' }, gaugeSvg);
+    el('circle', { cx: G_CX, cy: G_CY, r: 4.5, fill: '#FFFFFF' }, gaugeSvg);
+
+    // 底部数字与读法同步
+    const ms = gaugeKmh / 3.6;
+    const kmhStr = Math.abs(gaugeKmh - Math.round(gaugeKmh)) < 0.05 ? String(Math.round(gaugeKmh)) : gaugeKmh.toFixed(1);
+    document.getElementById('rdKmh').textContent = kmhStr;
+    document.getElementById('rdMs').textContent = Math.abs(ms - Math.round(ms)) < 0.05 ? String(Math.round(ms)) : ms.toFixed(1);
+    document.getElementById('rdPron').textContent = `${kmhStr} 千米每时（合 ${ms.toFixed(1)} 米每秒）`;
+    document.getElementById('rdNoPron').textContent = `勿读「每小时 ${kmhStr} 千米」`;
+
+    document.querySelectorAll('#gaugePresets .preset-btn').forEach(b => {
+      b.classList.toggle('on', Math.abs(parseFloat(b.dataset.kmh) - gaugeKmh) < 0.25);
+    });
+  }
+
+  function updateGaugeFromPointer(e) {
+    const pt = gaugeSvg.createSVGPoint();
+    pt.x = e.clientX; pt.y = e.clientY;
+    const local = pt.matrixTransform(gaugeSvg.getScreenCTM().inverse());
+    const dx = local.x - G_CX, dy = local.y - G_CY;
+    let deg = Math.atan2(dy, dx) * 180 / Math.PI + 90;
+    if (deg > 180) deg -= 360;
+    deg = Math.max(MIN_ANG, Math.min(MAX_ANG, deg));
+    let val = ((deg - MIN_ANG) / (MAX_ANG - MIN_ANG)) * MAX_KMH;
+    // 磁吸常见刻度值
+    const snaps = [3.6, 36, 54, 72, 90, 100, 108, 120, 144, 180];
+    const hit = snaps.find(s => Math.abs(s - val) <= 2.4);
+    gaugeKmh = hit !== undefined ? hit : Math.round(val);
+    renderGauge();
+  }
+
+  gaugeSvg.addEventListener('pointerdown', (e) => {
+    gaugeDragging = true;
+    gaugeSvg.setPointerCapture(e.pointerId);
+    updateGaugeFromPointer(e);
+  });
+  gaugeSvg.addEventListener('pointermove', (e) => {
+    if (!gaugeDragging) return;
+    updateGaugeFromPointer(e);
+  });
+  gaugeSvg.addEventListener('pointerup', () => { gaugeDragging = false; });
+  gaugeSvg.addEventListener('pointercancel', () => { gaugeDragging = false; });
+
+  // ---- 6. Tab 3 渲染：换算闯关与错因快诊 ----
+  function renderQuiz() {
+    const q = quizList[quizIdx];
+    const doneKeys = Object.keys(quizStatus);
+    const okCount = doneKeys.filter(k => quizStatus[k].ok).length;
+    document.getElementById('qBadge').textContent = `第 ${quizIdx + 1} / ${quizList.length} 题 · ${q.badge}`;
+    document.getElementById('qScore').textContent = `答对 ${okCount} / ${doneKeys.length}`;
+    document.getElementById('qStem').textContent = q.stem;
+
+    const extraDiv = document.getElementById('qExtra');
+    extraDiv.innerHTML = '';
+    if (q.extra) {
+      const grid = document.createElement('div');
+      grid.className = 'q-items';
+      q.extra.forEach(s => {
+        const c = document.createElement('div');
+        c.className = 'q-item-card';
+        c.textContent = s;
+        grid.appendChild(c);
+      });
+      extraDiv.appendChild(grid);
+    }
+
+    const ansDiv = document.getElementById('qAnswerArea');
+    ansDiv.innerHTML = '';
+    if (q.type === 'num') {
+      const row = document.createElement('div');
+      row.className = 'q-input-row';
+      row.innerHTML = `<span style="font-size:18px;font-weight:700">答案：</span><input type="number" step="any" class="q-input" id="qNumInput" placeholder="输入数值"><span class="q-unit">${q.unit}</span>`;
+      ansDiv.appendChild(row);
+      const inp = document.getElementById('qNumInput');
+      if (quizStatus[q.id] && quizStatus[q.id].rawVal !== undefined) inp.value = quizStatus[q.id].rawVal;
+      inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') checkQuiz(); });
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'q-opts';
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'q-opt';
+        const st = quizStatus[q.id];
+        if (st && st.selIdx === i) {
+          btn.classList.add(st.ok ? 'right' : 'wrong');
+        } else if (quizSelIdx === i) {
+          btn.classList.add('selected');
+        }
+        btn.textContent = `${'ABCD'[i]}. ${opt}`;
+        btn.addEventListener('click', () => {
+          quizSelIdx = i;
+          renderQuiz();
+        });
+        grid.appendChild(btn);
+      });
+      ansDiv.appendChild(grid);
+    }
+
+    const alertBox = document.getElementById('qAlert');
+    const st = quizStatus[q.id];
+    if (st) {
+      alertBox.className = `gw-alert show ${st.type}`;
+      document.getElementById('qAlertIcon').textContent = st.ok ? '✓' : '▲';
+      document.getElementById('qAlertTitle').textContent = st.title;
+      document.getElementById('qAlertBody').textContent = st.msg;
+    } else {
+      alertBox.className = 'gw-alert';
+    }
+
+    // 右侧列表
+    const listDiv = document.getElementById('qList');
+    listDiv.innerHTML = '';
+    quizList.forEach((item, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'q-list-btn' + (i === quizIdx ? ' on' : '');
+      const s = quizStatus[item.id];
+      const tag = s ? (s.ok ? '<span class="q-status ok">✓ 正确</span>' : '<span class="q-status err">✗ 待改</span>') : '<span class="q-status" style="color:var(--ink-3)">未答</span>';
+      btn.innerHTML = `<span>${i + 1}. ${item.badge.split(' · ')[0]}</span>${tag}`;
+      btn.addEventListener('click', () => { quizIdx = i; quizSelIdx = null; renderQuiz(); });
+      listDiv.appendChild(btn);
+    });
+  }
+
+  function checkQuiz() {
+    const q = quizList[quizIdx];
+    if (q.type === 'num') {
+      const inp = document.getElementById('qNumInput');
+      const val = parseFloat(inp.value);
+      if (Number.isNaN(val)) {
+        quizStatus[q.id] = { ok: false, type: 'amber', title: '提示：', msg: '请先输入一个数值再提交检查。' };
+        renderQuiz();
+        return;
+      }
+      if (Math.abs(val - q.ans) <= q.tol) {
+        quizStatus[q.id] = { ok: true, type: 'ok', title: '回答正确！ ', msg: q.okMsg, rawVal: inp.value };
+      } else if (q.wrongRev !== undefined && Math.abs(val - q.wrongRev) <= Math.max(0.5, Math.abs(q.wrongRev) * 0.08)) {
+        quizStatus[q.id] = {
+          ok: false, type: 'danger', title: '错因快诊：乘除 3.6 方向搞反！ ',
+          msg: '记住：m/s 是大单位、km/h 是小单位。m/s → km/h 要 × 3.6；km/h → m/s 要 ÷ 3.6！',
+          rawVal: inp.value
+        };
+      } else if (q.wrongMin36 && q.wrongMin36.some(w => Math.abs(val - w) <= 0.3)) {
+        quizStatus[q.id] = {
+          ok: false, type: 'danger', title: '错因快诊：漏看单位是 km/min！ ',
+          msg: '这里分母是 min（分）不是 h（时），不能直接乘除 3.6！应写 3000 m ÷ 60 s。',
+          rawVal: inp.value
+        };
+      } else {
+        quizStatus[q.id] = {
+          ok: false, type: 'amber', title: '再算一次： ',
+          msg: q.unit === 'km/h' ? '试试把 m/s 数值 × 3.6。' : (q.id === 'swift' ? '1 km = 1000 m，1 min = 60 s，算 3000 ÷ 60。' : '试试把 km/h 数值 ÷ 3.6。'),
+          rawVal: inp.value
+        };
+      }
+    } else {
+      if (quizSelIdx === null) {
+        quizStatus[q.id] = { ok: false, type: 'amber', title: '提示：', msg: '请先点选一个排序选项。' };
+        renderQuiz();
+        return;
+      }
+      if (quizSelIdx === q.ansIdx) {
+        quizStatus[q.id] = { ok: true, type: 'ok', title: '回答正确！ ', msg: q.okMsg, selIdx: quizSelIdx };
+      } else {
+        quizStatus[q.id] = {
+          ok: false, type: 'danger', title: '错因快诊： ',
+          msg: q.wrongMap[quizSelIdx] || '请先把四个速度统一换算成 m/s 再比较大小。',
+          selIdx: quizSelIdx
+        };
+      }
+    }
+    renderQuiz();
+  }
+
+  function addRandomQuiz() {
+    randCount++;
+    const toKmh = randCount % 2 === 1;
+    const msChoices = [2, 5, 10, 12, 20, 25, 30, 35];
+    const ms = msChoices[Math.floor(Math.random() * msChoices.length)];
+    const kmh = Math.round(ms * 3.6);
+    const q = toKmh
+      ? {
+          id: 'rand_' + randCount, badge: '随机题 · 换算', type: 'num',
+          stem: `某物体速度为 ${ms} m/s，换算成 km/h 是多少？`,
+          unit: 'km/h', ans: kmh, tol: 0.1, wrongRev: ms / 3.6,
+          okMsg: `${ms} × 3.6 = ${kmh} km/h。`
+        }
+      : {
+          id: 'rand_' + randCount, badge: '随机题 · 换算', type: 'num',
+          stem: `某交通工具速度为 ${kmh} km/h，换算成 m/s 是多少？`,
+          unit: 'm/s', ans: ms, tol: 0.1, wrongRev: kmh * 3.6,
+          okMsg: `${kmh} ÷ 3.6 = ${ms} m/s。`
+        };
+    if (quizList.length >= 8) quizList.splice(6, 1);
+    quizList.push(q);
+    quizIdx = quizList.length - 1;
+    quizSelIdx = null;
+    renderQuiz();
+  }
+
+  // ---- 7. Tab 切换与生命周期 ----
+  function switchTab(idx) {
+    if (idx === activeTab) return;
+    if (activeTab === 0 && playing) stopAnim();
+    activeTab = idx;
+    [0, 1, 2].forEach(i => {
+      document.getElementById('pane' + i).classList.toggle('on', i === idx);
+      document.getElementById('ctl' + i).style.display = i === idx ? 'flex' : 'none';
+    });
+    document.querySelectorAll('.gw-tab').forEach(b => {
+      b.classList.toggle('on', Number(b.dataset.tab) === idx);
+    });
+    const hints = [
+      '空格播放 · R 揭晓 · 1/2/3 切页',
+      '点档位或按钮展开 · 拖动表盘指针',
+      '回车提交 · 1/2/3 切页'
+    ];
+    document.getElementById('ctlKeyHint').textContent = hints[idx];
+    if (idx === 0) renderTrack();
+    if (idx === 1) { renderLadder(); renderGauge(); }
+    if (idx === 2) renderQuiz();
+  }
+
+  document.querySelectorAll('.gw-tab').forEach(b => {
+    b.addEventListener('click', () => switchTab(Number(b.dataset.tab)));
+  });
+
+  // Tab ① 控件绑定
+  document.querySelectorAll('#presetSeg .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      presetKey = b.dataset.preset;
+      document.querySelectorAll('#presetSeg .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      const isCust = presetKey === 'custom';
+      document.getElementById('customA').style.display = isCust ? 'flex' : 'none';
+      document.getElementById('customB').style.display = isCust ? 'flex' : 'none';
+      resetTab0();
+    });
+  });
+  document.querySelectorAll('#modeSeg .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      viewMode = b.dataset.mode;
+      document.querySelectorAll('#modeSeg .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      renderTrack();
+    });
+  });
+  document.getElementById('btnPlay').addEventListener('click', togglePlay);
+  document.getElementById('btnReset0').addEventListener('click', resetTab0);
+  document.getElementById('revealBtn').addEventListener('click', () => { revealOpen = !revealOpen; renderReveal(); });
+
+  ['slAS', 'slAT', 'slBS', 'slBT'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      customA.s = Number(document.getElementById('slAS').value);
+      customA.t = Number(document.getElementById('slAT').value);
+      customB.s = Number(document.getElementById('slBS').value);
+      customB.t = Number(document.getElementById('slBT').value);
+      document.getElementById('txtAS').textContent = customA.s + ' m';
+      document.getElementById('txtAT').textContent = customA.t + ' s';
+      document.getElementById('txtBS').textContent = customB.s + ' m';
+      document.getElementById('txtBT').textContent = customB.t + ' s';
+      stopAnim();
+      simTime = 0;
+      renderTrack();
+    });
+  });
+
+  // Tab ② 控件绑定
+  document.querySelectorAll('#stepPills .step-pill').forEach(b => {
+    b.addEventListener('click', () => { ladderStep = Number(b.dataset.step); renderLadder(); });
+  });
+  document.getElementById('btnPrevStep').addEventListener('click', () => { ladderStep = Math.max(0, ladderStep - 1); renderLadder(); });
+  document.getElementById('btnNextStep').addEventListener('click', () => { ladderStep = Math.min(3, ladderStep + 1); renderLadder(); });
+  document.querySelectorAll('#gaugePresets .preset-btn').forEach(b => {
+    b.addEventListener('click', () => { gaugeKmh = parseFloat(b.dataset.kmh); renderGauge(); });
+  });
+
+  // Tab ③ 控件绑定
+  document.getElementById('btnPrevQ').addEventListener('click', () => { quizIdx = (quizIdx - 1 + quizList.length) % quizList.length; quizSelIdx = null; renderQuiz(); });
+  document.getElementById('btnNextQ').addEventListener('click', () => { quizIdx = (quizIdx + 1) % quizList.length; quizSelIdx = null; renderQuiz(); });
+  document.getElementById('btnCheckQ').addEventListener('click', checkQuiz);
+  document.getElementById('btnRandQ').addEventListener('click', addRandomQuiz);
+  document.getElementById('btnResetQuiz').addEventListener('click', () => { quizStatus = {}; quizSelIdx = null; quizIdx = 0; quizList = FIXED_QUIZ.slice(); renderQuiz(); });
+
+  // 顶栏按钮
+  document.getElementById('btnTopReset').addEventListener('click', () => {
+    if (activeTab === 0) resetTab0();
+    else if (activeTab === 1) { ladderStep = 0; gaugeKmh = 100; renderLadder(); renderGauge(); }
+    else { quizStatus = {}; quizSelIdx = null; quizIdx = 0; quizList = FIXED_QUIZ.slice(); renderQuiz(); }
+  });
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  // 键盘快捷键（不占用 ← / → / F 嵌入态）
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+    if (e.key === '1' && !isInput) switchTab(0);
+    else if (e.key === '2' && !isInput) switchTab(1);
+    else if (e.key === '3' && !isInput) switchTab(2);
+    else if (e.key === ' ' && !isInput && activeTab === 0) { e.preventDefault(); togglePlay(); }
+    else if ((e.key === 'r' || e.key === 'R') && !isInput && activeTab === 0) { revealOpen = !revealOpen; renderReveal(); }
+    else if ((e.key === 'f' || e.key === 'F') && !isEmbed && !isInput) {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stopAnim(); });
+  window.addEventListener('pagehide', () => stopAnim());
+
+  // 初次渲染
+  renderTrack();
+  renderReveal();
+  renderLadder();
+  renderGauge();
+  renderQuiz();
+})();
+</script>
+</body>
+</html>
