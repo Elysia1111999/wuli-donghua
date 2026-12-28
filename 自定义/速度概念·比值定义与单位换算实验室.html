@@ -351,6 +351,17 @@ html.is-embedded .gw-ctl-tabs{display:flex}
             </div>
           </div>
 
+          <div class="panel-card" id="coneAlignCard" style="display:none;border-color:#B6CCE5">
+            <div class="panel-h" style="margin-bottom:6px"><span>释放齐平方式（图乙 vs 图丙）</span></div>
+            <div class="gw-seg" id="coneAlignSeg" style="width:100%;display:flex">
+              <button class="gw-btn seg on" data-align="tip" style="flex:1;padding:0 4px;font-size:13px">乙：尖端齐平</button>
+              <button class="gw-btn seg" data-align="top" style="flex:1;padding:0 4px;font-size:13px">丙：顶面齐平</button>
+            </div>
+            <div id="coneAlignNote" style="font-size:13px;color:var(--ink-2);line-height:1.45;margin-top:6px">
+              落地是锥尖先着地：乙图尖端齐平，下落高度相同（均 2.00 m），对比公平。
+            </div>
+          </div>
+
           <div class="panel-card" style="background:var(--accent-weak);border-color:#B6CCE5">
             <div class="panel-h" style="color:var(--accent);margin-bottom:4px"><span>统一尺子：观众法 vs 裁判法</span></div>
             <div style="font-size:13.5px;color:var(--ink-1);line-height:1.45" id="compareVerdict">
@@ -541,10 +552,10 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       isCone: false
     },
     cone: {
-      nameA: '纸锥 A（顶角小）', nameB: '纸锥 B（顶角大）',
-      sA: 2.0, tA: 1.0, sB: 2.0, tB: 1.6,
+      nameA: '纸锥 A（顶角大）', nameB: '纸锥 B（顶角小）',
+      sA: 2.0, tA: 1.6, sB: 2.0, tB: 1.0,
       maxS: 2.0, sliceDt: 0.25, speedScale: 0.6,
-      unitNote: '按同一高度 2.0 m 水平展开（慢放 0.6×，每 0.25 s 打一格）',
+      unitNote: '纸锥下落（按 2.0 m 高度展开，慢放 0.6×，每 0.25 s 打一格）',
       barScaleMax: 2.5, barUnitLabel: '每 1 s 下落的高度（比值 v = s/t）',
       isCone: true
     },
@@ -624,6 +635,7 @@ html.is-embedded .gw-ctl-tabs{display:flex}
   // ---- 3. 全局状态 ----
   let activeTab = 0;
   let presetKey = 'conflict';
+  let coneAlign = 'tip'; // 'tip' = 乙（尖端齐平）, 'top' = 丙（顶面齐平）
   let viewMode = 'slice';
   let simTime = 0; // 物理时间 s
   let playing = false;
@@ -677,7 +689,11 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     document.getElementById('lblTimer').textContent = `t = ${simTime.toFixed(sc.tA <= 2 ? 2 : 1)} s`;
 
     const verdict = document.getElementById('compareVerdict');
-    if (Math.abs(vA - vB) < 0.005) {
+    if (sc.isCone && coneAlign === 'top') {
+      verdict.innerHTML = '<strong style="color:var(--danger)">丙图不公平！</strong>顶面齐平时，锥身更长的 B 尖端更靠近地面，<strong>实际下落路程更短</strong>（偷跑高度差 Δh），未控制相同高度！';
+    } else if (sc.isCone) {
+      verdict.innerHTML = '乙图<strong>尖端齐平</strong>，两纸锥下落高度均为 2.00 m。比 1 s 路程：<strong>B（2.00 m）＞ A（1.25 m）</strong>，顶角小的 B 下落更快！';
+    } else if (Math.abs(vA - vB) < 0.005) {
       verdict.innerHTML = '甲、乙每 1 秒通过的路程相同，<strong>速度一样快</strong>（均约 ' + vA.toFixed(2) + ' m/s）。';
     } else if (vB > vA) {
       verdict.innerHTML = `比 1 s 路程：<strong>乙（${vB.toFixed(2)} m）＞ 甲（${vA.toFixed(2)} m）</strong>，所以 <strong>乙更快</strong>！` +
@@ -686,10 +702,23 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       verdict.innerHTML = `比 1 s 路程：<strong>甲（${vA.toFixed(2)} m）＞ 乙（${vB.toFixed(2)} m）</strong>，所以 <strong>甲更快</strong>！`;
     }
 
+    const coneCard = document.getElementById('coneAlignCard');
+    if (coneCard) {
+      coneCard.style.display = sc.isCone ? 'block' : 'none';
+      const note = document.getElementById('coneAlignNote');
+      if (coneAlign === 'top') {
+        note.style.color = 'var(--danger)';
+        note.innerHTML = '⚠ <strong>错坑！</strong>锥底（顶面）齐平 → 锥身长的 B 锥尖突出 Δh，离地更近、路程更短！';
+      } else {
+        note.style.color = 'var(--ok)';
+        note.innerHTML = '✓ <strong>正确！</strong>落地是锥尖先着地：乙图尖端齐平，下落高度相同（均 2.00 m）。';
+      }
+    }
+
     while (trackSvg.firstChild) trackSvg.removeChild(trackSvg.firstChild);
 
-    // 画布坐标规划
-    const X0 = 130, X1 = 1110, TW = X1 - X0;
+    // 画布坐标规划（纸锥模式左侧留足锥身与顶面基准线空间）
+    const X0 = sc.isCone ? 205 : 130, X1 = 1110, TW = X1 - X0;
     const toX = (s) => X0 + (s / sc.maxS) * TW;
 
     // 标题说明
@@ -762,11 +791,41 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       }
     }
 
-    // 物体标记（圆滑块 / 纸锥轮廓）
+    // 物体标记（圆滑块 / 纸锥乙丙对照轮廓）
     const ax = toX(posA), bx = toX(posB);
     if (sc.isCone) {
-      el('polygon', { points: `${ax + 18},132 ${ax - 12},116 ${ax - 12},148`, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
-      el('polygon', { points: `${bx + 18},264 ${bx - 12},242 ${bx - 12},286`, fill: '#C2410C', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
+      // A: 顶角大、锥身短(len=36, halfW=25)；B: 顶角小、锥身长(len=68, halfW=14)
+      const lenA = 36, halfWA = 25;
+      const lenB = 68, halfWB = 14;
+      const isTop = coneAlign === 'top';
+      const baseLineX = X0 - lenB;
+      const startTipA = isTop ? (baseLineX + lenA) : X0; // 丙图：A 锥尖落后 B 锥尖 delta=32 px
+      const tipAX = isTop ? (startTipA + (posA / sc.maxS) * TW) : ax;
+      const tipBX = bx;
+      const deltaPx = lenB - lenA; // 32 px
+
+      // 起跑/齐平基准线
+      if (isTop) {
+        el('line', { x1: baseLineX, y1: 68, x2: baseLineX, y2: 332, stroke: '#B91C1C', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, trackSvg);
+        txt('顶面齐平线（丙）', { x: baseLineX, y: 58, 'font-size': 13.5, 'font-weight': 700, fill: '#B91C1C', 'text-anchor': 'middle' }, trackSvg);
+        // 偷跑高度差 Δh 红色高亮区间
+        el('rect', { x: baseLineX + lenA, y: 74, width: deltaPx, height: 248, fill: '#FBEAEA', opacity: '0.75' }, trackSvg);
+        el('line', { x1: baseLineX + lenA, y1: 112, x2: baseLineX + lenA, y2: 196, stroke: '#B91C1C', 'stroke-width': 1.8, 'stroke-dasharray': '4 3' }, trackSvg);
+        el('line', { x1: X0, y1: 112, x2: X0, y2: 264, stroke: '#1D5FA6', 'stroke-width': 1.5, 'stroke-dasharray': '6 5' }, trackSvg);
+        // 红底标签胶囊（置顶绝不压锥）
+        el('rect', { x: baseLineX + lenA - 68, y: 184, width: 178, height: 26, rx: 4, fill: '#B91C1C' }, trackSvg);
+        txt('偷跑高度差 Δh（B 更近）', { x: baseLineX + lenA + 21, y: 202, 'font-size': 13.5, 'font-weight': 700, fill: '#FFFFFF', 'text-anchor': 'middle' }, trackSvg);
+      } else {
+        el('line', { x1: X0, y1: 68, x2: X0, y2: 332, stroke: '#15803D', 'stroke-width': 2, 'stroke-dasharray': '6 5' }, trackSvg);
+        txt('尖端齐平线（乙）', { x: X0, y: 58, 'font-size': 13.5, 'font-weight': 700, fill: '#15803D', 'text-anchor': 'middle' }, trackSvg);
+      }
+
+      // 绘制纸锥 A（蓝，顶角大、短宽）
+      el('polygon', { points: `${tipAX},132 ${tipAX - lenA},${132 - halfWA} ${tipAX - lenA},${132 + halfWA}`, fill: '#0E7490', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
+      el('circle', { cx: tipAX, cy: 132, r: 3.5, fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 1.2 }, trackSvg);
+      // 绘制纸锥 B（橙，顶角小、长窄）
+      el('polygon', { points: `${tipBX},264 ${tipBX - lenB},${264 - halfWB} ${tipBX - lenB},${264 + halfWB}`, fill: '#C2410C', stroke: '#1C1F24', 'stroke-width': 1.5 }, trackSvg);
+      el('circle', { cx: tipBX, cy: 264, r: 3.5, fill: '#FFFFFF', stroke: '#1C1F24', 'stroke-width': 1.2 }, trackSvg);
     } else {
       el('circle', { cx: ax, cy: 132, r: 16, fill: '#0E7490', stroke: '#FFFFFF', 'stroke-width': 3 }, trackSvg);
       txt('甲', { x: ax, y: 138, 'font-size': 16, 'font-weight': 700, fill: '#FFFFFF', 'text-anchor': 'middle' }, trackSvg);
@@ -808,12 +867,12 @@ html.is-embedded .gw-ctl-tabs{display:flex}
     const wA = bToW(vA), wB = bToW(vB);
     const aWin = vA - vB >= 0.005;
     const bWin = vB - vA >= 0.005;
-    txt('甲 1 s', { x: X0 + 20, y: 479, 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, trackSvg);
+    txt(sc.isCone ? '锥A 1s' : '甲 1 s', { x: X0 + 20, y: 479, 'font-size': 16, 'font-weight': 700, fill: '#0E7490' }, trackSvg);
     el('rect', { x: BX0, y: 454, width: wA, height: 34, rx: 4, fill: '#0E7490' }, trackSvg);
     txt(`${vA.toFixed(2)} m${aWin ? '（更长＝更快）' : ''}`, { x: BX0 + wA + 12, y: 478, 'font-size': 17, 'font-weight': 700, fill: '#0E7490', 'font-family': 'Consolas,Microsoft YaHei,monospace' }, trackSvg);
 
     // 乙 1s 条
-    txt('乙 1 s', { x: X0 + 20, y: 532, 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, trackSvg);
+    txt(sc.isCone ? '锥B 1s' : '乙 1 s', { x: X0 + 20, y: 532, 'font-size': 16, 'font-weight': 700, fill: '#C2410C' }, trackSvg);
     el('rect', { x: BX0, y: 507, width: wB, height: 34, rx: 4, fill: '#C2410C' }, trackSvg);
     txt(`${vB.toFixed(2)} m${bWin ? '（更长＝更快）' : ''}`, { x: BX0 + wB + 12, y: 531, 'font-size': 17, 'font-weight': 700, fill: '#C2410C', 'font-family': 'Consolas,Microsoft YaHei,monospace' }, trackSvg);
 
@@ -1271,6 +1330,15 @@ html.is-embedded .gw-ctl-tabs{display:flex}
       document.getElementById('customA').style.display = isCust ? 'flex' : 'none';
       document.getElementById('customB').style.display = isCust ? 'flex' : 'none';
       resetTab0();
+    });
+  });
+  document.querySelectorAll('#coneAlignSeg .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      coneAlign = b.dataset.align;
+      document.querySelectorAll('#coneAlignSeg .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      stopAnim();
+      simTime = 0;
+      renderTrack();
     });
   });
   document.querySelectorAll('#modeSeg .gw-btn').forEach(b => {
