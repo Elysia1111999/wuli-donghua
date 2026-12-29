@@ -301,10 +301,10 @@ svg.fill-svg{width:100%; height:100%; display:block; user-select:none; touch-act
           </div>
           <div class="m2-table-box">
             <div class="box-head">
-              <span class="box-title" id="tblTitle">表 1：各区间时间与速度对比（教材 P136）</span>
+              <span class="box-title" id="tblTitle">表 1：从点 O 开始的路程与时间（教材 P136）</span>
               <div class="gw-seg" id="segTblMode">
-                <button class="gw-btn seg on" data-tmode="seg">表1 区间速度</button>
-                <button class="gw-btn seg" data-tmode="cum">表2 累计路程</button>
+                <button class="gw-btn seg on" data-tmode="cum">表1 累计计时</button>
+                <button class="gw-btn seg" data-tmode="seg">表2 区间速度(注意m/s)</button>
               </div>
             </div>
             <div id="tblContainer"></div>
@@ -514,7 +514,7 @@ svg.fill-svg{width:100%; height:100%; display:block; user-select:none; touch-act
   let bpKey = 'real';
   let prevBpKey = 'slow';
   let lineMode = 'line';
-  let tblMode = 'seg';
+  let tblMode = 'cum';
   let bPlaying = false;
   let bPhaseTime = 0; // 0 ~ preTime + maxT
   let bFlashIdx = -1;
@@ -706,27 +706,28 @@ svg.fill-svg{width:100%; height:100%; display:block; user-select:none; touch-act
     const now = performance.now();
     const tblBox = document.getElementById('tblContainer');
     if (tblMode === 'seg') {
-      document.getElementById('tblTitle').textContent = '表 1：各 20 cm 区间时间与速度（相等路程用时几乎相等 → 匀速直线运动）';
+      document.getElementById('tblTitle').textContent = '表 2：各区间时间与速度（注意课本表 2 速度单位为 m/s：20 cm = 0.20 m！）';
       const cols = ['0～20', '20～40', '40～60', '60～80'];
       let ths = '<th class="row-h">区间 s / cm</th>';
-      let tdsT = '<th class="row-h">区间时间 Δt / s</th>';
-      let tdsV = '<th class="row-h">区间速度 v / (cm·s⁻¹)</th>';
+      let tdsT = '<th class="row-h">区间时间 t / s</th>';
+      let tdsV = '<th class="row-h">速度 v / (m·s⁻¹)</th>';
       cols.forEach((c, idx) => {
         ths += `<th>${c}</th>`;
         const done = latestIdx >= idx + 1;
         const dt = p.times[idx + 1] - p.times[idx];
-        const vv = 20 / dt;
+        const vMs = 0.20 / dt;
+        const vCms = 20 / dt;
         const cls = done ? ((bFlashIdx === idx + 1 && now < bFlashUntil) ? 'flash' : '') : 'empty';
         tdsT += `<td class="${cls}">${done ? dt.toFixed(2) : '—'}</td>`;
-        tdsV += `<td class="${cls}">${done ? vv.toFixed(1) : '—'}</td>`;
+        tdsV += `<td class="${cls}">${done ? (vMs.toFixed(3) + ' (' + vCms.toFixed(1) + 'cm/s)') : '—'}</td>`;
       });
       tblBox.innerHTML = `<table class="data-tbl"><tr>${ths}</tr><tr>${tdsT}</tr><tr>${tdsV}</tr></table>`;
     } else {
-      document.getElementById('tblTitle').textContent = '表 2：从 O 点起累计路程与时间（用于上方 s–t 坐标系描点）';
+      document.getElementById('tblTitle').textContent = '表 1：从点 O 开始的路程与时间（对应上方 s–t 坐标系 5 个描点）';
       const cms = [0, 20, 40, 60, 80];
-      let ths = '<th class="row-h">累计路程 s / cm</th>';
-      let tdsT = '<th class="row-h">累计时间 t / s</th>';
-      let tdsR = '<th class="row-h">比值 s/t / (cm·s⁻¹)</th>';
+      let ths = '<th class="row-h">从 O 起路程 s / cm</th>';
+      let tdsT = '<th class="row-h">从 O 起时间 t / s</th>';
+      let tdsR = '<th class="row-h">比值 v / (cm·s⁻¹)</th>';
       cms.forEach((cm, idx) => {
         ths += `<th>${cm}</th>`;
         const done = latestIdx >= idx;

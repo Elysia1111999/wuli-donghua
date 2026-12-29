@@ -1,5 +1,5 @@
-/* 初中物理动画 Service Worker (20261229-2957b92bb0) */
-const CACHE_NAME = 'gewu-v20261229-2957b92bb0';
+/* 初中物理动画 Service Worker (20261229-e4094990a0) */
+const CACHE_NAME = 'gewu-v20261229-e4094990a0';
 const PRECACHE_URLS = [
   "./",
   "./index.html",
