@@ -4,6 +4,217 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>凸透镜成像 · 3D 光路演示</title>
+<script id="gewu-runtime">
+(() => {
+  'use strict';
+  if (window.__gewuRuntime) return;
+  const isEmb = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+  const rawRAF = window.requestAnimationFrame.bind(window);
+  const rawCAF = window.cancelAnimationFrame.bind(window);
+  let hostActive = true;
+  let nextVid = 1;
+  const live = new Map();
+  const paused = new Map();
+
+  function allowed() { return hostActive && !document.hidden; }
+
+  function pauseAll() {
+    if (!live.size) return;
+    live.forEach((rec, id) => {
+      rawCAF(rec.rawId);
+      paused.set(id, rec.cb);
+    });
+    live.clear();
+  }
+
+  function resumeAll() {
+    if (!allowed() || !paused.size) return;
+    const entries = Array.from(paused.entries());
+    paused.clear();
+    for (let i = 0; i < entries.length; i++) {
+      const id = entries[i][0], cb = entries[i][1];
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    }
+  }
+
+  window.requestAnimationFrame = function(cb) {
+    if (typeof cb !== 'function') return 0;
+    const id = nextVid++;
+    if (allowed()) {
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    } else {
+      paused.set(id, cb);
+    }
+    return id;
+  };
+
+  window.cancelAnimationFrame = function(id) {
+    if (live.has(id)) {
+      rawCAF(live.get(id).rawId);
+      live.delete(id);
+    }
+    paused.delete(id);
+  };
+
+  function syncState() {
+    const ok = allowed();
+    if (ok) resumeAll();
+    else pauseAll();
+    try { window.dispatchEvent(new CustomEvent('gewu:state', { detail: { active: ok } })); } catch (_) {}
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'gewu:lifecycle') {
+      const next = !!d.active;
+      if (hostActive !== next) {
+        hostActive = next;
+        syncState();
+      }
+    }
+  });
+
+  document.addEventListener('visibilitychange', syncState);
+  window.addEventListener('pagehide', () => { hostActive = false; pauseAll(); });
+
+  if (isEmb) {
+    window.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      const ae = document.activeElement;
+      const tag = (ae && ae.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ae && ae.isContentEditable)) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'f' || k === 'F' || k === 'h' || k === 'H' || k === 't' || k === 'T' || k === '?' || k === 'Escape') {
+        try { window.parent.postMessage({ type: 'gewu:hotkey', key: k }, '*'); } catch (_) {}
+        if (k !== 'Escape') e.preventDefault();
+      }
+    });
+  }
+
+  /* ---- SVG 原地复用与属性差分引擎（零 DOM 销毁重建） ---- */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgBegin(p) { if (p) p.__gwIdx = 0; }
+  function svgEl(p, tag, attrs, text) {
+    const idx = p.__gwIdx || 0;
+    p.__gwIdx = idx + 1;
+    let node = p.children[idx];
+    if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+      const fresh = document.createElementNS(SVG_NS, tag);
+      fresh.__a = Object.create(null);
+      fresh.__t = undefined;
+      if (node) p.replaceChild(fresh, node);
+      else p.appendChild(fresh);
+      node = fresh;
+    } else {
+      node.__raw = null;
+    }
+    if (node.__gwIdx !== undefined) node.__gwIdx = 0;
+    const pa = node.__a || (node.__a = Object.create(null));
+    if (attrs) {
+      for (const ok in pa) {
+        if (!(ok in attrs)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      for (const k in attrs) {
+        const sv = String(attrs[k]);
+        if (pa[k] !== sv) { node.setAttribute(k, sv); pa[k] = sv; }
+      }
+    } else {
+      for (const ok in pa) { node.removeAttribute(ok); delete pa[ok]; }
+    }
+    if (text !== undefined && text !== '') {
+      const st = String(text);
+      if (node.__t !== st) { node.textContent = st; node.__t = st; }
+    } else if (node.__t) {
+      node.textContent = '';
+      node.__t = '';
+    }
+    return node;
+  }
+  function svgEnd(p) {
+    if (!p) return;
+    const used = p.__gwIdx || 0;
+    while (p.children.length > used) p.removeChild(p.lastElementChild);
+  }
+
+  const TAG_RE = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+  const ATTR_RE = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*"([^"]*)"/g;
+  const NEST_RE = /<(?:g|defs|clipPath|mask|pattern|linearGradient|radialGradient|filter|tspan)\b/i;
+  function unescXml(s) {
+    if (!s || s.indexOf('&') < 0) return s;
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  }
+  function patchSvg(svg, html) {
+    if (!svg) return;
+    if (svg.__lastHtml === html) return;
+    svg.__lastHtml = html;
+    if (NEST_RE.test(html)) { svg.innerHTML = html; return; }
+    let idx = 0, m;
+    TAG_RE.lastIndex = 0;
+    while ((m = TAG_RE.exec(html)) !== null) {
+      const raw = m[0];
+      let node = svg.children[idx];
+      if (node && node.__raw === raw) { idx++; continue; }
+      const tag = m[1], attrStr = m[2], body = m[3];
+      if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+        const fresh = document.createElementNS(SVG_NS, tag);
+        fresh.__a = Object.create(null);
+        fresh.__t = '';
+        if (node) svg.replaceChild(fresh, node);
+        else svg.appendChild(fresh);
+        node = fresh;
+      }
+      const pa = node.__a || (node.__a = Object.create(null));
+      const nextA = Object.create(null);
+      ATTR_RE.lastIndex = 0;
+      let am;
+      while ((am = ATTR_RE.exec(attrStr)) !== null) {
+        const k = am[1], v = am[2];
+        nextA[k] = v;
+        if (pa[k] !== v) { node.setAttribute(k, v); pa[k] = v; }
+      }
+      for (const ok in pa) {
+        if (!(ok in nextA)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      const txt = body !== undefined ? unescXml(body) : '';
+      if (node.__t !== txt) { node.textContent = txt; node.__t = txt; }
+      node.__raw = raw;
+      idx++;
+    }
+    while (svg.children.length > idx) svg.removeChild(svg.lastElementChild);
+  }
+
+  function rafCoal(fn) {
+    let pend = 0, lastArg = null;
+    return function(ev) {
+      lastArg = ev;
+      if (pend) return;
+      pend = window.requestAnimationFrame(() => {
+        pend = 0;
+        const a = lastArg;
+        lastArg = null;
+        fn(a);
+      });
+    };
+  }
+
+  window.__gewuSvg = { begin: svgBegin, el: svgEl, end: svgEnd };
+  window.__gewuPatchSvg = patchSvg;
+  window.__gewuRafCoal = rafCoal;
+  window.__gewuRuntime = {
+    isAllowed: allowed,
+    stats: () => ({ hostActive, liveRaf: live.size, pausedRaf: paused.size })
+  };
+})();
+</script>
 <!-- 版式母版：M2 左侧3D光具座主舞台 + 右侧测量/记录栏 + 底部操作台 | 物理模型：薄透镜 1/u+1/v=1/f -->
 <style>
 :root{
@@ -423,7 +634,10 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
 
   const canvas = document.getElementById('scene');
   const ctx = canvas.getContext('2d');
-  const el = (id) => document.getElementById(id);
+  const _elCache = Object.create(null);
+  const el = (id) => _elCache[id] || (_elCache[id] = document.getElementById(id));
+  let sceneDirty = true;
+  let lastPanelSig = '';
 
   /* ---------- 3D 投影基础 ---------- */
   function norm(v) { const L = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / L, v[1] / L, v[2] / L]; }
@@ -1170,7 +1384,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
   }
 
   let flashMsg = '', flashTime = 0;
-  function flash(msg) { flashMsg = msg; flashTime = Date.now(); }
+  function flash(msg) { flashMsg = msg; flashTime = Date.now(); sceneDirty = true; startMainLoop(); }
 
   function addRecord() {
     if (parallel) { flash('平行光模式测的是焦距，不记物像数据'); return; }
@@ -1209,6 +1423,14 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
 
   let lastChip = '';
   function finishPanel(p, z, obs) {
+    const pSig = [
+      'N', uCm.toFixed(2), fCm, screenCm.toFixed(2), screenOn ? 1 : 0,
+      showRays ? 1 : 0, followScreen ? 1 : 0, objOffCm.toFixed(2),
+      hideReadings ? 1 : 0, obs.code, obs.zone, obs.ok ? 1 : 0,
+      records.length, fFound ? 1 : 0
+    ].join('|');
+    if (pSig === lastPanelSig) return;
+    lastPanelSig = pSig;
     const QM = '<span class="qm">?</span>';
     const n1 = (v) => hideReadings ? QM : v.toFixed(1);
     const n2 = (v) => hideReadings ? QM : v.toFixed(2);
@@ -1291,6 +1513,9 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
   }
 
   function finishParallel(dCm, vScreenCm, okF) {
+    const pSig = ['P', dCm.toFixed(2), vScreenCm.toFixed(2), okF ? 1 : 0, screenOn ? 1 : 0, showRays ? 1 : 0, hideReadings ? 1 : 0, records.length, fFound ? 1 : 0].join('|');
+    if (pSig === lastPanelSig) return;
+    lastPanelSig = pSig;
     renderChips();
     renderTable();
     el('obsChip').style.display = 'none';
@@ -1360,10 +1585,14 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
     if (r.width < 60 || r.height < 60) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     cw = r.width; ch = r.height;
-    canvas.width = Math.round(cw * dpr);
-    canvas.height = Math.round(ch * dpr);
+    const tw = Math.round(cw * dpr), th = Math.round(ch * dpr);
+    if (canvas.width !== tw || canvas.height !== th) {
+      canvas.width = tw;
+      canvas.height = th;
+    }
     updateCamera();
     fitFocal();
+    wakeLoop();
   }
 
   function drawToast() {
@@ -1384,26 +1613,37 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
 
   function loop() {
     if (!visible) { mainRaf = 0; return; }
+    let camMoving = false;
     try {
       const ease = 0.18;
       cam.yaw += (cam.tYaw - cam.yaw) * ease;
       cam.pitch += (cam.tPitch - cam.pitch) * ease;
       cam.dist += (cam.tDist - cam.dist) * ease;
-      if (Math.abs(cam.tYaw - cam.yaw) < 1e-4) cam.yaw = cam.tYaw;
-      if (Math.abs(cam.tPitch - cam.pitch) < 1e-4) cam.pitch = cam.tPitch;
-      if (Math.abs(cam.tDist - cam.dist) < 1e-4) cam.dist = cam.tDist;
+      if (Math.abs(cam.tYaw - cam.yaw) < 1e-4) cam.yaw = cam.tYaw; else camMoving = true;
+      if (Math.abs(cam.tPitch - cam.pitch) < 1e-4) cam.pitch = cam.tPitch; else camMoving = true;
+      if (Math.abs(cam.tDist - cam.dist) < 1e-4) cam.dist = cam.tDist; else camMoving = true;
       updateCamera();
     } catch (err) {}
 
+    sceneDirty = false;
     try { draw(); } catch (err) {}
+    let hasToast = false;
     try {
-      if (flashMsg && Date.now() - flashTime < 2600) drawToast();
-      else if (flashMsg) flashMsg = '';
+      if (flashMsg && Date.now() - flashTime < 2600) { drawToast(); hasToast = true; }
+      else if (flashMsg) { flashMsg = ''; sceneDirty = true; }
     } catch (err) {}
 
-    mainRaf = requestAnimationFrame(loop);
+    if (camMoving || anim || hasToast || sceneDirty) {
+      mainRaf = requestAnimationFrame(loop);
+    } else {
+      mainRaf = 0;
+    }
   }
 
+  function wakeLoop() {
+    sceneDirty = true;
+    startMainLoop();
+  }
   function startMainLoop() {
     if (!mainRaf && visible) mainRaf = requestAnimationFrame(loop);
   }
@@ -1413,9 +1653,16 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
   }
   document.addEventListener('visibilitychange', () => {
     visible = !document.hidden;
-    if (visible) startMainLoop();
+    if (visible) wakeLoop();
     else stopMainLoop();
   });
+  window.addEventListener('gewu:state', (e) => {
+    if (e.detail && e.detail.active) wakeLoop();
+  });
+  ['pointerdown', 'wheel', 'input', 'change', 'click', 'keydown'].forEach((ev) => {
+    window.addEventListener(ev, wakeLoop, { capture: true, passive: true });
+  });
+  window.addEventListener('resize', wakeLoop);
   window.addEventListener('pagehide', stopMainLoop);
 
   /* ---------- 指针拖拽与控件 ---------- */
@@ -1462,6 +1709,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
       const cm = Math.round((50 + wx * 10) / step) * step;
       if (dragPart === 'src') setU(Math.max(4, Math.min(40, 50 - cm)));
       else screenCm = Math.max(56, Math.min(100, cm));
+      wakeLoop();
       if (e.cancelable) e.preventDefault();
       return;
     }
@@ -1474,6 +1722,7 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
     lastX = e.clientX; lastY = e.clientY;
     cam.tYaw = Math.max(-1.25, Math.min(1.25, cam.tYaw + dx * 0.008));
     cam.tPitch = Math.max(0.03, Math.min(0.95, cam.tPitch + dy * 0.006));
+    wakeLoop();
     if (e.cancelable) e.preventDefault();
   }
 
@@ -1554,8 +1803,8 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
     renderChips();
   });
 
-  el('btnRec').addEventListener('click', addRecord);
-  el('btnClr').addEventListener('click', () => { records = []; lastTblSig = ''; renderTable(); });
+  el('btnRec').addEventListener('click', () => { lastPanelSig = ''; addRecord(); });
+  el('btnClr').addEventListener('click', () => { records = []; lastTblSig = ''; lastPanelSig = ''; renderTable(); });
 
   function b64utf8(str) { return btoa(unescape(encodeURIComponent(str))); }
   el('btnSend').addEventListener('click', () => {
@@ -1582,10 +1831,12 @@ html.is-embedded .ctl-embed-only{display:inline-flex}
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       uCm += dir * speed * dt;
-      if ((dir > 0 && uCm >= target) || (dir < 0 && uCm <= target)) { setU(target); return; }
+      if ((dir > 0 && uCm >= target) || (dir < 0 && uCm <= target)) { anim = null; setU(target); wakeLoop(); return; }
       setU(uCm);
+      wakeLoop();
       anim = requestAnimationFrame(step);
     }
+    wakeLoop();
     anim = requestAnimationFrame(step);
   }
 

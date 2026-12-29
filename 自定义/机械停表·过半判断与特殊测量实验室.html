@@ -4,6 +4,217 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>机械停表·过半判断与特殊测量实验室</title>
+<script id="gewu-runtime">
+(() => {
+  'use strict';
+  if (window.__gewuRuntime) return;
+  const isEmb = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+  const rawRAF = window.requestAnimationFrame.bind(window);
+  const rawCAF = window.cancelAnimationFrame.bind(window);
+  let hostActive = true;
+  let nextVid = 1;
+  const live = new Map();
+  const paused = new Map();
+
+  function allowed() { return hostActive && !document.hidden; }
+
+  function pauseAll() {
+    if (!live.size) return;
+    live.forEach((rec, id) => {
+      rawCAF(rec.rawId);
+      paused.set(id, rec.cb);
+    });
+    live.clear();
+  }
+
+  function resumeAll() {
+    if (!allowed() || !paused.size) return;
+    const entries = Array.from(paused.entries());
+    paused.clear();
+    for (let i = 0; i < entries.length; i++) {
+      const id = entries[i][0], cb = entries[i][1];
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    }
+  }
+
+  window.requestAnimationFrame = function(cb) {
+    if (typeof cb !== 'function') return 0;
+    const id = nextVid++;
+    if (allowed()) {
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    } else {
+      paused.set(id, cb);
+    }
+    return id;
+  };
+
+  window.cancelAnimationFrame = function(id) {
+    if (live.has(id)) {
+      rawCAF(live.get(id).rawId);
+      live.delete(id);
+    }
+    paused.delete(id);
+  };
+
+  function syncState() {
+    const ok = allowed();
+    if (ok) resumeAll();
+    else pauseAll();
+    try { window.dispatchEvent(new CustomEvent('gewu:state', { detail: { active: ok } })); } catch (_) {}
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'gewu:lifecycle') {
+      const next = !!d.active;
+      if (hostActive !== next) {
+        hostActive = next;
+        syncState();
+      }
+    }
+  });
+
+  document.addEventListener('visibilitychange', syncState);
+  window.addEventListener('pagehide', () => { hostActive = false; pauseAll(); });
+
+  if (isEmb) {
+    window.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      const ae = document.activeElement;
+      const tag = (ae && ae.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ae && ae.isContentEditable)) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'f' || k === 'F' || k === 'h' || k === 'H' || k === 't' || k === 'T' || k === '?' || k === 'Escape') {
+        try { window.parent.postMessage({ type: 'gewu:hotkey', key: k }, '*'); } catch (_) {}
+        if (k !== 'Escape') e.preventDefault();
+      }
+    });
+  }
+
+  /* ---- SVG 原地复用与属性差分引擎（零 DOM 销毁重建） ---- */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgBegin(p) { if (p) p.__gwIdx = 0; }
+  function svgEl(p, tag, attrs, text) {
+    const idx = p.__gwIdx || 0;
+    p.__gwIdx = idx + 1;
+    let node = p.children[idx];
+    if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+      const fresh = document.createElementNS(SVG_NS, tag);
+      fresh.__a = Object.create(null);
+      fresh.__t = undefined;
+      if (node) p.replaceChild(fresh, node);
+      else p.appendChild(fresh);
+      node = fresh;
+    } else {
+      node.__raw = null;
+    }
+    if (node.__gwIdx !== undefined) node.__gwIdx = 0;
+    const pa = node.__a || (node.__a = Object.create(null));
+    if (attrs) {
+      for (const ok in pa) {
+        if (!(ok in attrs)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      for (const k in attrs) {
+        const sv = String(attrs[k]);
+        if (pa[k] !== sv) { node.setAttribute(k, sv); pa[k] = sv; }
+      }
+    } else {
+      for (const ok in pa) { node.removeAttribute(ok); delete pa[ok]; }
+    }
+    if (text !== undefined && text !== '') {
+      const st = String(text);
+      if (node.__t !== st) { node.textContent = st; node.__t = st; }
+    } else if (node.__t) {
+      node.textContent = '';
+      node.__t = '';
+    }
+    return node;
+  }
+  function svgEnd(p) {
+    if (!p) return;
+    const used = p.__gwIdx || 0;
+    while (p.children.length > used) p.removeChild(p.lastElementChild);
+  }
+
+  const TAG_RE = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+  const ATTR_RE = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*"([^"]*)"/g;
+  const NEST_RE = /<(?:g|defs|clipPath|mask|pattern|linearGradient|radialGradient|filter|tspan)\b/i;
+  function unescXml(s) {
+    if (!s || s.indexOf('&') < 0) return s;
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  }
+  function patchSvg(svg, html) {
+    if (!svg) return;
+    if (svg.__lastHtml === html) return;
+    svg.__lastHtml = html;
+    if (NEST_RE.test(html)) { svg.innerHTML = html; return; }
+    let idx = 0, m;
+    TAG_RE.lastIndex = 0;
+    while ((m = TAG_RE.exec(html)) !== null) {
+      const raw = m[0];
+      let node = svg.children[idx];
+      if (node && node.__raw === raw) { idx++; continue; }
+      const tag = m[1], attrStr = m[2], body = m[3];
+      if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+        const fresh = document.createElementNS(SVG_NS, tag);
+        fresh.__a = Object.create(null);
+        fresh.__t = '';
+        if (node) svg.replaceChild(fresh, node);
+        else svg.appendChild(fresh);
+        node = fresh;
+      }
+      const pa = node.__a || (node.__a = Object.create(null));
+      const nextA = Object.create(null);
+      ATTR_RE.lastIndex = 0;
+      let am;
+      while ((am = ATTR_RE.exec(attrStr)) !== null) {
+        const k = am[1], v = am[2];
+        nextA[k] = v;
+        if (pa[k] !== v) { node.setAttribute(k, v); pa[k] = v; }
+      }
+      for (const ok in pa) {
+        if (!(ok in nextA)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      const txt = body !== undefined ? unescXml(body) : '';
+      if (node.__t !== txt) { node.textContent = txt; node.__t = txt; }
+      node.__raw = raw;
+      idx++;
+    }
+    while (svg.children.length > idx) svg.removeChild(svg.lastElementChild);
+  }
+
+  function rafCoal(fn) {
+    let pend = 0, lastArg = null;
+    return function(ev) {
+      lastArg = ev;
+      if (pend) return;
+      pend = window.requestAnimationFrame(() => {
+        pend = 0;
+        const a = lastArg;
+        lastArg = null;
+        fn(a);
+      });
+    };
+  }
+
+  window.__gewuSvg = { begin: svgBegin, el: svgEl, end: svgEnd };
+  window.__gewuPatchSvg = patchSvg;
+  window.__gewuRafCoal = rafCoal;
+  window.__gewuRuntime = {
+    isAllowed: allowed,
+    stats: () => ({ hostActive, liveRaf: live.size, pausedRaf: paused.size })
+  };
+})();
+</script>
 <!--
   母版：M4（三 Tab 递进）+ M1（主舞台 + 底部控制条）
   课题：苏科版八年级上册 5.1 长度和时间的测量（第 2 课时：特殊测量与时间测量）

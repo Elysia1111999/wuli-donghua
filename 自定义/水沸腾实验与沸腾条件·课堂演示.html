@@ -4,6 +4,217 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>水沸腾实验与沸腾条件 · 课堂演示</title>
+<script id="gewu-runtime">
+(() => {
+  'use strict';
+  if (window.__gewuRuntime) return;
+  const isEmb = (() => { try { return window.self !== window.top; } catch (_) { return true; } })();
+  const rawRAF = window.requestAnimationFrame.bind(window);
+  const rawCAF = window.cancelAnimationFrame.bind(window);
+  let hostActive = true;
+  let nextVid = 1;
+  const live = new Map();
+  const paused = new Map();
+
+  function allowed() { return hostActive && !document.hidden; }
+
+  function pauseAll() {
+    if (!live.size) return;
+    live.forEach((rec, id) => {
+      rawCAF(rec.rawId);
+      paused.set(id, rec.cb);
+    });
+    live.clear();
+  }
+
+  function resumeAll() {
+    if (!allowed() || !paused.size) return;
+    const entries = Array.from(paused.entries());
+    paused.clear();
+    for (let i = 0; i < entries.length; i++) {
+      const id = entries[i][0], cb = entries[i][1];
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    }
+  }
+
+  window.requestAnimationFrame = function(cb) {
+    if (typeof cb !== 'function') return 0;
+    const id = nextVid++;
+    if (allowed()) {
+      const rawId = rawRAF((ts) => {
+        live.delete(id);
+        cb(ts);
+      });
+      live.set(id, { rawId, cb });
+    } else {
+      paused.set(id, cb);
+    }
+    return id;
+  };
+
+  window.cancelAnimationFrame = function(id) {
+    if (live.has(id)) {
+      rawCAF(live.get(id).rawId);
+      live.delete(id);
+    }
+    paused.delete(id);
+  };
+
+  function syncState() {
+    const ok = allowed();
+    if (ok) resumeAll();
+    else pauseAll();
+    try { window.dispatchEvent(new CustomEvent('gewu:state', { detail: { active: ok } })); } catch (_) {}
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e && e.data;
+    if (!d || typeof d !== 'object') return;
+    if (d.type === 'gewu:lifecycle') {
+      const next = !!d.active;
+      if (hostActive !== next) {
+        hostActive = next;
+        syncState();
+      }
+    }
+  });
+
+  document.addEventListener('visibilitychange', syncState);
+  window.addEventListener('pagehide', () => { hostActive = false; pauseAll(); });
+
+  if (isEmb) {
+    window.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+      const ae = document.activeElement;
+      const tag = (ae && ae.tagName) || '';
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || (ae && ae.isContentEditable)) return;
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'f' || k === 'F' || k === 'h' || k === 'H' || k === 't' || k === 'T' || k === '?' || k === 'Escape') {
+        try { window.parent.postMessage({ type: 'gewu:hotkey', key: k }, '*'); } catch (_) {}
+        if (k !== 'Escape') e.preventDefault();
+      }
+    });
+  }
+
+  /* ---- SVG 原地复用与属性差分引擎（零 DOM 销毁重建） ---- */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  function svgBegin(p) { if (p) p.__gwIdx = 0; }
+  function svgEl(p, tag, attrs, text) {
+    const idx = p.__gwIdx || 0;
+    p.__gwIdx = idx + 1;
+    let node = p.children[idx];
+    if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+      const fresh = document.createElementNS(SVG_NS, tag);
+      fresh.__a = Object.create(null);
+      fresh.__t = undefined;
+      if (node) p.replaceChild(fresh, node);
+      else p.appendChild(fresh);
+      node = fresh;
+    } else {
+      node.__raw = null;
+    }
+    if (node.__gwIdx !== undefined) node.__gwIdx = 0;
+    const pa = node.__a || (node.__a = Object.create(null));
+    if (attrs) {
+      for (const ok in pa) {
+        if (!(ok in attrs)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      for (const k in attrs) {
+        const sv = String(attrs[k]);
+        if (pa[k] !== sv) { node.setAttribute(k, sv); pa[k] = sv; }
+      }
+    } else {
+      for (const ok in pa) { node.removeAttribute(ok); delete pa[ok]; }
+    }
+    if (text !== undefined && text !== '') {
+      const st = String(text);
+      if (node.__t !== st) { node.textContent = st; node.__t = st; }
+    } else if (node.__t) {
+      node.textContent = '';
+      node.__t = '';
+    }
+    return node;
+  }
+  function svgEnd(p) {
+    if (!p) return;
+    const used = p.__gwIdx || 0;
+    while (p.children.length > used) p.removeChild(p.lastElementChild);
+  }
+
+  const TAG_RE = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*?)(?:\/>|>([\s\S]*?)<\/\1>)/g;
+  const ATTR_RE = /([a-zA-Z_:][a-zA-Z0-9_.:-]*)\s*=\s*"([^"]*)"/g;
+  const NEST_RE = /<(?:g|defs|clipPath|mask|pattern|linearGradient|radialGradient|filter|tspan)\b/i;
+  function unescXml(s) {
+    if (!s || s.indexOf('&') < 0) return s;
+    return s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  }
+  function patchSvg(svg, html) {
+    if (!svg) return;
+    if (svg.__lastHtml === html) return;
+    svg.__lastHtml = html;
+    if (NEST_RE.test(html)) { svg.innerHTML = html; return; }
+    let idx = 0, m;
+    TAG_RE.lastIndex = 0;
+    while ((m = TAG_RE.exec(html)) !== null) {
+      const raw = m[0];
+      let node = svg.children[idx];
+      if (node && node.__raw === raw) { idx++; continue; }
+      const tag = m[1], attrStr = m[2], body = m[3];
+      if (!node || node.tagName.toLowerCase() !== tag.toLowerCase()) {
+        const fresh = document.createElementNS(SVG_NS, tag);
+        fresh.__a = Object.create(null);
+        fresh.__t = '';
+        if (node) svg.replaceChild(fresh, node);
+        else svg.appendChild(fresh);
+        node = fresh;
+      }
+      const pa = node.__a || (node.__a = Object.create(null));
+      const nextA = Object.create(null);
+      ATTR_RE.lastIndex = 0;
+      let am;
+      while ((am = ATTR_RE.exec(attrStr)) !== null) {
+        const k = am[1], v = am[2];
+        nextA[k] = v;
+        if (pa[k] !== v) { node.setAttribute(k, v); pa[k] = v; }
+      }
+      for (const ok in pa) {
+        if (!(ok in nextA)) { node.removeAttribute(ok); delete pa[ok]; }
+      }
+      const txt = body !== undefined ? unescXml(body) : '';
+      if (node.__t !== txt) { node.textContent = txt; node.__t = txt; }
+      node.__raw = raw;
+      idx++;
+    }
+    while (svg.children.length > idx) svg.removeChild(svg.lastElementChild);
+  }
+
+  function rafCoal(fn) {
+    let pend = 0, lastArg = null;
+    return function(ev) {
+      lastArg = ev;
+      if (pend) return;
+      pend = window.requestAnimationFrame(() => {
+        pend = 0;
+        const a = lastArg;
+        lastArg = null;
+        fn(a);
+      });
+    };
+  }
+
+  window.__gewuSvg = { begin: svgBegin, el: svgEl, end: svgEnd };
+  window.__gewuPatchSvg = patchSvg;
+  window.__gewuRafCoal = rafCoal;
+  window.__gewuRuntime = {
+    isAllowed: allowed,
+    stats: () => ({ hostActive, liveRaf: live.size, pausedRaf: paused.size })
+  };
+})();
+</script>
 <!-- 母版：M4(双Tab) + M2(左装置45% ┊ 右T-t图像62%与横向记录表38%)
      物理数据来源：
      1. 导学案99℃预设：初温90℃、每隔1min升温2℃至5min达99℃后恒温（完全对应莲水八上4.2第2课时导学案精讲1数据表）；
@@ -767,9 +978,51 @@ html.is-embedded .gw-tabs-inline{display:flex}
     }
   }
 
-  /* ==================== 4. SVG 渲染辅助 ==================== */
+  /* ==================== 4. SVG 渲染辅助（原地节点复用与零 innerHTML 抖动） ==================== */
   const NS = 'http://www.w3.org/2000/svg';
+  const _gwSvg = window.__gewuSvg;
+  const _idMap = Object.create(null);
+  const $id = (id) => _idMap[id] || (_idMap[id] = document.getElementById(id));
+  function setValUnit(id, valStr, unitStr) {
+    const node = $id(id);
+    if (!node) return;
+    if (!node.__vuInit) {
+      node.textContent = '';
+      const tn = document.createTextNode(valStr);
+      const sm = document.createElement('small');
+      sm.textContent = unitStr;
+      node.appendChild(tn);
+      node.appendChild(sm);
+      node.__vuInit = true;
+      node.__vuVal = valStr;
+      return;
+    }
+    if (node.__vuVal !== valStr) {
+      node.firstChild.nodeValue = valStr;
+      node.__vuVal = valStr;
+    }
+  }
+  function gwMount(p, d) {
+    if (!d || !d._v) return Node.prototype.appendChild.call(p, d);
+    const dom = _gwSvg.el(p, d.tag, d.attrs, d.text);
+    if (d.kids) {
+      _gwSvg.begin(dom);
+      for (let i = 0; i < d.kids.length; i++) gwMount(dom, d.kids[i]);
+      _gwSvg.end(dom);
+    } else if (dom.children.length) {
+      _gwSvg.begin(dom);
+      _gwSvg.end(dom);
+    }
+    return dom;
+  }
+  function gwClear(p) {
+    if (!_gwSvg) { p.innerHTML = ''; return; }
+    _gwSvg.begin(p);
+    if (!p.__gwHook) { p.__gwHook = true; p.appendChild = function(c) { return gwMount(this, c); }; }
+  }
+  function gwFlush(p) { if (_gwSvg && p) _gwSvg.end(p); }
   function el(tag, attrs, text) {
+    if (_gwSvg) return { _v: 1, tag, attrs, text, kids: null, appendChild(c) { (this.kids || (this.kids = [])).push(c); return c; } };
     const n = document.createElementNS(NS, tag);
     for (const k in attrs) n.setAttribute(k, attrs[k]);
     if (text !== undefined) n.textContent = text;
@@ -777,8 +1030,8 @@ html.is-embedded .gw-tabs-inline{display:flex}
   }
 
   function renderZoomTicks() {
-    const g = document.getElementById('zoomTicks');
-    g.innerHTML = '';
+    const g = $id('zoomTicks');
+    gwClear(g);
     // 刻度范围 70℃ ~ 125℃
     for (let deg = 70; deg <= 125; deg += 5) {
       const y = 342 - ((deg - 70) / 55) * 224;
@@ -794,6 +1047,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
         }, String(deg)));
       }
     }
+    gwFlush(g);
   }
 
   function renderTab0() {
@@ -801,13 +1055,13 @@ html.is-embedded .gw-tabs-inline{display:flex}
     const isHeat = s0.fire !== 'off' || s0.meshHeat > 0.25;
     const isBoiling = s0.temp >= cfg.bp - 0.05 && isHeat;
 
-    // 读数卡
-    document.getElementById('r1Temp').innerHTML = s0.temp.toFixed(1) + '<small> ℃</small>';
-    document.getElementById('r1Bp').innerHTML = cfg.bp.toFixed(1) + '<small> ℃</small>';
-    document.getElementById('r1Pres').textContent = cfg.pres;
-    document.getElementById('r1Time').innerHTML = s0.tMin.toFixed(1) + '<small> min</small>';
-    document.getElementById('timeLbl0').textContent = 't = ' + s0.tMin.toFixed(1) + ' m';
-    document.getElementById('done0').hidden = !s0.done;
+    // 读数卡（持久化节点，零 innerHTML 解析）
+    setValUnit('r1Temp', s0.temp.toFixed(1), ' ℃');
+    setValUnit('r1Bp', cfg.bp.toFixed(1), ' ℃');
+    $id('r1Pres').textContent = cfg.pres;
+    setValUnit('r1Time', s0.tMin.toFixed(1), ' min');
+    $id('timeLbl0').textContent = 't = ' + s0.tMin.toFixed(1) + ' m';
+    $id('done0').hidden = !s0.done;
 
     const r1St = document.getElementById('r1State');
     if (isBoiling) {
@@ -863,10 +1117,10 @@ html.is-embedded .gw-tabs-inline{display:flex}
     document.getElementById('zoomMercury').setAttribute('height', 354 - yZoom);
 
     // 气泡（仅沸腾时渲染由下往上变大的气泡）与透明水蒸气
-    const bLayer = document.getElementById('bubblesLayer');
-    const vLayer = document.getElementById('vaporLayer');
-    bLayer.innerHTML = '';
-    vLayer.innerHTML = '';
+    const bLayer = $id('bubblesLayer');
+    const vLayer = $id('vaporLayer');
+    gwClear(bLayer);
+    gwClear(vLayer);
 
     if (isBoiling) {
       for (const b of s0.bubbles) {
@@ -886,12 +1140,14 @@ html.is-embedded .gw-tabs-inline{display:flex}
       vLayer.appendChild(el('text', {
         x: 208, y: 204, 'font-size': 15, 'font-weight': 700, fill: '#0E7490'
       }, '破裂释放出：水蒸气（无色）'));
-      document.getElementById('bubbleNote1').textContent = '沸腾：内部和表面同时剧烈汽化';
-      document.getElementById('bubbleNote2').textContent = '气泡上升变大，内含水蒸气';
+      $id('bubbleNote1').textContent = '沸腾：内部和表面同时剧烈汽化';
+      $id('bubbleNote2').textContent = '气泡上升变大，内含水蒸气';
     } else {
-      document.getElementById('bubbleNote1').textContent = s0.fire === 'off' ? '撤灯散热，停止剧烈汽化' : '尚未达到沸点，温度继续升高';
-      document.getElementById('bubbleNote2').textContent = '到达沸点后才出现大量大气泡';
+      $id('bubbleNote1').textContent = s0.fire === 'off' ? '撤灯散热，停止剧烈汽化' : '尚未达到沸点，温度继续升高';
+      $id('bubbleNote2').textContent = '到达沸点后才出现大量大气泡';
     }
+    gwFlush(bLayer);
+    gwFlush(vLayer);
 
     // 表格当前列高亮
     const curCol = Math.min(8, Math.floor(s0.tMin + 0.001));
@@ -903,8 +1159,8 @@ html.is-embedded .gw-tabs-inline{display:flex}
   }
 
   function renderPlot0(bp) {
-    const svg = document.getElementById('plot1');
-    svg.innerHTML = '';
+    const svg = $id('plot1');
+    gwClear(svg);
     const L = 64, R = 24, T = 24, B = 52;
     const W = 760 - L - R, H = 320 - T - B;
     const yMin = bp <= 90 ? 70 : 85;
@@ -978,6 +1234,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
     const cur = s0.pts[s0.pts.length - 1];
     svg.appendChild(el('circle', { cx: xOf(cur.t), cy: yOf(cur.T), r: 8, fill: 'none', stroke: '#C2410C', 'stroke-width': 2 }));
     svg.appendChild(el('circle', { cx: xOf(cur.t), cy: yOf(cur.T), r: 5, fill: '#C2410C', stroke: '#FFFFFF', 'stroke-width': 2 }));
+    gwFlush(svg);
   }
 
   function renderTab1() {
@@ -987,14 +1244,14 @@ html.is-embedded .gw-tabs-inline{display:flex}
     const canHeat = dT > 0.2;
     const aBoil = reachA && canHeat;
 
-    document.getElementById('r2TB').innerHTML = s1.tempB.toFixed(1) + '<small> ℃</small>';
-    document.getElementById('r2ALbl').textContent = s1.liq === 'water' ? '小烧杯 A（水）' : '小烧杯 A（酒精）';
-    document.getElementById('r2TA').innerHTML = s1.tempA.toFixed(1) + '<small> ℃</small>';
-    document.getElementById('r2ABp').textContent = '沸点 ' + bpA + ' ℃';
-    document.getElementById('r2DT').innerHTML = dT.toFixed(1) + '<small> ℃</small>';
-    document.getElementById('r2Heat').textContent = canHeat ? '有温差，能继续吸热' : '无温差，无法吸热';
-    document.getElementById('timeLbl1').textContent = 't = ' + s1.tMin.toFixed(1) + ' m';
-    document.getElementById('done1').hidden = !s1.done;
+    setValUnit('r2TB', s1.tempB.toFixed(1), ' ℃');
+    $id('r2ALbl').textContent = s1.liq === 'water' ? '小烧杯 A（水）' : '小烧杯 A（酒精）';
+    setValUnit('r2TA', s1.tempA.toFixed(1), ' ℃');
+    $id('r2ABp').textContent = '沸点 ' + bpA + ' ℃';
+    setValUnit('r2DT', dT.toFixed(1), ' ℃');
+    $id('r2Heat').textContent = canHeat ? '有温差，能继续吸热' : '无温差，无法吸热';
+    $id('timeLbl1').textContent = 't = ' + s1.tMin.toFixed(1) + ' m';
+    $id('done1').hidden = !s1.done;
 
     const c1 = document.getElementById('condReach');
     const c2 = document.getElementById('condHeat');
@@ -1045,10 +1302,10 @@ html.is-embedded .gw-tabs-inline{display:flex}
     document.getElementById('aStLine2').textContent = aBoil ? '78℃＜100℃，持续吸热' : (reachA ? '无温差吸热，仅表面蒸发' : '等待接近沸点');
 
     // 气泡与表面蒸发示意
-    const bB = document.getElementById('bBubbles');
-    const bA = document.getElementById('aBubbles');
-    const eA = document.getElementById('aEvapLayer');
-    bB.innerHTML = ''; bA.innerHTML = ''; eA.innerHTML = '';
+    const bB = $id('bBubbles');
+    const bA = $id('aBubbles');
+    const eA = $id('aEvapLayer');
+    gwClear(bB); gwClear(bA); gwClear(eA);
     if (s1.tempB >= 99.95) {
       for (const b of s1.bBubbles) {
         const frac = (452 - b.y) / (452 - 258);
@@ -1073,13 +1330,14 @@ html.is-embedded .gw-tabs-inline{display:flex}
         fill: 'none', stroke: '#0E7490', 'stroke-width': '1.2', 'stroke-dasharray': '2 2'
       }));
     }
+    gwFlush(bB); gwFlush(bA); gwFlush(eA);
 
     renderPlot1(bpA);
   }
 
   function renderPlot1(bpA) {
-    const svg = document.getElementById('plot2');
-    svg.innerHTML = '';
+    const svg = $id('plot2');
+    gwClear(svg);
     const L = 64, R = 24, T = 24, B = 52;
     const W = 760 - L - R, H = 340 - T - B;
     const yMin = 70, yMax = 105;
@@ -1123,6 +1381,7 @@ html.is-embedded .gw-tabs-inline{display:flex}
     svg.appendChild(el('circle', { cx: xOf(last.t), cy: yOf(last.A), r: 5, fill: '#0E7490', stroke: '#FFFFFF', 'stroke-width': 2 }));
     svg.appendChild(el('text', { x: L + 16, y: T + 32, 'font-size': 15, 'font-weight': 700, fill: '#C2410C' }, '—— 大烧杯 B（外水）'));
     svg.appendChild(el('text', { x: L + 190, y: T + 32, 'font-size': 15, 'font-weight': 700, fill: '#0E7490' }, '- - - 小烧杯 A（内液）'));
+    gwFlush(svg);
   }
 
   /* ==================== 5. 交互与生命周期 ==================== */
