@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>直线运动·气泡描点图像与列车过桥实验室</title>
+<!--
+  母版：M4（三 Tab 递进）+ M2 / M3 / M1 组合
+  课题：苏科版八年级上册 5.3 直线运动（第 1、2 课时通用）
+  子实验清单：
+    Tab 1 ① 气泡测速·描点（长玻璃管气泡上升装置 + s-t 同步描点成图 + 表1区间/表2累计切换，含底端加速启动段高亮）
+    Tab 2 ② s-t与v-t双图辨析（小车频闪轨迹 + s-t 图与 v-t 图同屏实时联动，对比慢匀速/快匀速/中途静止/加速直线）
+    Tab 3 ③ 列车过桥·车长模型（大桥与有长度列车动态标尺：完全过桥 L桥+L车、整车在桥上 L桥-L车、乘客过桥 L桥、远途忽略车长）
+  快捷键：1/2/3 切换 Tab ｜ Space 开始/暂停当前运动 ｜ R 揭晓/收起先猜后看 ｜ F 全屏（仅独立态）
+-->
+<style>
+:root{
+  --bg-0:#EEEDE8; --bg-1:#F8F7F3; --bg-stage:#FFFFFF; --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC; --line-2:#B4B1A6; --ink-1:#1C1F24; --ink-2:#4A4F57; --ink-3:#6B6F76;
+  --accent:#1D5FA6; --accent-hover:#174E8A; --accent-weak:#E6EEF7;
+  --hot:#C2410C; --cold:#0E7490; --danger:#B91C1C; --ok:#15803D; --amber:#B45309; --amber-bg:#FDF3E1;
+  --r-1:4px; --r-2:6px; --r-3:8px;
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%; margin:0; padding:0; overflow:hidden;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  color:var(--ink-1); background:var(--bg-0);
+  font-size:15px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums; font-family:Consolas,"Microsoft YaHei",monospace}
+button,input,select{font-family:inherit; font-size:14px; color:var(--ink-1)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent); outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+
+.gw-app{
+  height:100vh; width:100%;
+  display:flex; flex-direction:column;
+  padding:8px; gap:8px; overflow:hidden;
+}
+html.is-embedded body{background:var(--bg-stage)}
+html.is-embedded .gw-app{padding:0; gap:0}
+html.is-embedded .gw-top{display:none}
+html.is-embedded .gw-main{border:none; border-radius:0}
+html.is-embedded .gw-ctl{border-radius:0; border-left:none; border-right:none; border-bottom:none}
+html.is-standalone .gw-ctl-tabs{display:none}
+html.is-embedded .gw-ctl-tabs{display:flex}
+
+.gw-top{
+  flex:0 0 46px; height:46px;
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px;
+}
+.gw-title{font-size:18px; font-weight:700; white-space:nowrap}
+.gw-sep{width:1px; height:22px; background:var(--line-1); flex:0 0 1px}
+.gw-sep-strong{width:2px; height:24px; background:var(--line-2); flex:0 0 2px}
+.gw-spacer{flex:1}
+
+.gw-tabs{display:flex; align-items:center; gap:6px}
+.gw-tab{
+  height:36px; padding:0 12px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:background 140ms, border-color 140ms, color 140ms;
+}
+@media (hover:hover){ .gw-tab:hover{border-color:var(--line-2); color:var(--ink-1)} }
+.gw-tab.on{background:var(--accent); border-color:var(--accent); color:#FFFFFF}
+
+.gw-btn{
+  min-height:36px; padding:0 11px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-1); font-size:14px; font-weight:500;
+  cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:background 140ms, border-color 140ms;
+}
+@media (hover:hover){ .gw-btn:hover{background:var(--bg-1); border-color:var(--ink-3)} }
+.gw-btn:active{background:var(--bg-sunken)}
+.gw-btn.primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF; font-weight:600}
+@media (hover:hover){ .gw-btn.primary:hover{background:var(--accent-hover)} }
+.gw-btn.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent); font-weight:600}
+.gw-btn.seg{border-radius:0; margin-left:-1px}
+.gw-btn.seg:first-child{border-radius:var(--r-2) 0 0 var(--r-2); margin-left:0}
+.gw-btn.seg:last-child{border-radius:0 var(--r-2) var(--r-2) 0}
+.gw-seg{display:inline-flex; align-items:center}
+
+.gw-main{
+  flex:1; min-height:0; position:relative;
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  overflow:hidden; display:flex;
+}
+.gw-pane{display:none; width:100%; height:100%; min-height:0; overflow:hidden; position:relative}
+.gw-pane.on{display:flex; flex-direction:column}
+
+.gw-ctl{
+  flex:0 0 54px; height:54px;
+  display:flex; align-items:center; gap:10px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px; overflow:hidden;
+}
+@media (max-height:780px){
+  .gw-ctl{flex:0 0 50px; height:50px; gap:8px; padding:0 10px}
+  .gw-btn,.gw-tab{min-height:34px; height:34px; padding:0 9px; font-size:13px}
+}
+.ctl-group{display:none; align-items:center; gap:8px; flex:1; min-width:0}
+.ctl-group.on{display:flex}
+.ctl-label{font-size:13px; color:var(--ink-2); font-weight:600; white-space:nowrap}
+.time-read{
+  font-size:16px; font-weight:700; color:var(--ink-1);
+  font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums;
+  min-width:96px; text-align:right; white-space:nowrap;
+}
+
+/* Tab 1: M2 左装置 44% + 右图像与记录表 56% */
+.m2-wrap{flex:1; min-height:0; display:flex; overflow:hidden}
+.m2-left{
+  flex:0 0 44%; width:44%; min-height:0;
+  border-right:1px solid var(--line-1);
+  display:flex; flex-direction:column; position:relative; background:var(--bg-stage);
+}
+.m2-right{
+  flex:1; min-width:0; min-height:0;
+  display:flex; flex-direction:column; background:var(--bg-1); padding:10px 12px; gap:8px;
+}
+.m2-chart-box{
+  flex:1; min-height:0; background:var(--bg-stage);
+  border:1px solid var(--line-1); border-radius:var(--r-2);
+  display:flex; flex-direction:column; padding:6px 10px; overflow:hidden;
+}
+.box-head{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  margin-bottom:4px;
+}
+.box-title{font-size:15px; font-weight:700; color:var(--ink-1)}
+.box-sub{font-size:13px; color:var(--ink-2)}
+.m2-table-box{
+  flex:0 0 auto; background:var(--bg-stage);
+  border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:8px 10px;
+}
+.data-tbl{
+  width:100%; border-collapse:collapse; table-layout:fixed;
+  font-size:14px; text-align:center;
+}
+.data-tbl th,.data-tbl td{
+  border:1px solid var(--line-1); padding:5px 4px; height:30px;
+}
+.data-tbl th{background:var(--bg-1); color:var(--ink-2); font-weight:600; font-size:13px}
+.data-tbl th.row-h{width:142px; text-align:left; padding-left:8px; color:var(--ink-1)}
+.data-tbl td{font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums; font-weight:600}
+.data-tbl td.flash{background:var(--amber-bg); color:var(--amber)}
+.data-tbl td.empty{color:var(--ink-3); font-weight:400}
+@media (max-height:760px){
+  .m2-right{padding:6px 10px; gap:6px}
+  .m2-table-box{padding:6px 8px}
+  .data-tbl th,.data-tbl td{padding:3px 3px; height:25px; font-size:13px}
+}
+
+.gw-reveal-wrap{
+  flex:0 0 auto; padding:6px 10px 8px 10px; background:var(--bg-stage); border-top:1px solid var(--line-1);
+}
+.gw-reveal{
+  min-height:40px; width:100%; border:1px dashed var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-1); color:var(--ink-2);
+  padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  cursor:pointer; text-align:left; font-size:14px; font-weight:600;
+}
+.gw-reveal.open{
+  border:1px solid var(--accent); border-left:4px solid var(--accent);
+  background:var(--accent-weak); color:var(--ink-1);
+}
+.gw-reveal-ans{font-weight:700; color:var(--accent)}
+
+/* Tab 2: 上频闪跑道 + 下双图像同屏对比 */
+.t2-wrap{flex:1; min-height:0; display:flex; flex-direction:column; padding:10px 12px; gap:8px; background:var(--bg-1)}
+.t2-track-card{
+  flex:0 0 148px; background:var(--bg-stage);
+  border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:6px 12px; display:flex; flex-direction:column; overflow:hidden;
+}
+.t2-charts{
+  flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; gap:10px;
+}
+.t2-chart-card{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:8px 10px; display:flex; flex-direction:column; min-height:0; overflow:hidden;
+}
+.badge-pill{
+  display:inline-flex; align-items:center; padding:2px 8px; border-radius:var(--r-1);
+  font-size:13px; font-weight:700; border:1px solid var(--line-1); background:var(--bg-1); color:var(--ink-1);
+}
+.badge-pill.cold{background:#E6F4F7; border-color:var(--cold); color:var(--cold)}
+.badge-pill.hot{background:#FCEEE8; border-color:var(--hot); color:var(--hot)}
+.badge-pill.ok{background:#E8F3EC; border-color:var(--ok); color:var(--ok)}
+.badge-pill.danger{background:#FBEAEA; border-color:var(--danger); color:var(--danger)}
+@media (max-height:760px){
+  .t2-wrap{padding:6px 10px; gap:6px}
+  .t2-track-card{flex:0 0 122px; padding:4px 10px}
+  .t2-chart-card{padding:6px 8px}
+}
+
+/* Tab 3: 列车过桥与车长模型 */
+.t3-wrap{flex:1; min-height:0; display:flex; overflow:hidden}
+.t3-stage{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--bg-stage)}
+.t3-side{
+  flex:0 0 326px; width:326px; border-left:1px solid var(--line-1);
+  background:var(--bg-1); padding:10px 12px; display:flex; flex-direction:column; gap:8px; overflow:hidden;
+}
+.read-card{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:9px 11px;
+}
+.read-h{font-size:14px; font-weight:700; color:var(--ink-1); margin:0 0 6px 0; display:flex; justify-content:space-between; align-items:center}
+.kv{display:flex; align-items:baseline; justify-content:space-between; padding:2px 0}
+.kv-k{font-size:13px; color:var(--ink-2)}
+.kv-v{font-size:22px; font-weight:700; font-family:Consolas,"Microsoft YaHei",monospace; font-variant-numeric:tabular-nums}
+.kv-v.accent{color:var(--accent)}
+.kv-v.hot{color:var(--hot)}
+.kv-v.cold{color:var(--cold)}
+.kv-u{font-size:14px; color:var(--ink-2); margin-left:3px; font-weight:500}
+.formula-box{
+  margin-top:4px; padding:6px 8px; border-radius:var(--r-1);
+  background:var(--accent-weak); border-left:3px solid var(--accent);
+  font-size:14px; font-weight:700; color:var(--ink-1);
+}
+.sl-row{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-2); margin-top:4px}
+.sl-row span.lbl{flex:0 0 62px; font-weight:600}
+.sl-row input[type=range]{flex:1; min-width:0; accent-color:var(--accent); cursor:pointer}
+.sl-row span.val{flex:0 0 64px; text-align:right; font-weight:700; color:var(--ink-1); font-family:Consolas,"Microsoft YaHei",monospace}
+@media (max-height:760px){
+  .t3-side{flex:0 0 300px; width:300px; padding:8px 10px; gap:6px}
+  .read-card{padding:6px 9px}
+  .kv-v{font-size:19px}
+}
+svg.fill-svg{width:100%; height:100%; display:block; user-select:none; touch-action:none}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  var q = location.search || '';
+  var forceStand = q.indexOf('standalone=1') !== -1;
+  var forceEmbed = q.indexOf('embed=1') !== -1;
+  var inFrame = false;
+  try { inFrame = (window.self !== window.top); } catch(e) { inFrame = true; }
+  var embed = forceEmbed || (!forceStand && inFrame);
+  document.documentElement.classList.add(embed ? 'is-embedded' : 'is-standalone');
+  window.__GW_EMBED__ = embed;
+})();
+</script>
+
+<div class="gw-app">
+  <!-- 独立态顶栏 -->
+  <header class="gw-top">
+    <div class="gw-title">直线运动·气泡描点图像与列车过桥实验室</div>
+    <div class="gw-sep"></div>
+    <nav class="gw-tabs" aria-label="实验切换">
+      <button class="gw-tab on" data-tab="0">① 气泡测速·描点</button>
+      <button class="gw-tab" data-tab="1">② s-t与v-t双图辨析</button>
+      <button class="gw-tab" data-tab="2">③ 列车过桥·车长模型</button>
+    </nav>
+    <div class="gw-spacer"></div>
+    <button class="gw-btn" id="btnTopReset">↺ 重置</button>
+    <button class="gw-btn" id="btnFull">⤢ 全屏</button>
+  </header>
+
+  <!-- 主舞台 -->
+  <main class="gw-main">
+    <!-- Tab 1: 研究气泡的运动速度 -->
+    <section class="gw-pane on" id="pane0">
+      <div class="m2-wrap">
+        <div class="m2-left">
+          <div style="flex:1;min-height:0;position:relative">
+            <svg class="fill-svg" id="svgBubble" viewBox="0 0 560 500" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="gw-reveal-wrap">
+            <button class="gw-reveal" id="btnRev0" type="button">
+              <span id="txtRev0">▸ 先猜后看：为什么起点 O 不选在玻璃管最底端，而要向上留一段距离？</span>
+              <span style="font-size:13px;color:var(--ink-3)">按 R 揭晓</span>
+            </button>
+          </div>
+        </div>
+        <div class="m2-right">
+          <div class="m2-chart-box">
+            <div class="box-head">
+              <div>
+                <span class="box-title">路程—时间图像（<i>s</i>–<i>t</i> 图像）</span>
+                <span class="box-sub" id="lblBubbleSummary">气泡过 O 点（0 cm）自动开始计时并同步打点</span>
+              </div>
+              <div class="gw-seg" id="segLineMode">
+                <button class="gw-btn seg on" data-lmode="line">描点＋连线</button>
+                <button class="gw-btn seg" data-lmode="dot">仅看描点</button>
+              </div>
+            </div>
+            <div style="flex:1;min-height:0">
+              <svg class="fill-svg" id="svgBubbleChart" viewBox="0 0 640 310" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+          <div class="m2-table-box">
+            <div class="box-head">
+              <span class="box-title" id="tblTitle">表 1：各区间时间与速度对比（教材 P136）</span>
+              <div class="gw-seg" id="segTblMode">
+                <button class="gw-btn seg on" data-tmode="seg">表1 区间速度</button>
+                <button class="gw-btn seg" data-tmode="cum">表2 累计路程</button>
+              </div>
+            </div>
+            <div id="tblContainer"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: s-t 与 v-t 双图同屏辨析 -->
+    <section class="gw-pane" id="pane1">
+      <div class="t2-wrap">
+        <div class="t2-track-card">
+          <div class="box-head" style="margin-bottom:2px">
+            <div>
+              <span class="box-title">平直轨道小车与每秒频闪位置（每隔 1 s 闪光留影一次）</span>
+            </div>
+            <span class="badge-pill cold" id="t2LiveTag">当前状态：匀速直线（v = 4.0 m/s）</span>
+          </div>
+          <div style="flex:1;min-height:0">
+            <svg class="fill-svg" id="svgCarTrack" viewBox="0 0 1160 105" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+        </div>
+        <div class="t2-charts">
+          <div class="t2-chart-card">
+            <div class="box-head">
+              <span class="box-title">左图：路程—时间（<i>s</i>–<i>t</i>）图像</span>
+              <span class="badge-pill cold" id="t2StHint">过原点斜直线 ＝ 匀速直线运动</span>
+            </div>
+            <div style="flex:1;min-height:0">
+              <svg class="fill-svg" id="svgStDual" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+          <div class="t2-chart-card">
+            <div class="box-head">
+              <span class="box-title">右图：速度—时间（<i>v</i>–<i>t</i>）图像</span>
+              <span class="badge-pill hot" id="t2VtHint">平行时间轴直线 ＝ 匀速直线运动</span>
+            </div>
+            <div style="flex:1;min-height:0">
+              <svg class="fill-svg" id="svgVtDual" viewBox="0 0 560 330" preserveAspectRatio="xMidYMid meet"></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 列车过桥与车长模型 -->
+    <section class="gw-pane" id="pane2">
+      <div class="t3-wrap">
+        <div class="t3-stage">
+          <div style="flex:1;min-height:0">
+            <svg class="fill-svg" id="svgBridge" viewBox="0 0 900 470" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="gw-reveal-wrap">
+            <button class="gw-reveal" id="btnRev2" type="button">
+              <span id="txtRev2">▸ 先猜后看：为什么算火车过南京长江大桥要加车长，算火车从南京开往扬州（95 km）却不加车长？</span>
+              <span style="font-size:13px;color:var(--ink-3)">按 R 揭晓</span>
+            </button>
+          </div>
+        </div>
+        <div class="t3-side">
+          <div class="read-card">
+            <div class="read-h">
+              <span>当前模型路程与计时</span>
+              <span class="badge-pill cold" id="brModeBadge">完全过桥</span>
+            </div>
+            <div class="kv">
+              <span class="kv-k">大桥（或隧道）长 <i>L</i><sub>桥</sub></span>
+              <span><span class="kv-v num" id="brValL">1572</span><span class="kv-u" id="brUnitL">m</span></span>
+            </div>
+            <div class="kv">
+              <span class="kv-k">列车全长 <i>L</i><sub>车</sub></span>
+              <span><span class="kv-v hot num" id="brValCar">428</span><span class="kv-u" id="brUnitCar">m</span></span>
+            </div>
+            <div class="kv">
+              <span class="kv-k">判定通过路程 <i>s</i></span>
+              <span><span class="kv-v accent num" id="brValS">2000</span><span class="kv-u" id="brUnitS">m</span></span>
+            </div>
+            <div class="kv">
+              <span class="kv-k">车速 <i>v</i> ／ 用时 <i>t</i></span>
+              <span><span class="kv-v cold num" id="brValVT" style="font-size:16.5px">20 m/s · 100 s</span></span>
+            </div>
+            <div class="formula-box" id="brFormulaBox">完全过桥：s ＝ L桥 ＋ L车 ＝ 1572 m ＋ 428 m ＝ 2000 m</div>
+          </div>
+
+          <div class="read-card">
+            <div class="read-h"><span>教材与导学案经典场景一键代入</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px" id="brSceneBtns">
+              <button class="gw-btn on" data-bscene="zhengqiao" style="justify-content:flex-start">（1）正桥：L桥=1572 m，L车=428 m</button>
+              <button class="gw-btn" data-bscene="quanqiao" style="justify-content:flex-start">（2）全桥：L桥=6772 m，L车=400 m</button>
+              <button class="gw-btn" data-bscene="yangzhou" style="justify-content:flex-start">（3）至扬州：s=95 km ≫ L车（忽略）</button>
+            </div>
+            <div id="brSlidersWrap" style="margin-top:6px">
+              <div class="sl-row">
+                <span class="lbl">桥长 L桥</span>
+                <input type="range" id="slBridgeL" min="800" max="3000" step="20" value="1572">
+                <span class="val" id="txtBridgeL">1572 m</span>
+              </div>
+              <div class="sl-row">
+                <span class="lbl">车长 L车</span>
+                <input type="range" id="slTrainL" min="100" max="600" step="20" value="428">
+                <span class="val" id="txtTrainL">428 m</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 底部统一控制条 -->
+  <footer class="gw-ctl">
+    <div class="gw-ctl-tabs gw-tabs">
+      <button class="gw-tab on" data-tab="0">① 气泡测速</button>
+      <button class="gw-tab" data-tab="1">② 双图辨析</button>
+      <button class="gw-tab" data-tab="2">③ 列车过桥</button>
+      <div class="gw-sep-strong"></div>
+    </div>
+
+    <!-- Tab 1 控制组 -->
+    <div class="ctl-group on" id="ctl0">
+      <button class="gw-btn primary" id="btnPlay0">▶ 翻转玻璃管</button>
+      <button class="gw-btn" id="btnReset0">↺ 重置</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">实验组别：</span>
+      <div class="gw-seg" id="segBubblePreset">
+        <button class="gw-btn seg on" data-bp="real">实拍组(7.3 cm/s)</button>
+        <button class="gw-btn seg" data-bp="neat">整数组(8.0 cm/s)</button>
+        <button class="gw-btn seg" data-bp="slow">大倾角(5.0 cm/s)</button>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap">
+        <input type="checkbox" id="chkCompareSlope"> 叠加对比线
+      </label>
+      <div class="gw-spacer"></div>
+      <span class="time-read" id="txtTime0">t = 0.00 s</span>
+    </div>
+
+    <!-- Tab 2 控制组 -->
+    <div class="ctl-group" id="ctl1">
+      <button class="gw-btn primary" id="btnPlay1">▶ 开始运动</button>
+      <button class="gw-btn" id="btnReset1">↺ 重置</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">运动模式：</span>
+      <div class="gw-seg" id="segCarMode">
+        <button class="gw-btn seg on" data-cm="u4">匀速 4 m/s</button>
+        <button class="gw-btn seg" data-cm="u8">匀速 8 m/s（更陡）</button>
+        <button class="gw-btn seg" data-cm="stop">中途静止（2~4 s停在6 m）</button>
+        <button class="gw-btn seg" data-cm="acc">匀加速（v-t斜线）</button>
+      </div>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--ink-2);cursor:pointer;white-space:nowrap">
+        <input type="checkbox" id="chkGhost4" checked> 保留 4 m/s 参照虚线
+      </label>
+      <div class="gw-spacer"></div>
+      <span class="time-read" id="txtTime1">t = 0.0 s</span>
+    </div>
+
+    <!-- Tab 3 控制组 -->
+    <div class="ctl-group" id="ctl2">
+      <button class="gw-btn primary" id="btnPlay2">▶ 发车演示</button>
+      <button class="gw-btn" id="btnReset2">↺ 重置</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">判定问题：</span>
+      <div class="gw-seg" id="segBridgeMode">
+        <button class="gw-btn seg on" data-bm="full">完全过桥（L桥＋L车）</button>
+        <button class="gw-btn seg" data-bm="inside">整车在桥上（L桥－L车）</button>
+        <button class="gw-btn seg" data-bm="rider">车内乘客过桥（L桥）</button>
+      </div>
+      <div class="gw-spacer"></div>
+      <span class="time-read" id="txtTime2">进度 0%</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const isEmbed = !!window.__GW_EMBED__;
+  let activeTab = 0;
+  let rafId = 0;
+  let lastTs = 0;
+
+  /* ==================== 物理模型常量 ==================== */
+  // Tab 1 气泡测速三组真实实验数据（s 单位 cm：0, 20, 40, 60, 80）
+  const BUBBLE_PRESETS = {
+    real: {
+      name: '实拍同步组',
+      angleDeg: 22,
+      times: [0, 2.73, 5.51, 8.21, 10.95], // 对应实拍视频秒表读数
+      color: '#0E7490',
+      preTime: 1.5 // 从管底端 -12 cm 启动加速到 O 点的时间
+    },
+    neat: {
+      name: '导学案整数组',
+      angleDeg: 18,
+      times: [0, 2.50, 5.00, 7.50, 10.00], // v = 8.0 cm/s
+      color: '#1D5FA6',
+      preTime: 1.4
+    },
+    slow: {
+      name: '大倾角较慢组',
+      angleDeg: 42,
+      times: [0, 4.00, 8.00, 12.00, 16.00], // v = 5.0 cm/s
+      color: '#C2410C',
+      preTime: 1.8
+    }
+  };
+
+  let bpKey = 'real';
+  let prevBpKey = 'slow';
+  let lineMode = 'line';
+  let tblMode = 'seg';
+  let bPlaying = false;
+  let bPhaseTime = 0; // 0 ~ preTime + maxT
+  let bFlashIdx = -1;
+  let bFlashUntil = 0;
+  let rev0Open = false;
+
+  function bubblePosAt(preset, elapsed) {
+    const pre = preset.preTime;
+    if (elapsed <= pre) {
+      // 底端加速启动段：从 -13 cm 加速到 0 cm，斜率在 t=pre 时平滑衔接匀速段
+      const v0 = 20 / (preset.times[1] - preset.times[0]);
+      const u = elapsed / pre; // 0..1
+      // 二次平滑启动：s(-13 -> 0)
+      const s = -13 * (1 - u * u);
+      return { inPre: true, tClock: 0, sCm: s, vNow: v0 * u };
+    }
+    const t = Math.min(elapsed - pre, preset.times[4]);
+    const ts = preset.times;
+    let seg = 0;
+    for (let i = 0; i < 4; i++) {
+      if (t >= ts[i]) seg = i;
+    }
+    const t0 = ts[seg], t1 = ts[seg + 1];
+    const s0 = seg * 20, s1 = (seg + 1) * 20;
+    const ratio = (t1 > t0) ? (t - t0) / (t1 - t0) : 0;
+    const sCm = s0 + (s1 - s0) * Math.min(1, Math.max(0, ratio));
+    const vNow = 20 / (t1 - t0);
+    return { inPre: false, tClock: t, sCm: sCm, vNow: vNow };
+  }
+
+  /* ==================== Tab 1 渲染 ==================== */
+  function renderBubbleTube() {
+    const p = BUBBLE_PRESETS[bpKey];
+    const st = bubblePosAt(p, bPhaseTime);
+    const svg = document.getElementById('svgBubble');
+
+    // 将玻璃管固定在清晰易读的斜置角度（随 preset 微调倾角体现物理差异）
+    const cx = 280, cy = 270;
+    const rad = (-p.angleDeg) * Math.PI / 180;
+    // 管总刻度 -14 cm 到 +86 cm，共 100 cm 映射为 440 px（1 cm = 4.4 px）
+    const pxPerCm = 4.3;
+    const cmToXY = (cm) => {
+      const d = (cm - 36) * pxPerCm;
+      return {
+        x: cx + d * Math.cos(rad),
+        y: cy + d * Math.sin(rad)
+      };
+    };
+
+    const pStart = cmToXY(-14);
+    const pZero = cmToXY(0);
+    const pEnd = cmToXY(86);
+    const nx = -Math.sin(rad), ny = Math.cos(rad); // 法向单位向量
+
+    let html = '';
+    // 实验台底座与铁架台（铁架杆右置 x=316 避开 40 cm 文字标签）
+    html += `<rect x="20" y="458" width="520" height="14" rx="3" fill="#E7E6E0" stroke="#B4B1A6"/>`;
+    html += `<rect x="316" y="88" width="10" height="370" fill="#8A8F98" stroke="#4A4F57"/>`;
+    html += `<rect x="262" y="446" width="118" height="14" rx="2" fill="#4A4F57"/>`;
+    const clampP = cmToXY(48);
+    html += `<line x1="321" y1="${clampP.y.toFixed(1)}" x2="${clampP.x.toFixed(1)}" y2="${clampP.y.toFixed(1)}" stroke="#4A4F57" stroke-width="5"/>`;
+
+    // 底端加速启动区高亮警示带 (-14 ~ 0 cm)
+    const polyPre = [
+      `${(pStart.x + nx * 20).toFixed(1)},${(pStart.y + ny * 20).toFixed(1)}`,
+      `${(pZero.x + nx * 20).toFixed(1)},${(pZero.y + ny * 20).toFixed(1)}`,
+      `${(pZero.x - nx * 20).toFixed(1)},${(pZero.y - ny * 20).toFixed(1)}`,
+      `${(pStart.x - nx * 20).toFixed(1)},${(pStart.y - ny * 20).toFixed(1)}`
+    ].join(' ');
+    html += `<polygon points="${polyPre}" fill="#FDF3E1" stroke="#B45309" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    const midPre = cmToXY(-7);
+    html += `<text x="${(midPre.x + nx * 36).toFixed(1)}" y="${(midPre.y + ny * 36 + 5).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B45309">启动加速段（不计时）</text>`;
+
+    // 充水玻璃管主体
+    html += `<line x1="${pStart.x.toFixed(1)}" y1="${pStart.y.toFixed(1)}" x2="${pEnd.x.toFixed(1)}" y2="${pEnd.y.toFixed(1)}" stroke="#3D6A8E" stroke-width="24" stroke-linecap="round"/>`;
+    html += `<line x1="${pStart.x.toFixed(1)}" y1="${pStart.y.toFixed(1)}" x2="${pEnd.x.toFixed(1)}" y2="${pEnd.y.toFixed(1)}" stroke="#E3F0F5" stroke-width="19" stroke-linecap="round"/>`;
+
+    // 0, 20, 40, 60, 80 cm 红色橡皮筋标记环 + 实时打点标签
+    const marks = [0, 20, 40, 60, 80];
+    marks.forEach((cm, idx) => {
+      const pt = cmToXY(cm);
+      const passed = !st.inPre && (st.tClock >= p.times[idx] - 0.001);
+      html += `<line x1="${(pt.x - nx * 13).toFixed(1)}" y1="${(pt.y - ny * 13).toFixed(1)}" x2="${(pt.x + nx * 13).toFixed(1)}" y2="${(pt.y + ny * 13).toFixed(1)}" stroke="#B91C1C" stroke-width="3.2"/>`;
+      const lblX = pt.x - nx * 28, lblY = pt.y - ny * 28;
+      const tag = cm === 0 ? 'O (0 cm)' : `${cm} cm`;
+      html += `<text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#1C1F24">${tag}</text>`;
+      if (passed && bPhaseTime > 0.02) {
+        const tStr = p.times[idx].toFixed(2) + ' s';
+        const tx = pt.x + nx * 30, ty = pt.y + ny * 30 + 4;
+        html += `<rect x="${(tx - 29).toFixed(1)}" y="${(ty - 14).toFixed(1)}" width="58" height="20" rx="4" fill="#E6EEF7" stroke="#1D5FA6"/>`;
+        html += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" font-family="Consolas,Microsoft YaHei" fill="#1D5FA6">${tStr}</text>`;
+      }
+    });
+
+    // 气泡（双编码：空心青蓝圆 + 文字引线标签）
+    const bp = cmToXY(st.sCm);
+    html += `<circle cx="${bp.x.toFixed(1)}" cy="${bp.y.toFixed(1)}" r="7.5" fill="#FFFFFF" stroke="#0E7490" stroke-width="2.6"/>`;
+    html += `<circle cx="${(bp.x - 2).toFixed(1)}" cy="${(bp.y - 2).toFixed(1)}" r="2" fill="#0E7490"/>`;
+    html += `<text x="${(bp.x - nx * 45).toFixed(1)}" y="${(bp.y - ny * 45).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#0E7490">气泡</text>`;
+
+    // 左上角读数浮卡
+    const stateTxt = bPhaseTime === 0 ? '待翻转启动' : (st.inPre ? '底端加速启动中（未过 O 点）' : (st.tClock >= p.times[4] ? '已达 80 cm（匀速完成）' : '过 O 点匀速上升中'));
+    const stateCol = st.inPre && bPhaseTime > 0 ? '#B45309' : '#0E7490';
+    html += `<rect x="16" y="14" width="238" height="106" rx="6" fill="#FFFFFF" stroke="#D6D4CC"/>`;
+    html += `<text x="28" y="36" font-size="14" font-weight="700" fill="${stateCol}">${stateTxt}</text>`;
+    html += `<text x="28" y="64" font-size="14" fill="#4A4F57">秒表计时 t：</text>`;
+    html += `<text x="240" y="66" text-anchor="end" font-size="24" font-weight="700" font-family="Consolas,Microsoft YaHei" fill="#1D5FA6">${st.tClock.toFixed(2)} s</text>`;
+    html += `<text x="28" y="96" font-size="14" fill="#4A4F57">过 O 点路程 s：</text>`;
+    html += `<text x="240" y="98" text-anchor="end" font-size="22" font-weight="700" font-family="Consolas,Microsoft YaHei" fill="#0E7490">${Math.max(0, st.sCm).toFixed(1)} cm</text>`;
+
+    // 右下角倾角提示
+    html += `<rect x="358" y="14" width="186" height="54" rx="6" fill="#F8F7F3" stroke="#D6D4CC"/>`;
+    html += `<text x="370" y="35" font-size="13.5" font-weight="700" fill="#1C1F24">${p.name}（管倾角 ${p.angleDeg}°）</text>`;
+    const avgV = (80 / p.times[4]).toFixed(1);
+    html += `<text x="370" y="56" font-size="13.5" fill="#4A4F57">稳定速度 v ≈ ${avgV} cm/s</text>`;
+
+    svg.innerHTML = html;
+    document.getElementById('txtTime0').textContent = `t = ${st.tClock.toFixed(2)} s`;
+  }
+
+  function renderBubbleChartAndTable() {
+    const p = BUBBLE_PRESETS[bpKey];
+    const st = bubblePosAt(p, bPhaseTime);
+    const svg = document.getElementById('svgBubbleChart');
+    const L = 64, R = 28, T = 22, B = 48;
+    const W = 640 - L - R, H = 310 - T - B;
+    const maxT = 16.5, maxS = 85;
+    const xOf = (t) => L + (t / maxT) * W;
+    const yOf = (s) => T + H - (s / maxS) * H;
+
+    let html = '';
+    // 主网格
+    for (let t = 0; t <= 16; t += 2) {
+      const x = xOf(t);
+      html += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + H}" stroke="#E7E6E0" stroke-width="1"/>`;
+      html += `<line x1="${x.toFixed(1)}" y1="${T + H}" x2="${x.toFixed(1)}" y2="${T + H + 6}" stroke="#1C1F24" stroke-width="1.5"/>`;
+      html += `<text x="${x.toFixed(1)}" y="${T + H + 22}" text-anchor="middle" font-size="14" font-family="Consolas,Microsoft YaHei" fill="#1C1F24">${t}</text>`;
+    }
+    for (let s = 0; s <= 80; s += 20) {
+      const y = yOf(s);
+      html += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${L + W}" y2="${y.toFixed(1)}" stroke="#E7E6E0" stroke-width="1"/>`;
+      html += `<line x1="${L - 6}" y1="${y.toFixed(1)}" x2="${L}" y2="${y.toFixed(1)}" stroke="#1C1F24" stroke-width="1.5"/>`;
+      html += `<text x="${L - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" font-size="14" font-family="Consolas,Microsoft YaHei" fill="#1C1F24">${s}</text>`;
+    }
+    // 坐标轴与箭头
+    html += `<line x1="${L}" y1="${T + H}" x2="${L + W + 10}" y2="${T + H}" stroke="#1C1F24" stroke-width="1.6"/>`;
+    html += `<polygon points="${L + W + 14},${T + H} ${L + W + 6},${T + H - 4} ${L + W + 6},${T + H + 4}" fill="#1C1F24"/>`;
+    html += `<line x1="${L}" y1="${T + H}" x2="${L}" y2="${T - 10}" stroke="#1C1F24" stroke-width="1.6"/>`;
+    html += `<polygon points="${L},${T - 14} ${L - 4},${T - 6} ${L + 4},${T - 6}" fill="#1C1F24"/>`;
+    html += `<text x="${L + W}" y="${T + H + 40}" text-anchor="end" font-size="14.5" font-weight="700" fill="#1C1F24">时间 t / s</text>`;
+    html += `<text x="${L + 10}" y="${T - 2}" font-size="14.5" font-weight="700" fill="#1C1F24">路程 s / cm</text>`;
+
+    // 可选叠加对比斜线（虚线双编码）
+    if (document.getElementById('chkCompareSlope').checked) {
+      const refKey = (bpKey === 'slow') ? 'real' : 'slow';
+      const refP = BUBBLE_PRESETS[refKey];
+      html += `<line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(refP.times[4]).toFixed(1)}" y2="${yOf(80).toFixed(1)}" stroke="#6B6F76" stroke-width="2.2" stroke-dasharray="8 6"/>`;
+      html += `<text x="${(xOf(refP.times[4]) - 6).toFixed(1)}" y="${(yOf(80) + 18).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="#6B6F76">对比：${refP.name}（${(80 / refP.times[4]).toFixed(1)} cm/s）</text>`;
+    }
+
+    // 当前运动连线
+    if (!st.inPre && bPhaseTime > 0 && lineMode === 'line') {
+      html += `<line x1="${xOf(0)}" y1="${yOf(0)}" x2="${xOf(st.tClock).toFixed(1)}" y2="${yOf(st.sCm).toFixed(1)}" stroke="${p.color}" stroke-width="3"/>`;
+    }
+
+    // 已打下的记录点
+    let latestIdx = -1;
+    if (bPhaseTime > 0 && !st.inPre) {
+      for (let i = 0; i < 5; i++) {
+        if (st.tClock >= p.times[i] - 0.001) latestIdx = i;
+      }
+    }
+    for (let i = 0; i <= latestIdx; i++) {
+      const px = xOf(p.times[i]), py = yOf(i * 20);
+      if (i === latestIdx) {
+        html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" fill="none" stroke="${p.color}" stroke-width="2"/>`;
+      }
+      html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" fill="${p.color}" stroke="#FFFFFF" stroke-width="2"/>`;
+    }
+
+    if (latestIdx === 4) {
+      const ex = xOf(p.times[4]), ey = yOf(80);
+      html += `<rect x="${Math.min(410, ex - 60).toFixed(1)}" y="${(ey + 10).toFixed(1)}" width="198" height="26" rx="4" fill="#E8F3EC" stroke="#15803D"/>`;
+      html += `<text x="${(Math.min(410, ex - 60) + 99).toFixed(1)}" y="${(ey + 28).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#15803D">过原点斜直线：s 与 t 成正比</text>`;
+    }
+    svg.innerHTML = html;
+
+    // 表格渲染
+    const now = performance.now();
+    const tblBox = document.getElementById('tblContainer');
+    if (tblMode === 'seg') {
+      document.getElementById('tblTitle').textContent = '表 1：各 20 cm 区间时间与速度（相等路程用时几乎相等 → 匀速直线运动）';
+      const cols = ['0～20', '20～40', '40～60', '60～80'];
+      let ths = '<th class="row-h">区间 s / cm</th>';
+      let tdsT = '<th class="row-h">区间时间 Δt / s</th>';
+      let tdsV = '<th class="row-h">区间速度 v / (cm·s⁻¹)</th>';
+      cols.forEach((c, idx) => {
+        ths += `<th>${c}</th>`;
+        const done = latestIdx >= idx + 1;
+        const dt = p.times[idx + 1] - p.times[idx];
+        const vv = 20 / dt;
+        const cls = done ? ((bFlashIdx === idx + 1 && now < bFlashUntil) ? 'flash' : '') : 'empty';
+        tdsT += `<td class="${cls}">${done ? dt.toFixed(2) : '—'}</td>`;
+        tdsV += `<td class="${cls}">${done ? vv.toFixed(1) : '—'}</td>`;
+      });
+      tblBox.innerHTML = `<table class="data-tbl"><tr>${ths}</tr><tr>${tdsT}</tr><tr>${tdsV}</tr></table>`;
+    } else {
+      document.getElementById('tblTitle').textContent = '表 2：从 O 点起累计路程与时间（用于上方 s–t 坐标系描点）';
+      const cms = [0, 20, 40, 60, 80];
+      let ths = '<th class="row-h">累计路程 s / cm</th>';
+      let tdsT = '<th class="row-h">累计时间 t / s</th>';
+      let tdsR = '<th class="row-h">比值 s/t / (cm·s⁻¹)</th>';
+      cms.forEach((cm, idx) => {
+        ths += `<th>${cm}</th>`;
+        const done = latestIdx >= idx;
+        const tt = p.times[idx];
+        const cls = done ? ((bFlashIdx === idx && now < bFlashUntil) ? 'flash' : '') : 'empty';
+        tdsT += `<td class="${cls}">${done ? tt.toFixed(2) : '—'}</td>`;
+        tdsR += `<td class="${cls}">${done ? (idx === 0 ? '起点' : (cm / tt).toFixed(1)) : '—'}</td>`;
+      });
+      tblBox.innerHTML = `<table class="data-tbl"><tr>${ths}</tr><tr>${tdsT}</tr><tr>${tdsR}</tr></table>`;
+    }
+  }
+
+  function renderRev0() {
+    const btn = document.getElementById('btnRev0');
+    const txt = document.getElementById('txtRev0');
+    btn.classList.toggle('open', rev0Open);
+    if (rev0Open) {
+      txt.innerHTML = '<span class="gw-reveal-ans">结论：刚翻转时气泡由静止加速、速度不稳定；升至 O 点后趋于匀速直线运动（且留出按表准备时间）！</span>';
+    } else {
+      txt.textContent = '▸ 先猜后看：为什么起点 O 不选在玻璃管最底端，而要向上留一段距离？';
+    }
+  }
+
+  /* ==================== Tab 2: s-t 与 v-t 双图同屏辨析 ==================== */
+  const CAR_MODES = {
+    u4: {
+      label: '匀速直线（v = 4.0 m/s）',
+      stHint: '过原点斜直线 ＝ 匀速直线运动',
+      vtHint: '平行横轴直线 ＝ 速度恒为 4.0 m/s',
+      badgeCls: 'cold',
+      pos: (t) => 4 * t,
+      vel: (t) => 4
+    },
+    u8: {
+      label: '更快匀速（v = 8.0 m/s）',
+      stHint: '斜线更陡 ＝ 相同时间路程更长、速度更大',
+      vtHint: '水平线位置更高 ＝ 速度恒为 8.0 m/s',
+      badgeCls: 'cold',
+      pos: (t) => 8 * t,
+      vel: (t) => 8
+    },
+    stop: {
+      label: '分段运动：2～4 s 静止在 6 m 处（全程平均 3.0 m/s）',
+      stHint: '易错警报：2～4 s 水平线是静止，不是匀速！',
+      vtHint: '2～4 s 速度落回 0 m/s（对应左图水平静止段）',
+      badgeCls: 'danger',
+      pos: (t) => (t <= 2 ? 3 * t : (t <= 4 ? 6 : 6 + 6 * (t - 4))),
+      vel: (t) => (t < 2 ? 3 : (t < 4 ? 0 : 6))
+    },
+    acc: {
+      label: '匀加速直线运动（每秒走得越来越远）',
+      stHint: 's–t 向上弯曲（相等时间路程越来越大）',
+      vtHint: '易错警报：v–t 过原点斜线是加速，绝不是匀速！',
+      badgeCls: 'hot',
+      pos: (t) => 0.75 * t * t, // t=6 -> 27 m
+      vel: (t) => 1.5 * t       // t=6 -> 9 m/s
+    }
+  };
+
+  let cmKey = 'u4';
+  let cPlaying = false;
+  let cTime = 6.0; // 默认先展示完整 0~6s 图像便于课堂直接讲图，点开始从 0 重跑
+
+  function renderTab2() {
+    const m = CAR_MODES[cmKey];
+    document.getElementById('t2LiveTag').textContent = `当前模式：${m.label}`;
+    document.getElementById('t2StHint').textContent = m.stHint;
+    document.getElementById('t2VtHint').textContent = m.vtHint;
+    document.getElementById('t2StHint').className = 'badge-pill ' + (cmKey === 'stop' ? 'danger' : 'cold');
+    document.getElementById('t2VtHint').className = 'badge-pill ' + (cmKey === 'acc' ? 'danger' : 'hot');
+    document.getElementById('txtTime1').textContent = `t = ${cTime.toFixed(1)} s`;
+
+    // 1) 顶部跑道与每秒频闪点
+    const svgT = document.getElementById('svgCarTrack');
+    const maxTrackS = 48;
+    const tx0 = 56, tx1 = 1110;
+    const xTrack = (s) => tx0 + (Math.min(maxTrackS, s) / maxTrackS) * (tx1 - tx0);
+    let hT = '';
+    hT += `<line x1="${tx0}" y1="68" x2="${tx1}" y2="68" stroke="#4A4F57" stroke-width="2.5"/>`;
+    for (let s = 0; s <= 48; s += 6) {
+      const x = xTrack(s);
+      hT += `<line x1="${x.toFixed(1)}" y1="68" x2="${x.toFixed(1)}" y2="76" stroke="#4A4F57" stroke-width="1.5"/>`;
+      hT += `<text x="${x.toFixed(1)}" y="94" text-anchor="middle" font-size="13.5" font-family="Consolas,Microsoft YaHei" fill="#4A4F57">${s} m</text>`;
+    }
+    // 频闪残影
+    const maxWhole = Math.floor(cTime + 0.001);
+    for (let k = 0; k <= maxWhole; k++) {
+      const sk = m.pos(k);
+      const xk = xTrack(sk);
+      hT += `<circle cx="${xk.toFixed(1)}" cy="46" r="7" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="2"/>`;
+      hT += `<text x="${xk.toFixed(1)}" y="24" text-anchor="middle" font-size="13" font-weight="700" font-family="Consolas,Microsoft YaHei" fill="#1D5FA6">${k}s</text>`;
+    }
+    // 当前小车
+    const curS = m.pos(cTime);
+    const cx = xTrack(curS);
+    hT += `<rect x="${(cx - 20).toFixed(1)}" y="36" width="40" height="22" rx="4" fill="#1D5FA6"/>`;
+    hT += `<circle cx="${(cx - 11).toFixed(1)}" cy="62" r="5" fill="#1C1F24"/>`;
+    hT += `<circle cx="${(cx + 11).toFixed(1)}" cy="62" r="5" fill="#1C1F24"/>`;
+    svgT.innerHTML = hT;
+
+    // 2) 左 s-t 图与右 v-t 图
+    const showGhost = document.getElementById('chkGhost4').checked && cmKey !== 'u4';
+    drawDualChart('svgStDual', 's / m', 48, 12, (t) => m.pos(t), showGhost ? (t) => 4 * t : null, '#0E7490', false);
+    drawDualChart('svgVtDual', 'v / (m·s⁻¹)', 10, 2, (t) => m.vel(t), showGhost ? () => 4 : null, '#C2410C', cmKey === 'stop');
+  }
+
+  function drawDualChart(svgId, yTitle, yMax, yStep, fn, ghostFn, color, isStep) {
+    const svg = document.getElementById(svgId);
+    const L = 62, R = 26, T = 26, B = 48;
+    const W = 560 - L - R, H = 330 - T - B;
+    const xOf = (t) => L + (t / 6) * W;
+    const yOf = (v) => T + H - (v / yMax) * H;
+
+    let h = '';
+    for (let t = 0; t <= 6; t += 1) {
+      const x = xOf(t);
+      h += `<line x1="${x.toFixed(1)}" y1="${T}" x2="${x.toFixed(1)}" y2="${T + H}" stroke="#E7E6E0" stroke-width="1"/>`;
+      h += `<line x1="${x.toFixed(1)}" y1="${T + H}" x2="${x.toFixed(1)}" y2="${T + H + 6}" stroke="#1C1F24" stroke-width="1.5"/>`;
+      h += `<text x="${x.toFixed(1)}" y="${T + H + 22}" text-anchor="middle" font-size="14" font-family="Consolas,Microsoft YaHei" fill="#1C1F24">${t}</text>`;
+    }
+    for (let yv = 0; yv <= yMax; yv += yStep) {
+      const y = yOf(yv);
+      h += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${L + W}" y2="${y.toFixed(1)}" stroke="#E7E6E0" stroke-width="1"/>`;
+      h += `<line x1="${L - 6}" y1="${y.toFixed(1)}" x2="${L}" y2="${y.toFixed(1)}" stroke="#1C1F24" stroke-width="1.5"/>`;
+      h += `<text x="${L - 10}" y="${(y + 5).toFixed(1)}" text-anchor="end" font-size="14" font-family="Consolas,Microsoft YaHei" fill="#1C1F24">${yv}</text>`;
+    }
+    h += `<line x1="${L}" y1="${T + H}" x2="${L + W + 10}" y2="${T + H}" stroke="#1C1F24" stroke-width="1.6"/>`;
+    h += `<polygon points="${L + W + 14},${T + H} ${L + W + 6},${T + H - 4} ${L + W + 6},${T + H + 4}" fill="#1C1F24"/>`;
+    h += `<line x1="${L}" y1="${T + H}" x2="${L}" y2="${T - 10}" stroke="#1C1F24" stroke-width="1.6"/>`;
+    h += `<polygon points="${L},${T - 14} ${L - 4},${T - 6} ${L + 4},${T - 6}" fill="#1C1F24"/>`;
+    h += `<text x="${L + W}" y="${T + H + 40}" text-anchor="end" font-size="14.5" font-weight="700" fill="#1C1F24">t / s</text>`;
+    h += `<text x="${L + 10}" y="${T - 4}" font-size="14.5" font-weight="700" fill="#1C1F24">${yTitle}</text>`;
+
+    // 4 m/s 参照虚线
+    if (ghostFn) {
+      let gp = [];
+      for (let i = 0; i <= 30; i++) {
+        const tt = (i / 30) * 6;
+        gp.push(`${xOf(tt).toFixed(1)},${yOf(ghostFn(tt)).toFixed(1)}`);
+      }
+      h += `<polyline points="${gp.join(' ')}" fill="none" stroke="#6B6F76" stroke-width="2" stroke-dasharray="8 6"/>`;
+      h += `<text x="${(xOf(5.8)).toFixed(1)}" y="${(yOf(ghostFn(5.8)) - 8).toFixed(1)}" text-anchor="end" font-size="13" font-weight="700" fill="#6B6F76">参照：匀速 4 m/s</text>`;
+    }
+
+    // 静止区间高亮色带
+    if (cmKey === 'stop' && cTime >= 2.0) {
+      const xA = xOf(2), xB = xOf(Math.min(4, cTime));
+      h += `<rect x="${xA.toFixed(1)}" y="${T}" width="${(xB - xA).toFixed(1)}" height="${H}" fill="#FDF3E1" opacity="0.55"/>`;
+      if (cTime >= 3.2) {
+        h += `<text x="${((xOf(2) + xOf(4)) / 2).toFixed(1)}" y="${T + 22}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#B45309">静止段（v = 0）</text>`;
+      }
+    }
+
+    // 主曲线
+    if (isStep) {
+      // 分段阶梯 v-t（实线水平段 + 虚线跳变连接）
+      const segs = [
+        { t0: 0, t1: 2, v: 3 },
+        { t0: 2, t1: 4, v: 0 },
+        { t0: 4, t1: 6, v: 6 }
+      ];
+      segs.forEach((sg, idx) => {
+        if (cTime > sg.t0) {
+          const te = Math.min(cTime, sg.t1);
+          h += `<line x1="${xOf(sg.t0).toFixed(1)}" y1="${yOf(sg.v).toFixed(1)}" x2="${xOf(te).toFixed(1)}" y2="${yOf(sg.v).toFixed(1)}" stroke="${color}" stroke-width="3.2"/>`;
+          if (idx > 0) {
+            const prevV = segs[idx - 1].v;
+            h += `<line x1="${xOf(sg.t0).toFixed(1)}" y1="${yOf(prevV).toFixed(1)}" x2="${xOf(sg.t0).toFixed(1)}" y2="${yOf(sg.v).toFixed(1)}" stroke="${color}" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+          }
+        }
+      });
+    } else {
+      let pts = [];
+      const steps = 60;
+      for (let i = 0; i <= steps; i++) {
+        const tt = (i / steps) * cTime;
+        pts.push(`${xOf(tt).toFixed(1)},${yOf(fn(tt)).toFixed(1)}`);
+      }
+      if (pts.length >= 2) {
+        h += `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      }
+    }
+
+    const curV = fn(Math.min(5.999, cTime));
+    const px = xOf(cTime), py = yOf(curV);
+    h += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="${color}" stroke="#FFFFFF" stroke-width="2"/>`;
+    svg.innerHTML = h;
+  }
+
+  /* ==================== Tab 3: 列车过桥与车长模型 ==================== */
+  let brScene = 'zhengqiao'; // zhengqiao | quanqiao | yangzhou
+  let brMode = 'full';       // full | inside | rider
+  let brL = 1572;
+  let trL = 428;
+  let brSpeed = 20; // m/s
+  let brProg = 1.0; // 0..1 默认先展示终点完整标尺，点发车从 0 动态跑完
+  let brPlaying = false;
+  let rev2Open = false;
+
+  function renderBridge() {
+    const svg = document.getElementById('svgBridge');
+    const isFar = (brScene === 'yangzhou');
+    const bx0 = 230, bx1 = 670; // 桥在画布上固定宽 440 px
+    const bPx = bx1 - bx0;
+    const scalePx = isFar ? (bPx / 95000) : (bPx / brL);
+    const carPx = isFar ? 6 : Math.max(46, Math.min(210, trL * scalePx));
+
+    // 根据判定模式确定起止车头位置（均以车头 xHead 表示）
+    // 桥左端 bx0，桥右端 bx1；列车向右行驶，车头在前（右），车尾在 xHead - carPx
+    let headStart, headEnd, modeTitle, formulaStr, sReal, unitStr, vtStr;
+    if (isFar) {
+      headStart = bx0;
+      headEnd = bx1;
+      modeTitle = '远途忽略车长';
+      sReal = 95;
+      unitStr = 'km';
+      vtStr = '215.1 km/h · 0.44 h';
+      formulaStr = '95 km ≫ 0.4 km（车长仅占 0.42%，忽略车长）：s ≈ 95 km';
+    } else if (brMode === 'full') {
+      headStart = bx0;           // 车头刚上左桥头
+      headEnd = bx1 + carPx;     // 车尾刚离开右桥头（车头在 bx1 + carPx）
+      modeTitle = '完全过桥';
+      sReal = brL + trL;
+      unitStr = 'm';
+      vtStr = `${brSpeed} m/s · ${(sReal / brSpeed).toFixed(1)} s`;
+      formulaStr = `完全过桥：s ＝ L桥 ＋ L车 ＝ ${brL} m ＋ ${trL} m ＝ ${sReal} m`;
+    } else if (brMode === 'inside') {
+      headStart = bx0 + carPx;   // 车尾刚全上桥（车头在 bx0 + carPx）
+      headEnd = bx1;             // 车头刚到右桥头
+      modeTitle = '整车在桥上';
+      sReal = Math.max(0, brL - trL);
+      unitStr = 'm';
+      vtStr = `${brSpeed} m/s · ${(sReal / brSpeed).toFixed(1)} s`;
+      formulaStr = `整车在桥上：s ＝ L桥 － L车 ＝ ${brL} m － ${trL} m ＝ ${sReal} m`;
+    } else {
+      // 车内乘客（取车厢中点）从 bx0 到 bx1 -> 车头从 bx0 + carPx/2 到 bx1 + carPx/2
+      headStart = bx0 + carPx * 0.5;
+      headEnd = bx1 + carPx * 0.5;
+      modeTitle = '乘客过桥';
+      sReal = brL;
+      unitStr = 'm';
+      vtStr = `${brSpeed} m/s · ${(sReal / brSpeed).toFixed(1)} s`;
+      formulaStr = `车内某位乘客过桥：只看人的位置变化 s ＝ L桥 ＝ ${brL} m`;
+    }
+
+    const curHead = headStart + (headEnd - headStart) * brProg;
+    const curTail = curHead - carPx;
+
+    // 更新右侧读数面板
+    document.getElementById('brModeBadge').textContent = modeTitle;
+    document.getElementById('brValL').textContent = isFar ? '95' : String(brL);
+    document.getElementById('brUnitL').textContent = isFar ? 'km' : 'm';
+    document.getElementById('brValCar').textContent = isFar ? '0.4' : String(trL);
+    document.getElementById('brUnitCar').textContent = isFar ? 'km' : 'm';
+    document.getElementById('brValS').textContent = String(sReal);
+    document.getElementById('brUnitS').textContent = unitStr;
+    document.getElementById('brValVT').textContent = vtStr;
+    document.getElementById('brFormulaBox').textContent = formulaStr;
+    document.getElementById('txtTime2').textContent = `进度 ${Math.round(brProg * 100)}%`;
+
+    let h = '';
+    // 江水与钢桁架长江大桥
+    h += `<rect x="20" y="290" width="860" height="48" fill="#E3F0F5"/>`;
+    h += `<rect x="${bx0}" y="250" width="${bPx}" height="10" fill="#4A4F57"/>`;
+    // 桥头堡双塔与钢桁架
+    if (!isFar) {
+      h += `<rect x="${bx0 - 12}" y="168" width="20" height="122" fill="#D6D4CC" stroke="#4A4F57" stroke-width="1.5"/>`;
+      h += `<rect x="${bx1 - 8}" y="168" width="20" height="122" fill="#D6D4CC" stroke="#4A4F57" stroke-width="1.5"/>`;
+      const trusses = 8;
+      const tw = bPx / trusses;
+      for (let i = 0; i < trusses; i++) {
+        const x1 = bx0 + i * tw, x2 = x1 + tw;
+        h += `<polyline points="${x1.toFixed(1)},250 ${((x1 + x2) / 2).toFixed(1)},198 ${x2.toFixed(1)},250" fill="none" stroke="#8A8F98" stroke-width="2"/>`;
+      }
+      h += `<line x1="${bx0}" y1="198" x2="${bx1}" y2="198" stroke="#8A8F98" stroke-width="2"/>`;
+      // 桥墩
+      for (let i = 1; i < 4; i++) {
+        const px = bx0 + i * (bPx / 4);
+        h += `<rect x="${(px - 8).toFixed(1)}" y="260" width="16" height="78" fill="#B4B1A6" stroke="#4A4F57"/>`;
+      }
+    } else {
+      h += `<circle cx="${bx0}" cy="244" r="7" fill="#1D5FA6"/>`;
+      h += `<text x="${bx0}" y="218" text-anchor="middle" font-size="15" font-weight="700" fill="#1C1F24">南京大桥北端</text>`;
+      h += `<circle cx="${bx1}" cy="244" r="7" fill="#C2410C"/>`;
+      h += `<text x="${bx1}" y="218" text-anchor="middle" font-size="15" font-weight="700" fill="#1C1F24">扬州站（95 km）</text>`;
+    }
+    // 路轨延伸线
+    h += `<line x1="20" y1="252" x2="880" y2="252" stroke="#1C1F24" stroke-width="3"/>`;
+
+    // 桥长标尺（上方冷蓝标尺）
+    h += `<line x1="${bx0}" y1="138" x2="${bx1}" y2="138" stroke="#0E7490" stroke-width="2.5"/>`;
+    h += `<line x1="${bx0}" y1="128" x2="${bx0}" y2="250" stroke="#0E7490" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    h += `<line x1="${bx1}" y1="128" x2="${bx1}" y2="250" stroke="#0E7490" stroke-width="1.5" stroke-dasharray="6 5"/>`;
+    const lblL = isFar ? '大桥至扬州路程 s ＝ 95 km' : `桥长 L桥 ＝ ${brL} m`;
+    h += `<rect x="${((bx0 + bx1) / 2 - 96).toFixed(1)}" y="122" width="192" height="28" rx="4" fill="#FFFFFF" stroke="#0E7490"/>`;
+    h += `<text x="${((bx0 + bx1) / 2).toFixed(1)}" y="141" text-anchor="middle" font-size="14" font-weight="700" fill="#0E7490">${lblL}</text>`;
+
+    // 计时起点虚影列车（半透明线框，让学生一眼比出起点车头与终点车头！）
+    if (!isFar) {
+      const gTail = headStart - carPx;
+      h += `<rect x="${gTail.toFixed(1)}" y="226" width="${carPx.toFixed(1)}" height="22" rx="4" fill="none" stroke="#6B6F76" stroke-width="1.8" stroke-dasharray="6 5"/>`;
+      h += `<text x="${((gTail + headStart) / 2).toFixed(1)}" y="218" text-anchor="middle" font-size="13.5" font-weight="700" fill="#6B6F76">计时起点位置</text>`;
+    }
+
+    // 当前列车实体
+    if (isFar) {
+      h += `<rect x="${(curHead - 10).toFixed(1)}" y="232" width="20" height="16" rx="3" fill="#1D5FA6"/>`;
+      h += `<text x="${curHead.toFixed(1)}" y="200" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1D5FA6">列车（仅占 0.42%，视为质点）</text>`;
+    } else {
+      h += `<rect x="${curTail.toFixed(1)}" y="224" width="${carPx.toFixed(1)}" height="24" rx="5" fill="#1D5FA6" stroke="#174E8A" stroke-width="1.5"/>`;
+      // 车窗与车头车尾标记
+      const winCount = Math.max(2, Math.floor(carPx / 26));
+      for (let w = 0; w < winCount; w++) {
+        const wx = curTail + 10 + w * ((carPx - 22) / winCount);
+        h += `<rect x="${wx.toFixed(1)}" y="229" width="12" height="8" rx="1.5" fill="#E6EEF7"/>`;
+      }
+      // 车头红标点 / 车尾橙标点 / 乘客标点
+      if (brMode === 'rider') {
+        const rx = curTail + carPx * 0.5;
+        h += `<circle cx="${rx.toFixed(1)}" cy="236" r="6" fill="#C2410C" stroke="#FFFFFF" stroke-width="2"/>`;
+        h += `<text x="${rx.toFixed(1)}" y="192" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C2410C">乘客位置</text>`;
+      } else {
+        h += `<circle cx="${curHead.toFixed(1)}" cy="236" r="5" fill="#B91C1C" stroke="#FFFFFF" stroke-width="1.5"/>`;
+        h += `<circle cx="${curTail.toFixed(1)}" cy="236" r="5" fill="#C2410C" stroke="#FFFFFF" stroke-width="1.5"/>`;
+      }
+    }
+
+    // 下方核心「判定路程 s」红色总标尺（盯住同一个参考点：车头→车头，或乘客→乘客！）
+    const refStart = (brMode === 'rider' && !isFar) ? (headStart - carPx * 0.5) : headStart;
+    const refCur = (brMode === 'rider' && !isFar) ? (curHead - carPx * 0.5) : curHead;
+    h += `<line x1="${refStart.toFixed(1)}" y1="250" x2="${refStart.toFixed(1)}" y2="392" stroke="#1D5FA6" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+    h += `<line x1="${refCur.toFixed(1)}" y1="250" x2="${refCur.toFixed(1)}" y2="392" stroke="#1D5FA6" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+    h += `<line x1="${refStart.toFixed(1)}" y1="382" x2="${refCur.toFixed(1)}" y2="382" stroke="#1D5FA6" stroke-width="3.5"/>`;
+    if (refCur - refStart > 14) {
+      h += `<polygon points="${refCur.toFixed(1)},382 ${(refCur - 9).toFixed(1)},377 ${(refCur - 9).toFixed(1)},387" fill="#1D5FA6"/>`;
+    }
+    const curMoved = Math.round(sReal * brProg);
+    const rulerTxt = isFar ? `列车行驶路程 s ≈ ${(95 * brProg).toFixed(1)} km` : `车头（或乘客）走过的路程 s ＝ ${curMoved} m`;
+    const midR = (refStart + refCur) / 2;
+    h += `<rect x="${Math.max(24, Math.min(640, midR - 135)).toFixed(1)}" y="396" width="270" height="30" rx="5" fill="#E6EEF7" stroke="#1D5FA6"/>`;
+    h += `<text x="${Math.max(159, Math.min(775, midR)).toFixed(1)}" y="416" text-anchor="middle" font-size="14.5" font-weight="700" fill="#1D5FA6">${rulerTxt}</text>`;
+
+    // 如果是完全过桥且跑完，再单标出右侧多出来的 L车 段（让学生一眼看穿为什么 +L车！）
+    if (!isFar && brMode === 'full' && brProg > 0.96) {
+      h += `<line x1="${bx1}" y1="352" x2="${(bx1 + carPx).toFixed(1)}" y2="352" stroke="#C2410C" stroke-width="3"/>`;
+      h += `<text x="${(bx1 + carPx / 2).toFixed(1)}" y="345" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C2410C">＋车长 L车(${trL}m)</text>`;
+    }
+    if (!isFar && brMode === 'inside' && brProg > 0.96) {
+      h += `<line x1="${bx0}" y1="352" x2="${(bx0 + carPx).toFixed(1)}" y2="352" stroke="#C2410C" stroke-width="3"/>`;
+      h += `<text x="${(bx0 + carPx / 2).toFixed(1)}" y="345" text-anchor="middle" font-size="13.5" font-weight="700" fill="#C2410C">－车长 L车(${trL}m)</text>`;
+    }
+
+    // 顶部方法提示条
+    const tipTop = isFar
+      ? '关键判据：路程（95 km）远大于列车长度（0.4 km）时，列车大小对结果影响极小，可简化为一个点！'
+      : (brMode === 'full'
+          ? '盯紧同一个点（车头）：车头上左桥头开始计时 → 车尾离右桥头时，车头已多走出一个车长（s = L桥 + L车）！'
+          : (brMode === 'inside'
+              ? '整车完全在桥上：车尾全上桥时开始计时（车头已进桥 L车）→ 车头刚到右桥头即停止（s = L桥 - L车）！'
+              : '车内某位乘客过桥：研究对象是「人」（一个点），人从左桥头到右桥头通过的路程就是桥长 L桥！'));
+    h += `<rect x="24" y="18" width="852" height="40" rx="6" fill="#F8F7F3" stroke="#D6D4CC"/>`;
+    h += `<text x="40" y="43" font-size="14.5" font-weight="700" fill="#1C1F24">${tipTop}</text>`;
+
+    svg.innerHTML = h;
+  }
+
+  function renderRev2() {
+    const btn = document.getElementById('btnRev2');
+    const txt = document.getElementById('txtRev2');
+    btn.classList.toggle('open', rev2Open);
+    if (rev2Open) {
+      txt.innerHTML = '<span class="gw-reveal-ans">结论：桥长（约 1.6～6.8 km）与车长（约 0.4 km）可比，车长不可忽略；到扬州 95 km 远大于车长，车长可忽略！</span>';
+    } else {
+      txt.textContent = '▸ 先猜后看：为什么算火车过南京长江大桥要加车长，算火车从南京开往扬州（95 km）却不加车长？';
+    }
+  }
+
+  /* ==================== 动画主循环与生命周期 ==================== */
+  function stopAllAnim() {
+    bPlaying = false;
+    cPlaying = false;
+    brPlaying = false;
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    updatePlayButtons();
+  }
+
+  function updatePlayButtons() {
+    const b0 = document.getElementById('btnPlay0');
+    const p = BUBBLE_PRESETS[bpKey];
+    const maxB = p.preTime + p.times[4];
+    b0.textContent = bPlaying ? '⏸ 暂停' : (bPhaseTime > 0 && bPhaseTime < maxB ? '▶ 继续' : '▶ 翻转玻璃管');
+
+    const b1 = document.getElementById('btnPlay1');
+    b1.textContent = cPlaying ? '⏸ 暂停' : (cTime > 0 && cTime < 6 ? '▶ 继续' : '▶ 重新演示');
+
+    const b2 = document.getElementById('btnPlay2');
+    b2.textContent = brPlaying ? '⏸ 暂停' : (brProg > 0 && brProg < 1 ? '▶ 继续' : '▶ 发车演示');
+  }
+
+  function stepFrame(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (activeTab === 0 && bPlaying) {
+      const p = BUBBLE_PRESETS[bpKey];
+      const prevSt = bubblePosAt(p, bPhaseTime);
+      bPhaseTime += dt * 1.45; // 课堂观看适度提速 1.45x，秒表仍显示精确物理时间
+      const maxB = p.preTime + p.times[4];
+      if (bPhaseTime >= maxB) {
+        bPhaseTime = maxB;
+        bPlaying = false;
+      }
+      const curSt = bubblePosAt(p, bPhaseTime);
+      if (!curSt.inPre) {
+        for (let i = 0; i < 5; i++) {
+          if ((prevSt.inPre || prevSt.tClock < p.times[i]) && curSt.tClock >= p.times[i] - 0.001) {
+            bFlashIdx = i;
+            bFlashUntil = performance.now() + 600;
+          }
+        }
+      }
+      renderBubbleTube();
+      renderBubbleChartAndTable();
+      if (bPlaying || performance.now() < bFlashUntil) {
+        rafId = requestAnimationFrame(stepFrame);
+      } else {
+        rafId = 0;
+        updatePlayButtons();
+      }
+      return;
+    }
+
+    if (activeTab === 1 && cPlaying) {
+      cTime += dt * 1.25;
+      if (cTime >= 6.0) {
+        cTime = 6.0;
+        cPlaying = false;
+      }
+      renderTab2();
+      if (cPlaying) rafId = requestAnimationFrame(stepFrame);
+      else { rafId = 0; updatePlayButtons(); }
+      return;
+    }
+
+    if (activeTab === 2 && brPlaying) {
+      brProg += dt * 0.30;
+      if (brProg >= 1.0) {
+        brProg = 1.0;
+        brPlaying = false;
+      }
+      renderBridge();
+      if (brPlaying) rafId = requestAnimationFrame(stepFrame);
+      else { rafId = 0; updatePlayButtons(); }
+      return;
+    }
+    rafId = 0;
+    updatePlayButtons();
+  }
+
+  function startLoop() {
+    lastTs = 0;
+    if (!rafId) rafId = requestAnimationFrame(stepFrame);
+    updatePlayButtons();
+  }
+
+  function switchTab(idx) {
+    if (idx === activeTab) return;
+    stopAllAnim();
+    activeTab = idx;
+    document.querySelectorAll('.gw-tab').forEach(b => b.classList.toggle('on', Number(b.dataset.tab) === idx));
+    document.querySelectorAll('.gw-pane').forEach((p, i) => p.classList.toggle('on', i === idx));
+    document.querySelectorAll('.ctl-group').forEach((g, i) => g.classList.toggle('on', i === idx));
+    if (idx === 0) { renderBubbleTube(); renderBubbleChartAndTable(); }
+    else if (idx === 1) renderTab2();
+    else renderBridge();
+    updatePlayButtons();
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  document.querySelectorAll('.gw-tab').forEach(b => {
+    b.addEventListener('click', () => switchTab(Number(b.dataset.tab)));
+  });
+
+  // Tab 1
+  document.getElementById('btnPlay0').addEventListener('click', () => {
+    const p = BUBBLE_PRESETS[bpKey];
+    const maxB = p.preTime + p.times[4];
+    if (bPlaying) { stopAllAnim(); return; }
+    if (bPhaseTime >= maxB - 0.01) bPhaseTime = 0;
+    bPlaying = true;
+    startLoop();
+  });
+  document.getElementById('btnReset0').addEventListener('click', () => {
+    stopAllAnim();
+    bPhaseTime = 0;
+    bFlashIdx = -1;
+    rev0Open = false;
+    renderRev0();
+    renderBubbleTube();
+    renderBubbleChartAndTable();
+  });
+  document.querySelectorAll('#segBubblePreset .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      stopAllAnim();
+      prevBpKey = bpKey;
+      bpKey = b.dataset.bp;
+      document.querySelectorAll('#segBubblePreset .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      bPhaseTime = 0;
+      renderBubbleTube();
+      renderBubbleChartAndTable();
+      updatePlayButtons();
+    });
+  });
+  document.querySelectorAll('#segLineMode .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      lineMode = b.dataset.lmode;
+      document.querySelectorAll('#segLineMode .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      renderBubbleChartAndTable();
+    });
+  });
+  document.querySelectorAll('#segTblMode .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      tblMode = b.dataset.tmode;
+      document.querySelectorAll('#segTblMode .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      renderBubbleChartAndTable();
+    });
+  });
+  document.getElementById('chkCompareSlope').addEventListener('change', renderBubbleChartAndTable);
+  document.getElementById('btnRev0').addEventListener('click', () => { rev0Open = !rev0Open; renderRev0(); });
+
+  // Tab 2
+  document.getElementById('btnPlay1').addEventListener('click', () => {
+    if (cPlaying) { stopAllAnim(); return; }
+    if (cTime >= 5.99) cTime = 0;
+    cPlaying = true;
+    startLoop();
+  });
+  document.getElementById('btnReset1').addEventListener('click', () => {
+    stopAllAnim();
+    cTime = 6.0;
+    renderTab2();
+  });
+  document.querySelectorAll('#segCarMode .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      stopAllAnim();
+      cmKey = b.dataset.cm;
+      document.querySelectorAll('#segCarMode .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      cTime = 0;
+      cPlaying = true;
+      renderTab2();
+      startLoop();
+    });
+  });
+  document.getElementById('chkGhost4').addEventListener('change', renderTab2);
+
+  // Tab 3
+  document.getElementById('btnPlay2').addEventListener('click', () => {
+    if (brPlaying) { stopAllAnim(); return; }
+    if (brProg >= 0.99) brProg = 0;
+    brPlaying = true;
+    startLoop();
+  });
+  document.getElementById('btnReset2').addEventListener('click', () => {
+    stopAllAnim();
+    brProg = 0;
+    renderBridge();
+    updatePlayButtons();
+  });
+  document.querySelectorAll('#segBridgeMode .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      stopAllAnim();
+      brMode = b.dataset.bm;
+      document.querySelectorAll('#segBridgeMode .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      if (brScene === 'yangzhou') {
+        brScene = 'zhengqiao';
+        document.querySelectorAll('#brSceneBtns .gw-btn').forEach((x, idx) => x.classList.toggle('on', idx === 0));
+        document.getElementById('brSlidersWrap').style.display = 'block';
+      }
+      brProg = 0;
+      brPlaying = true;
+      renderBridge();
+      startLoop();
+    });
+  });
+  document.querySelectorAll('#brSceneBtns .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      stopAllAnim();
+      brScene = b.dataset.bscene;
+      document.querySelectorAll('#brSceneBtns .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      if (brScene === 'zhengqiao') {
+        brL = 1572; trL = 428; brSpeed = 20;
+        document.getElementById('brSlidersWrap').style.display = 'block';
+      } else if (brScene === 'quanqiao') {
+        brL = 6772; trL = 400; brSpeed = 60;
+        document.getElementById('brSlidersWrap').style.display = 'none';
+      } else {
+        document.getElementById('brSlidersWrap').style.display = 'none';
+      }
+      document.getElementById('slBridgeL').value = Math.min(3000, brL);
+      document.getElementById('slTrainL').value = trL;
+      document.getElementById('txtBridgeL').textContent = brL + ' m';
+      document.getElementById('txtTrainL').textContent = trL + ' m';
+      brProg = 1.0;
+      renderBridge();
+      updatePlayButtons();
+    });
+  });
+  ['slBridgeL', 'slTrainL'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      stopAllAnim();
+      brL = Number(document.getElementById('slBridgeL').value);
+      trL = Number(document.getElementById('slTrainL').value);
+      if (trL >= brL - 100) trL = brL - 100;
+      document.getElementById('txtBridgeL').textContent = brL + ' m';
+      document.getElementById('txtTrainL').textContent = trL + ' m';
+      brProg = 1.0;
+      renderBridge();
+    });
+  });
+  document.getElementById('btnRev2').addEventListener('click', () => { rev2Open = !rev2Open; renderRev2(); });
+
+  // 顶栏
+  document.getElementById('btnTopReset').addEventListener('click', () => {
+    if (activeTab === 0) document.getElementById('btnReset0').click();
+    else if (activeTab === 1) document.getElementById('btnReset1').click();
+    else document.getElementById('btnReset2').click();
+  });
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '1') switchTab(0);
+    else if (e.key === '2') switchTab(1);
+    else if (e.key === '3') switchTab(2);
+    else if (e.key === ' ') {
+      e.preventDefault();
+      if (activeTab === 0) document.getElementById('btnPlay0').click();
+      else if (activeTab === 1) document.getElementById('btnPlay1').click();
+      else document.getElementById('btnPlay2').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (activeTab === 0) { rev0Open = !rev0Open; renderRev0(); }
+      else if (activeTab === 2) { rev2Open = !rev2Open; renderRev2(); }
+    } else if ((e.key === 'f' || e.key === 'F') && !isEmbed) {
+      document.getElementById('btnFull').click();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAllAnim(); });
+  window.addEventListener('pagehide', stopAllAnim);
+
+  // 支持 ?tab=0|1|2 与 ?demo=done 课堂直达参数
+  const qStr = location.search || '';
+  if (qStr.indexOf('demo=done') !== -1) {
+    const p0 = BUBBLE_PRESETS[bpKey];
+    bPhaseTime = p0.preTime + p0.times[4];
+  }
+  renderRev0();
+  renderBubbleTube();
+  renderBubbleChartAndTable();
+  renderTab2();
+  renderRev2();
+  renderBridge();
+  const mTab = qStr.match(/[?&]tab=([012])/);
+  if (mTab) switchTab(Number(mTab[1]));
+  updatePlayButtons();
+})();
+</script>
+</body>
+</html>

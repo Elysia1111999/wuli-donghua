@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运动的相对性·参照物切换与风洞等效实验室</title>
+<!--
+  母版：M4（三 Tab 递进）+ M1 / M3 组合
+  课题：苏科版八年级上册 5.4 运动的相对性（公开课配套）
+  子实验清单：
+    Tab 1 ① 视角切换·谁在动（站台树木与甲、乙双列车动态场景，一键锁死地面/甲车/乙车视角，配三步判别法实时卡片）
+    Tab 2 ② 相对静止·对接与接力（天舟飞船交会对接天和核心舱 + 4×100 m 接力区交接棒同向同速操控体验）
+    Tab 3 ③ 风洞等效·闯关快诊（左：高空飞行 vs 微型风洞/超高速风洞气流等效替代对照；右：5 道高频反直觉快诊题）
+  快捷键：1/2/3 切换 Tab ｜ Space 开始/暂停运动 ｜ R 揭晓/收起先猜后看 ｜ F 全屏（仅独立态）
+-->
+<style>
+:root{
+  --bg-0:#EEEDE8; --bg-1:#F8F7F3; --bg-stage:#FFFFFF; --bg-sunken:#E7E6E0;
+  --line-1:#D6D4CC; --line-2:#B4B1A6; --ink-1:#1C1F24; --ink-2:#4A4F57; --ink-3:#6B6F76;
+  --accent:#1D5FA6; --accent-hover:#174E8A; --accent-weak:#E6EEF7;
+  --hot:#C2410C; --cold:#0E7490; --danger:#B91C1C; --ok:#15803D; --amber:#B45309; --amber-bg:#FDF3E1;
+  --r-1:4px; --r-2:6px; --r-3:8px;
+}
+*{box-sizing:border-box}
+html,body{
+  height:100%; margin:0; padding:0; overflow:hidden;
+  font-family:"Microsoft YaHei","微软雅黑",system-ui,sans-serif;
+  color:var(--ink-1); background:var(--bg-0);
+  font-size:15px; line-height:1.4;
+  -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums; font-family:Consolas,"Microsoft YaHei",monospace}
+button,input,select{font-family:inherit; font-size:14px; color:var(--ink-1)}
+button:focus-visible,input:focus-visible,select:focus-visible{
+  outline:3px solid var(--accent); outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important; animation:none !important}
+}
+
+.gw-app{
+  height:100vh; width:100%;
+  display:flex; flex-direction:column;
+  padding:8px; gap:8px; overflow:hidden;
+}
+html.is-embedded body{background:var(--bg-stage)}
+html.is-embedded .gw-app{padding:0; gap:0}
+html.is-embedded .gw-top{display:none}
+html.is-embedded .gw-main{border:none; border-radius:0}
+html.is-embedded .gw-ctl{border-radius:0; border-left:none; border-right:none; border-bottom:none}
+html.is-standalone .gw-ctl-tabs{display:none}
+html.is-embedded .gw-ctl-tabs{display:flex}
+
+.gw-top{
+  flex:0 0 46px; height:46px;
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px;
+}
+.gw-title{font-size:18px; font-weight:700; white-space:nowrap}
+.gw-sep{width:1px; height:22px; background:var(--line-1); flex:0 0 1px}
+.gw-sep-strong{width:2px; height:24px; background:var(--line-2); flex:0 0 2px}
+.gw-spacer{flex:1}
+
+.gw-tabs{display:flex; align-items:center; gap:6px}
+.gw-tab{
+  height:36px; padding:0 12px; border:1px solid var(--line-1); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-2); font-size:14px; font-weight:600;
+  cursor:pointer; white-space:nowrap; transition:background 140ms, border-color 140ms, color 140ms;
+}
+@media (hover:hover){ .gw-tab:hover{border-color:var(--line-2); color:var(--ink-1)} }
+.gw-tab.on{background:var(--accent); border-color:var(--accent); color:#FFFFFF}
+
+.gw-btn{
+  min-height:36px; padding:0 11px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); color:var(--ink-1); font-size:14px; font-weight:500;
+  cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  transition:background 140ms, border-color 140ms;
+}
+@media (hover:hover){ .gw-btn:hover{background:var(--bg-1); border-color:var(--ink-3)} }
+.gw-btn:active{background:var(--bg-sunken)}
+.gw-btn.primary{background:var(--accent); border-color:var(--accent); color:#FFFFFF; font-weight:600}
+@media (hover:hover){ .gw-btn.primary:hover{background:var(--accent-hover)} }
+.gw-btn.on{background:var(--accent-weak); border-color:var(--accent); color:var(--accent); font-weight:600}
+.gw-btn.seg{border-radius:0; margin-left:-1px}
+.gw-btn.seg:first-child{border-radius:var(--r-2) 0 0 var(--r-2); margin-left:0}
+.gw-btn.seg:last-child{border-radius:0 var(--r-2) var(--r-2) 0}
+.gw-seg{display:inline-flex; align-items:center}
+
+.gw-main{
+  flex:1; min-height:0; position:relative;
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-3);
+  overflow:hidden; display:flex;
+}
+.gw-pane{display:none; width:100%; height:100%; min-height:0; overflow:hidden; position:relative}
+.gw-pane.on{display:flex; flex-direction:column}
+
+.gw-ctl{
+  flex:0 0 54px; height:54px;
+  display:flex; align-items:center; gap:10px;
+  background:var(--bg-1); border:1px solid var(--line-1); border-radius:var(--r-3);
+  padding:0 12px; overflow:hidden;
+}
+@media (max-height:780px){
+  .gw-ctl{flex:0 0 50px; height:50px; gap:8px; padding:0 10px}
+  .gw-btn,.gw-tab{min-height:34px; height:34px; padding:0 9px; font-size:13px}
+}
+.ctl-group{display:none; align-items:center; gap:8px; flex:1; min-width:0}
+.ctl-group.on{display:flex}
+.ctl-label{font-size:13px; color:var(--ink-2); font-weight:600; white-space:nowrap}
+
+.row-split{flex:1; min-height:0; display:flex; overflow:hidden}
+.stage-flex{flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; background:var(--bg-stage)}
+.side-col{
+  flex:0 0 332px; width:332px; border-left:1px solid var(--line-1);
+  background:var(--bg-1); padding:10px 12px; display:flex; flex-direction:column; gap:8px; overflow:hidden;
+}
+@media (max-height:760px){
+  .side-col{flex:0 0 304px; width:304px; padding:8px 10px; gap:6px}
+}
+
+.card{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:9px 11px;
+}
+.card-h{font-size:14.5px; font-weight:700; color:var(--ink-1); margin:0 0 6px 0; display:flex; align-items:center; justify-content:space-between}
+.step-item{
+  display:flex; align-items:baseline; gap:7px; padding:4px 0; font-size:13.5px; border-bottom:1px dashed var(--line-1);
+}
+.step-item:last-child{border-bottom:none}
+.step-tag{
+  flex:0 0 auto; padding:1px 6px; border-radius:var(--r-1);
+  background:var(--accent-weak); color:var(--accent); font-weight:700; font-size:13px;
+}
+.verdict-box{
+  margin-top:6px; padding:8px 10px; border-radius:var(--r-2);
+  background:var(--accent-weak); border-left:4px solid var(--accent);
+  font-size:14.5px; font-weight:700; color:var(--ink-1);
+}
+.verdict-box.still{background:#E8F3EC; border-left-color:var(--ok); color:var(--ok)}
+.verdict-box.warn{background:#FDF3E1; border-left-color:var(--amber); color:var(--amber)}
+
+.sl-row{display:flex; align-items:center; gap:7px; font-size:13px; color:var(--ink-2); margin-top:4px}
+.sl-row span.lbl{flex:0 0 68px; font-weight:600}
+.sl-row input[type=range]{flex:1; min-width:0; accent-color:var(--accent); cursor:pointer}
+.sl-row span.val{flex:0 0 74px; text-align:right; font-weight:700; color:var(--ink-1); font-family:Consolas,"Microsoft YaHei",monospace}
+
+.gw-reveal-wrap{
+  flex:0 0 auto; padding:6px 10px 8px 10px; background:var(--bg-stage); border-top:1px solid var(--line-1);
+}
+.gw-reveal{
+  min-height:40px; width:100%; border:1px dashed var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-1); color:var(--ink-2);
+  padding:6px 12px; display:flex; align-items:center; justify-content:space-between; gap:10px;
+  cursor:pointer; text-align:left; font-size:14px; font-weight:600;
+}
+.gw-reveal.open{
+  border:1px solid var(--accent); border-left:4px solid var(--accent);
+  background:var(--accent-weak); color:var(--ink-1);
+}
+.gw-reveal-ans{font-weight:700; color:var(--accent)}
+
+/* Tab 3: 左风洞等效 + 右闯关快诊 */
+.t3-grid{
+  flex:1; min-height:0; display:grid; grid-template-columns:1.05fr 0.95fr; gap:10px;
+  padding:10px 12px; background:var(--bg-1); overflow:hidden;
+}
+.t3-col{
+  background:var(--bg-stage); border:1px solid var(--line-1); border-radius:var(--r-2);
+  padding:10px 12px; display:flex; flex-direction:column; min-height:0; overflow:hidden;
+}
+.q-stem{
+  font-size:15px; font-weight:700; color:var(--ink-1); line-height:1.45;
+  padding:8px 10px; background:var(--bg-1); border-radius:var(--r-2); border:1px solid var(--line-1);
+  margin-bottom:8px;
+}
+.q-opts{display:flex; flex-direction:column; gap:6px; flex:1; min-height:0}
+.q-opt{
+  min-height:40px; padding:6px 10px; border:1px solid var(--line-2); border-radius:var(--r-2);
+  background:var(--bg-stage); text-align:left; font-size:14px; cursor:pointer;
+  display:flex; align-items:center; gap:8px; transition:background 120ms, border-color 120ms;
+}
+@media (hover:hover){ .q-opt:hover{background:var(--bg-1)} }
+.q-opt.sel{border-color:var(--accent); background:var(--accent-weak); font-weight:600}
+.q-opt.right{border-color:var(--ok); background:#E8F3EC; color:var(--ok); font-weight:700}
+.q-opt.wrong{border-color:var(--danger); background:#FBEAEA; color:var(--danger); font-weight:600}
+.q-diag{
+  margin-top:8px; padding:8px 10px; border-radius:var(--r-2);
+  font-size:13.5px; line-height:1.42; border:1px solid var(--line-1); background:var(--bg-1); color:var(--ink-2);
+}
+.q-diag.ok{border-color:var(--ok); border-left:4px solid var(--ok); background:#E8F3EC; color:var(--ink-1)}
+.q-diag.err{border-color:var(--danger); border-left:4px solid var(--danger); background:#FBEAEA; color:var(--ink-1)}
+@media (max-height:760px){
+  .t3-grid{padding:6px 10px; gap:8px}
+  .t3-col{padding:8px 10px}
+  .q-stem{font-size:14px; padding:6px 8px; margin-bottom:6px}
+  .q-opt{min-height:34px; padding:4px 8px; font-size:13.5px}
+  .q-diag{margin-top:6px; padding:6px 8px; font-size:13px}
+}
+svg.fill-svg{width:100%; height:100%; display:block; user-select:none; touch-action:none}
+</style>
+</head>
+<body>
+<script>
+(function(){
+  var q = location.search || '';
+  var forceStand = q.indexOf('standalone=1') !== -1;
+  var forceEmbed = q.indexOf('embed=1') !== -1;
+  var inFrame = false;
+  try { inFrame = (window.self !== window.top); } catch(e) { inFrame = true; }
+  var embed = forceEmbed || (!forceStand && inFrame);
+  document.documentElement.classList.add(embed ? 'is-embedded' : 'is-standalone');
+  window.__GW_EMBED__ = embed;
+})();
+</script>
+
+<div class="gw-app">
+  <header class="gw-top">
+    <div class="gw-title">运动的相对性·参照物切换与风洞等效实验室</div>
+    <div class="gw-sep"></div>
+    <nav class="gw-tabs" aria-label="实验切换">
+      <button class="gw-tab on" data-tab="0">① 视角切换·谁在动</button>
+      <button class="gw-tab" data-tab="1">② 相对静止·对接与接力</button>
+      <button class="gw-tab" data-tab="2">③ 风洞等效·闯关快诊</button>
+    </nav>
+    <div class="gw-spacer"></div>
+    <button class="gw-btn" id="btnTopReset">↺ 重置</button>
+    <button class="gw-btn" id="btnFull">⤢ 全屏</button>
+  </header>
+
+  <main class="gw-main">
+    <!-- Tab 1: 参照物视角切换与三步判别法 -->
+    <section class="gw-pane on" id="pane0">
+      <div class="row-split">
+        <div class="stage-flex">
+          <div style="flex:1;min-height:0">
+            <svg class="fill-svg" id="svgRefStage" viewBox="0 0 880 460" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="gw-reveal-wrap">
+            <button class="gw-reveal" id="btnRev0" type="button">
+              <span id="txtRev0">▸ 先猜后看：甲、乙两车都向东开，甲车更快（20 m/s ＞ 12 m/s），坐在甲车里看乙车会往哪边动？</span>
+              <span style="font-size:13px;color:var(--ink-3)">按 R 揭晓</span>
+            </button>
+          </div>
+        </div>
+        <div class="side-col">
+          <div class="card">
+            <div class="card-h">
+              <span>三步判别法（换参照物看同一物体）</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">
+              <span style="font-size:13px;color:var(--ink-2);font-weight:600">研究对象：</span>
+              <div class="gw-seg" id="segTarget">
+                <button class="gw-btn seg" data-tgt="ground">站台树木</button>
+                <button class="gw-btn seg on" data-tgt="carA">甲车</button>
+                <button class="gw-btn seg" data-tgt="carB">乙车</button>
+              </div>
+            </div>
+            <div class="step-item">
+              <span class="step-tag">第1步</span>
+              <span>定对象：<b id="stObj">甲车</b></span>
+            </div>
+            <div class="step-item">
+              <span class="step-tag">第2步</span>
+              <span>选参照物（假定不动）：<b id="stRef">乙车</b></span>
+            </div>
+            <div class="step-item">
+              <span class="step-tag">第3步</span>
+              <span>看相对位置：<b id="stPos">距离不断拉大</b></span>
+            </div>
+            <div class="verdict-box" id="stVerdict">结论：以乙车为参照物，甲车是静止的</div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span>课堂高频情境一键切换</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px" id="refPresets">
+              <button class="gw-btn on" data-rp="p1" style="justify-content:flex-start">（1）图5-33争执：甲停(0)，乙东开(+8)</button>
+              <button class="gw-btn" data-rp="p2" style="justify-content:flex-start">（2）同向同速：甲(+15)、乙(+15)并排</button>
+              <button class="gw-btn" data-rp="p3" style="justify-content:flex-start">（3）同向追超：甲快(+20) 超 乙慢(+12)</button>
+              <button class="gw-btn" data-rp="p4" style="justify-content:flex-start">（4）相向错车：甲东(+15)，乙西(-15)</button>
+            </div>
+            <div class="sl-row">
+              <span class="lbl">甲车对地</span>
+              <input type="range" id="slVA" min="-20" max="25" step="1" value="0">
+              <span class="val" id="txtVA">0 m/s</span>
+            </div>
+            <div class="sl-row">
+              <span class="lbl">乙车对地</span>
+              <input type="range" id="slVB" min="-20" max="25" step="1" value="8">
+              <span class="val" id="txtVB">+8 m/s</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: 相对静止（太空交会对接 + 4x100m 接力交接棒） -->
+    <section class="gw-pane" id="pane1">
+      <div class="row-split">
+        <div class="stage-flex">
+          <div style="flex:1;min-height:0">
+            <svg class="fill-svg" id="svgDockStage" viewBox="0 0 880 460" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div class="gw-reveal-wrap">
+            <button class="gw-reveal" id="btnRev1" type="button">
+              <span id="txtRev1">▸ 先猜后看：只要两个物体的速度大小相等，它们就一定保持相对静止吗？</span>
+              <span style="font-size:13px;color:var(--ink-3)">按 R 揭晓</span>
+            </button>
+          </div>
+        </div>
+        <div class="side-col">
+          <div class="card">
+            <div class="card-h"><span>相对静止双条件操控台</span></div>
+            <div class="step-item">
+              <span class="step-tag">目标速度</span>
+              <span id="dkTargetLbl">天和核心舱：向右 <b>8.0</b> m/s（相对巡航）</span>
+            </div>
+            <div class="step-item">
+              <span class="step-tag">追踪速度</span>
+              <span id="dkChaserLbl">天舟飞船：向右 <b>6.0</b> m/s</span>
+            </div>
+            <div class="step-item">
+              <span class="step-tag">运动方向</span>
+              <span id="dkDirLbl">同向行驶 ✓</span>
+            </div>
+            <div class="sl-row" style="margin-top:8px">
+              <span class="lbl" id="dkSlTitle">追踪速率</span>
+              <input type="range" id="slDockV" min="3.0" max="12.0" step="0.5" value="8.0">
+              <span class="val" id="txtDockV">8.0 m/s</span>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px">
+              <button class="gw-btn" id="btnMatchV" style="flex:1">一键调至同向同速</button>
+              <button class="gw-btn" id="btnOppDir">切换反向错行</button>
+            </div>
+            <div class="verdict-box still" id="dkStatusBox">同向且同速（Δv = 0）：相对位置不变 → 相对静止！</div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span>教材 P142–143 两大应用要点</span></div>
+            <div style="font-size:13.5px;color:var(--ink-2);line-height:1.5" id="dkNoteText">
+              （1）<b>天舟与天和交会对接</b>：对接瞬间两航天器以相同速度同向飞行，彼此处于<b>相对静止</b>状态，稳稳锁紧对接机构。<br>
+              （2）<b>4×100 m 接力赛交接棒</b>：接棒队员在接力区提前助跑，与传棒队员接近<b>同向、同速</b>时交接，既不掉棒又不损失速度！
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: 风洞等效替代 + 公开课闯关快诊 -->
+    <section class="gw-pane" id="pane2">
+      <div class="t3-grid">
+        <div class="t3-col">
+          <div class="card-h">
+            <span>风洞等效原理：静止机身＋高速吹风 ≡ 高空高速穿行</span>
+            <div class="gw-seg" id="segWindMode">
+              <button class="gw-btn seg on" data-wm="both">上下同屏对照</button>
+              <button class="gw-btn seg" data-wm="tunnel">放大看风洞</button>
+            </div>
+          </div>
+          <div style="flex:1;min-height:0">
+            <svg class="fill-svg" id="svgWind" viewBox="0 0 580 370" preserveAspectRatio="xMidYMid meet"></svg>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;padding-top:6px;border-top:1px solid var(--line-1)">
+            <span class="ctl-label">气流相对速度：</span>
+            <input type="range" id="slWindV" min="1" max="3" step="1" value="2" style="flex:1;accent-color:var(--accent)">
+            <span class="num" id="txtWindV" style="font-size:14px;font-weight:700;color:var(--cold)">高速档（机翼飘带后扬角相等）</span>
+          </div>
+        </div>
+
+        <div class="t3-col">
+          <div class="card-h">
+            <span id="qHeader">反直觉闯关快诊（第 1 / 5 题）</span>
+            <div style="display:flex;gap:6px">
+              <button class="gw-btn" id="btnPrevQ" style="min-height:30px;padding:0 9px">上一题</button>
+              <button class="gw-btn" id="btnNextQ" style="min-height:30px;padding:0 9px">下一题</button>
+            </div>
+          </div>
+          <div class="q-stem" id="qStem"></div>
+          <div class="q-opts" id="qOpts"></div>
+          <div class="q-diag" id="qDiag">点击上方选项立即诊断思维盲点。</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gw-ctl">
+    <div class="gw-ctl-tabs gw-tabs">
+      <button class="gw-tab on" data-tab="0">① 视角切换</button>
+      <button class="gw-tab" data-tab="1">② 相对静止</button>
+      <button class="gw-tab" data-tab="2">③ 风洞与快诊</button>
+      <div class="gw-sep-strong"></div>
+    </div>
+
+    <!-- Tab 1 控制条 -->
+    <div class="ctl-group on" id="ctl0">
+      <button class="gw-btn primary" id="btnPlay0">⏸ 暂停</button>
+      <button class="gw-btn" id="btnReset0">↺ 重置位置</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">锁定参照物视角：</span>
+      <div class="gw-seg" id="segRefCam">
+        <button class="gw-btn seg" data-cam="ground">以地面（站台树木）为参照物</button>
+        <button class="gw-btn seg" data-cam="carA">以甲车为参照物</button>
+        <button class="gw-btn seg on" data-cam="carB">以乙车为参照物</button>
+      </div>
+    </div>
+
+    <!-- Tab 2 控制条 -->
+    <div class="ctl-group" id="ctl1">
+      <button class="gw-btn primary" id="btnPlay1">⏸ 暂停</button>
+      <button class="gw-btn" id="btnReset1">↺ 重新接近</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">应用情境：</span>
+      <div class="gw-seg" id="segDockScene">
+        <button class="gw-btn seg on" data-ds="space">天舟与天和太空交会对接</button>
+        <button class="gw-btn seg" data-ds="relay">4×100 m 接力区交接棒</button>
+      </div>
+    </div>
+
+    <!-- Tab 3 控制条 -->
+    <div class="ctl-group" id="ctl2">
+      <button class="gw-btn primary" id="btnPlay2">⏸ 暂停气流</button>
+      <div class="gw-sep"></div>
+      <span class="ctl-label">快捷题号：</span>
+      <div class="gw-seg" id="segQuizJump">
+        <button class="gw-btn seg on" data-qi="0">1 列车争执</button>
+        <button class="gw-btn seg" data-qi="1">2 云行月驰</button>
+        <button class="gw-btn seg" data-qi="2">3 自动扶梯</button>
+        <button class="gw-btn seg" data-qi="3">4 双车树木三解</button>
+        <button class="gw-btn seg" data-qi="4">5 顺风骑车飘旗</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const isEmbed = !!window.__GW_EMBED__;
+  let activeTab = 0;
+  let rafId = 0;
+  let lastTs = 0;
+
+  /* ==================== Tab 1: 视角锁定切换 ==================== */
+  let vA = 0;   // 甲车对地速度 m/s（向右为正，即向东）
+  let vB = 8;   // 乙车对地速度 m/s
+  let camRef = 'carB'; // ground | carA | carB
+  let tgtObj = 'carA'; // ground | carA | carB
+  let xGround = 0, xCarA = 0, xCarB = 0;
+  let t0Playing = false;
+  let rev0Open = false;
+
+  function camVel() {
+    if (camRef === 'carA') return vA;
+    if (camRef === 'carB') return vB;
+    return 0;
+  }
+
+  function wrapMod(v, period) {
+    return ((v % period) + period) % period;
+  }
+
+  function renderRefStage() {
+    const svg = document.getElementById('svgRefStage');
+    const vc = camVel();
+    // 摄像机坐标原点锁在当前参照物上
+    const camX = camRef === 'ground' ? xGround : (camRef === 'carA' ? xCarA : xCarB);
+
+    let h = '';
+    // 顶部当前锁定视角横幅
+    const camNames = { ground: '地面（站台树木）', carA: '甲车（深蓝车）', carB: '乙车（热橙车）' };
+    h += `<rect x="18" y="14" width="844" height="40" rx="6" fill="#E6EEF7" stroke="#1D5FA6"/>`;
+    h += `<text x="32" y="39" font-size="14.5" font-weight="700" fill="#1D5FA6">已锁死参照物：【${camNames[camRef]}】（假定它在中央不动，观察其余物体位置变化）</text>`;
+    // 东/西方位标
+    h += `<text x="846" y="39" text-anchor="end" font-size="14" font-weight="700" fill="#4A4F57">← 西（左）｜东（右）→</text>`;
+
+    // 1) 站台与树木层（周期循环平铺，使长时观察不断景）
+    const relGround = (xGround - camX) * 14; // 1 m = 14 px
+    h += `<rect x="18" y="72" width="844" height="94" rx="4" fill="#F8F7F3" stroke="#D6D4CC"/>`;
+    const treePeriod = 220;
+    for (let k = -2; k <= 5; k++) {
+      const tx = wrapMod(relGround + k * treePeriod, treePeriod * 5) - treePeriod;
+      if (tx > -40 && tx < 900) {
+        // 树与站牌
+        h += `<rect x="${(tx - 4).toFixed(1)}" y="122" width="8" height="28" fill="#6B6F76"/>`;
+        h += `<circle cx="${tx.toFixed(1)}" cy="108" r="19" fill="#E8F3EC" stroke="#15803D" stroke-width="2"/>`;
+        if ((k + 10) % 2 === 0) {
+          h += `<rect x="${(tx + 58).toFixed(1)}" y="96" width="84" height="32" rx="4" fill="#FFFFFF" stroke="#1C1F24" stroke-width="1.5"/>`;
+          h += `<line x1="${(tx + 100).toFixed(1)}" y1="128" x2="${(tx + 100).toFixed(1)}" y2="152" stroke="#1C1F24" stroke-width="2"/>`;
+          h += `<text x="${(tx + 100).toFixed(1)}" y="117" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1C1F24">站台路牌</text>`;
+        }
+      }
+    }
+    if (camRef === 'ground') {
+      h += `<rect x="366" y="76" width="148" height="24" rx="4" fill="#15803D"/>`;
+      h += `<text x="440" y="93" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">参照物：锁死不动</text>`;
+    } else {
+      const vgRel = 0 - vc;
+      if (vgRel !== 0) {
+        const dirTxt = vgRel > 0 ? `相对向东（右）运动 ${Math.abs(vgRel)} m/s →` : `← 相对向西（左）倒退 ${Math.abs(vgRel)} m/s`;
+        h += `<rect x="28" y="78" width="268" height="24" rx="4" fill="#FFFFFF" stroke="#15803D"/>`;
+        h += `<text x="162" y="95" text-anchor="middle" font-size="13" font-weight="700" fill="#15803D">树木站牌：${dirTxt}</text>`;
+      }
+    }
+
+    // 2) 甲车轨道（中道）与乙车轨道（下道）
+    drawTrainTrack(206, '甲车', '#1D5FA6', '#E6EEF7', xCarA, vA, camX, vc, camRef === 'carA');
+    drawTrainTrack(336, '乙车', '#C2410C', '#FCEEE8', xCarB, vB, camX, vc, camRef === 'carB');
+
+    function drawTrainTrack(yTop, name, mainCol, weakCol, xObj, vObj, cX, cV, isLocked) {
+      // 枕木
+      h += `<line x1="18" y1="${yTop + 78}" x2="862" y2="${yTop + 78}" stroke="#4A4F57" stroke-width="3"/>`;
+      const slpOff = wrapMod((xGround - cX) * 14, 40);
+      for (let sx = slpOff - 40; sx < 880; sx += 40) {
+        if (sx > 16 && sx < 856) {
+          h += `<line x1="${sx.toFixed(1)}" y1="${yTop + 78}" x2="${(sx - 6).toFixed(1)}" y2="${yTop + 88}" stroke="#8A8F98" stroke-width="3"/>`;
+        }
+      }
+      // 列车X位置（锁定时恒在中央 440；未锁定时循环经过视窗）
+      let cx = 440;
+      if (!isLocked) {
+        const raw = (xObj - cX) * 14;
+        cx = wrapMod(raw + 520, 1040) - 80;
+      }
+      const w = 250;
+      const lx = cx - w / 2;
+      h += `<rect x="${lx.toFixed(1)}" y="${yTop + 16}" width="${w}" height="54" rx="8" fill="${mainCol}"/>`;
+      for (let i = 0; i < 4; i++) {
+        const wx = lx + 20 + i * 56;
+        h += `<rect x="${wx.toFixed(1)}" y="${yTop + 26}" width="40" height="22" rx="3" fill="${weakCol}"/>`;
+      }
+      // 乘客头像示意
+      h += `<circle cx="${(lx + 152).toFixed(1)}" cy="${yTop + 39}" r="6" fill="${mainCol}"/>`;
+      h += `<text x="${cx.toFixed(1)}" y="${yTop + 64}" text-anchor="middle" font-size="14" font-weight="700" fill="#FFFFFF">${name}（对地 ${vObj >= 0 ? '+' : ''}${vObj} m/s）</text>`;
+      // 轮子
+      h += `<circle cx="${(lx + 46).toFixed(1)}" cy="${yTop + 73}" r="6" fill="#1C1F24"/>`;
+      h += `<circle cx="${(lx + 204).toFixed(1)}" cy="${yTop + 73}" r="6" fill="#1C1F24"/>`;
+
+      if (isLocked) {
+        h += `<rect x="${(cx - 76).toFixed(1)}" y="${yTop - 12}" width="152" height="24" rx="4" fill="${mainCol}"/>`;
+        h += `<text x="${cx.toFixed(1)}" y="${yTop + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#FFFFFF">参照物：锁死不动</text>`;
+      } else {
+        const relV = vObj - cV;
+        const badgeTxt = relV === 0
+          ? '相对位置不变（相对静止）'
+          : (relV > 0 ? `相对向东（右） ${relV} m/s →` : `← 相对向西（左） ${Math.abs(relV)} m/s`);
+        const bx = Math.max(26, Math.min(640, cx - 105));
+        h += `<rect x="${bx.toFixed(1)}" y="${yTop - 12}" width="210" height="24" rx="4" fill="#FFFFFF" stroke="${mainCol}" stroke-width="1.5"/>`;
+        h += `<text x="${(bx + 105).toFixed(1)}" y="${yTop + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="${mainCol}">${badgeTxt}</text>`;
+      }
+    }
+
+    svg.innerHTML = h;
+    updateStepCard();
+  }
+
+  function updateStepCard() {
+    const names = { ground: '站台树木', carA: '甲车', carB: '乙车' };
+    const vels = { ground: 0, carA: vA, carB: vB };
+    document.getElementById('stObj').textContent = names[tgtObj];
+    document.getElementById('stRef').textContent = names[camRef];
+    const vbox = document.getElementById('stVerdict');
+
+    if (tgtObj === camRef) {
+      document.getElementById('stPos').textContent = '不能选研究对象自身作参照物！';
+      vbox.className = 'verdict-box warn';
+      vbox.textContent = '提示：参照物必须选研究对象以外的其他物体（请换选上方研究对象）';
+      return;
+    }
+    const dv = vels[tgtObj] - vels[camRef];
+    if (dv === 0) {
+      document.getElementById('stPos').textContent = '相对位置没有发生改变（Δv = 0）';
+      vbox.className = 'verdict-box still';
+      vbox.textContent = `结论：以${names[camRef]}为参照物，${names[tgtObj]}是【静止】的！`;
+    } else {
+      const dir = dv > 0 ? '向东（向右）' : '向西（向左）';
+      document.getElementById('stPos').textContent = `位置不断改变（每秒${dir}偏移 ${Math.abs(dv)} m）`;
+      vbox.className = 'verdict-box';
+      vbox.textContent = `结论：以${names[camRef]}为参照物，${names[tgtObj]}正在${dir}运动！`;
+    }
+  }
+
+  function renderRev0() {
+    const btn = document.getElementById('btnRev0');
+    const txt = document.getElementById('txtRev0');
+    btn.classList.toggle('open', rev0Open);
+    if (rev0Open) {
+      txt.innerHTML = '<span class="gw-reveal-ans">结论：向西（向后）退！因为甲车更快，乙车被甲车甩在后面，以甲车为参照物，乙车向后退！</span>';
+    } else {
+      txt.textContent = '▸ 先猜后看：甲、乙两车都向东开，甲车更快（20 m/s ＞ 12 m/s），坐在甲车里看乙车会往哪边动？';
+    }
+  }
+
+  /* ==================== Tab 2: 相对静止（对接与接力） ==================== */
+  let dkScene = 'space'; // space | relay
+  let vTarget = 8.0;
+  let vChaser = 8.0;
+  let chaserDir = 1; // 1 同向向右, -1 反向向左
+  let dkGap = 0;     // px offset from ideal docking spot
+  let dkStarsX = 0;
+  let t1Playing = false;
+  let rev1Open = false;
+
+  function renderDockStage() {
+    const svg = document.getElementById('svgDockStage');
+    const actualV = chaserDir * vChaser;
+    const dv = actualV - vTarget;
+
+    document.getElementById('dkTargetLbl').innerHTML = dkScene === 'space'
+      ? `天和核心舱：向右 <b>${vTarget.toFixed(1)}</b> m/s（相对轨道段）`
+      : `传棒队员（甲）：向右冲刺 <b>${vTarget.toFixed(1)}</b> m/s`;
+    document.getElementById('dkChaserLbl').innerHTML = (dkScene === 'space' ? '天舟货运飞船：' : '接棒队员（乙）：')
+      + (chaserDir > 0 ? '向右 ' : '向左（反向！）') + `<b>${vChaser.toFixed(1)}</b> m/s`;
+    document.getElementById('dkDirLbl').textContent = chaserDir > 0 ? '同向运动 ✓' : '方向相反 ✕（距离剧烈变化！）';
+
+    const sbox = document.getElementById('dkStatusBox');
+    if (chaserDir < 0) {
+      sbox.className = 'verdict-box warn';
+      sbox.textContent = `速率虽可相等，但方向相反（相对速度 ${Math.abs(dv).toFixed(1)} m/s）→ 绝不能相对静止！`;
+    } else if (Math.abs(dv) < 0.05) {
+      sbox.className = 'verdict-box still';
+      sbox.textContent = dkScene === 'space'
+        ? '同向且同速（Δv = 0）：相对静止 → 对接锁扣平稳咬合！'
+        : '同向且同速（Δv = 0）：相对静止 → 接力棒稳稳递入掌心！';
+    } else if (dv > 0) {
+      sbox.className = 'verdict-box warn';
+      sbox.textContent = `后方更快（快 ${dv.toFixed(1)} m/s）：正在追近，注意撞击或超区风险！`;
+    } else {
+      sbox.className = 'verdict-box';
+      sbox.textContent = `后方偏慢（慢 ${Math.abs(dv).toFixed(1)} m/s）：距离越拉越远，无法完成对接/交棒！`;
+    }
+
+    let h = '';
+    const isSynced = (chaserDir > 0 && Math.abs(dv) < 0.05);
+
+    if (dkScene === 'space') {
+      // 浅色实验台太空视窗（深空蓝灰内框 + 移动地球云层基准点，零渐变）
+      h += `<rect x="18" y="16" width="844" height="424" rx="8" fill="#F8F7F3" stroke="#D6D4CC"/>`;
+      // 下方地表参照带（向左滑过证明两者都在对地高速运动！）
+      h += `<rect x="18" y="366" width="844" height="74" rx="0" fill="#E3F0F5" stroke="#D6D4CC"/>`;
+      for (let i = -1; i <= 5; i++) {
+        const cx = wrapMod(dkStarsX + i * 190, 950) - 60;
+        h += `<rect x="${cx.toFixed(1)}" y="390" width="90" height="22" rx="11" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.5"/>`;
+      }
+      h += `<text x="36" y="428" font-size="13.5" font-weight="700" fill="#0E7490">← 下方地球景物持续后退（证明两航天器都在相对地球高速飞行！）</text>`;
+
+      // 天和核心舱（右侧目标，x = 580）
+      const tx = 580, ty = 210;
+      // 太阳翼
+      h += `<rect x="${tx + 15}" y="${ty - 108}" width="26" height="80" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="2"/>`;
+      h += `<rect x="${tx + 15}" y="${ty + 28}" width="26" height="80" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="2"/>`;
+      // 舱体与对接口
+      h += `<rect x="${tx - 55}" y="${ty - 28}" width="165" height="56" rx="8" fill="#FFFFFF" stroke="#1C1F24" stroke-width="2.2"/>`;
+      h += `<rect x="${tx - 70}" y="${ty - 14}" width="15" height="28" fill="#0E7490" stroke="#1C1F24" stroke-width="1.8"/>`;
+      h += `<text x="${tx + 30}" y="${ty + 5}" text-anchor="middle" font-size="15" font-weight="700" fill="#1C1F24">天和核心舱</text>`;
+
+      // 天舟飞船（左侧追踪者）
+      const cx = Math.max(120, Math.min(485, 455 + dkGap));
+      h += `<rect x="${(cx - 55).toFixed(1)}" y="${ty - 92}" width="22" height="66" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="2"/>`;
+      h += `<rect x="${(cx - 55).toFixed(1)}" y="${ty + 26}" width="22" height="66" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="2"/>`;
+      h += `<rect x="${(cx - 110).toFixed(1)}" y="${ty - 24}" width="120" height="48" rx="6" fill="#1D5FA6"/>`;
+      // 对接杆（朝右或反向朝左）
+      if (chaserDir > 0) {
+        h += `<rect x="${(cx + 10).toFixed(1)}" y="${ty - 9}" width="16" height="18" fill="#C2410C"/>`;
+      } else {
+        h += `<rect x="${(cx - 126).toFixed(1)}" y="${ty - 9}" width="16" height="18" fill="#B91C1C"/>`;
+      }
+      h += `<text x="${(cx - 50).toFixed(1)}" y="${ty + 5}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#FFFFFF">天舟飞船</text>`;
+
+      // 间距标尺
+      const distM = Math.max(0, ((tx - 70) - (cx + 26)) * 0.15).toFixed(1);
+      h += `<line x1="${(cx + 26).toFixed(1)}" y1="${ty}" x2="${tx - 70}" y2="${ty}" stroke="${isSynced ? '#15803D' : '#C2410C'}" stroke-width="2" stroke-dasharray="6 5"/>`;
+      const badgeCol = isSynced ? '#15803D' : '#C2410C';
+      const badgeBg = isSynced ? '#E8F3EC' : '#FDF3E1';
+      const msg = isSynced ? `同向同速 · 相对静止（间距恒定 ${distM} m，可平稳锁定！）` : `相对速度 Δv = ${dv >= 0 ? '+' : ''}${dv.toFixed(1)} m/s ｜ 当前间距 ${distM} m`;
+      h += `<rect x="210" y="34" width="460" height="36" rx="6" fill="${badgeBg}" stroke="${badgeCol}" stroke-width="1.5"/>`;
+      h += `<text x="440" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="${badgeCol}">${msg}</text>`;
+    } else {
+      // 4x100m 接力跑道场景
+      h += `<rect x="18" y="16" width="844" height="424" rx="8" fill="#FFFFFF" stroke="#D6D4CC"/>`;
+      h += `<rect x="18" y="250" width="844" height="110" fill="#FCEEE8" stroke="#C2410C" stroke-width="1.5"/>`;
+      for (let i = -1; i <= 6; i++) {
+        const lx = wrapMod(dkStarsX * 1.4 + i * 160, 960) - 60;
+        h += `<line x1="${lx.toFixed(1)}" y1="250" x2="${lx.toFixed(1)}" y2="360" stroke="#C2410C" stroke-width="2" stroke-dasharray="8 6"/>`;
+      }
+      h += `<text x="440" y="392" text-anchor="middle" font-size="14.5" font-weight="700" fill="#4A4F57">30 m 接力区跑道标线持续后退（两队员都在高速奔跑中完成交接棒！）</text>`;
+
+      // 传棒人（后方左 x = cx）与接棒人（前方右 x = 540）
+      const frontX = 530;
+      const backX = Math.max(150, Math.min(475, 445 + dkGap));
+      drawRunner(backX, 245, '#1D5FA6', '传棒甲', true, chaserDir);
+      drawRunner(frontX, 245, '#0E7490', '接棒乙', false, 1);
+
+      const gapM = Math.max(0.4, (frontX - backX) * 0.02).toFixed(1);
+      const okRelay = isSynced && (frontX - backX) < 115;
+      const col = isSynced ? '#15803D' : '#B45309';
+      const bg = isSynced ? '#E8F3EC' : '#FDF3E1';
+      const txt = isSynced
+        ? (okRelay ? '同向同速 · 相对静止：稳稳递棒，零速度损失！' : `已同向同速（间距 ${gapM} m），可微调靠近至伸手距离交棒`)
+        : `两人存在速度差（Δv = ${dv.toFixed(1)} m/s）→ 易掉棒或被迫减速！`;
+      h += `<rect x="190" y="34" width="500" height="36" rx="6" fill="${bg}" stroke="${col}" stroke-width="1.5"/>`;
+      h += `<text x="440" y="57" text-anchor="middle" font-size="15" font-weight="700" fill="${col}">${txt}</text>`;
+    }
+
+    function drawRunner(x, yFoot, col, lbl, hasBaton, dir) {
+      h += `<circle cx="${x.toFixed(1)}" cy="${yFoot - 78}" r="13" fill="${col}"/>`;
+      h += `<line x1="${x.toFixed(1)}" y1="${yFoot - 64}" x2="${x.toFixed(1)}" y2="${yFoot - 28}" stroke="${col}" stroke-width="5" stroke-linecap="round"/>`;
+      h += `<line x1="${x.toFixed(1)}" y1="${yFoot - 28}" x2="${(x - 16 * dir).toFixed(1)}" y2="${yFoot}" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>`;
+      h += `<line x1="${x.toFixed(1)}" y1="${yFoot - 28}" x2="${(x + 18 * dir).toFixed(1)}" y2="${yFoot - 6}" stroke="${col}" stroke-width="4.5" stroke-linecap="round"/>`;
+      // 手臂
+      h += `<line x1="${x.toFixed(1)}" y1="${yFoot - 54}" x2="${(x + 26 * dir).toFixed(1)}" y2="${yFoot - 48}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+      if (hasBaton) {
+        h += `<line x1="${(x + 24 * dir).toFixed(1)}" y1="${yFoot - 54}" x2="${(x + 44 * dir).toFixed(1)}" y2="${yFoot - 44}" stroke="#C2410C" stroke-width="5" stroke-linecap="round"/>`;
+      } else {
+        h += `<line x1="${x.toFixed(1)}" y1="${yFoot - 54}" x2="${(x - 24).toFixed(1)}" y2="${yFoot - 46}" stroke="${col}" stroke-width="4" stroke-linecap="round"/>`;
+      }
+      h += `<text x="${x.toFixed(1)}" y="${yFoot - 98}" text-anchor="middle" font-size="14" font-weight="700" fill="${col}">${lbl}</text>`;
+    }
+
+    svg.innerHTML = h;
+  }
+
+  function renderRev1() {
+    const btn = document.getElementById('btnRev1');
+    const txt = document.getElementById('txtRev1');
+    btn.classList.toggle('open', rev1Open);
+    if (rev1Open) {
+      txt.innerHTML = '<span class="gw-reveal-ans">结论：不一定！如果方向相反（如迎面错车），距离会迅速改变；必须同时满足【同向、同速】才相对静止！</span>';
+    } else {
+      txt.textContent = '▸ 先猜后看：只要两个物体的速度大小相等，它们就一定保持相对静止吗？';
+    }
+  }
+
+  /* ==================== Tab 3: 风洞等效 + 5题闯关快诊 ==================== */
+  let windMode = 'both'; // both | tunnel
+  let windLevel = 2;     // 1 2 3
+  let windPhase = 0.35;
+  let t2Playing = false;
+
+  const QUIZ_DATA = [
+    {
+      stem: '1. 甲、乙两列火车并排停在站台上。小红坐在乙车内看向甲车，突然觉得自己乘坐的乙车开动了；可再看站台牌，发现乙车其实没动！小红刚才觉得“乙车开了”所选的参照物是（　　）',
+      opts: ['A. 站台上的路牌', 'B. 旁边反向开动的甲车', 'C. 乙车内的座椅', 'D. 站台地面'],
+      ans: 1,
+      diagOk: '判断准确！研究对象是乙车，乙车相对站台静止，只有以开始移动的【甲车】为参照物，乙车的位置才发生了改变。',
+      diagErr: '再按三步法核对：研究对象是乙车；乙车与站台、座椅的位置都没变，只有相对旁边开动的【甲车】位置变了，故选 B。'
+    },
+    {
+      stem: '2. 古诗云：“满眼风波多闪烁，看山恰似走来迎；仔细看山山不动，是船行。”以及“游云西行，而谓月之东驰”。其中“看山走来迎”和“月之东驰”所选的参照物分别是（　　）',
+      opts: ['A. 河岸、地面', 'B. 行船、向西飘的云', 'C. 山峰、月亮', 'D. 河岸、向西飘的云'],
+      ans: 1,
+      diagOk: '完全正确！坐在船上看山迎面走来，是以【行船】为参照物；云向西飘时假定【云】不动，月亮相对云就在向东飞驰！',
+      diagErr: '记住“不能选研究对象自己当参照物”：看山在动，是山相对【船】位置变了；看月亮向东驰，是月亮相对【西行游云】向东偏移，故选 B。'
+    },
+    {
+      stem: '3. 商场里小明站在匀速上升的自动扶梯台阶上不动。在扶梯上升过程中，下列说法正确的是（　　）',
+      opts: ['A. 以扶梯台阶为参照物，小明是运动的', 'B. 以商场一楼地面为参照物，小明是静止的', 'C. 以随他一起上升的书包为参照物，小明是静止的', 'D. 无论选什么物体为参照物，小明都是运动的'],
+      ans: 2,
+      diagOk: '答对了！小明与背着的书包（及脚下台阶）同向、同速上升，相对位置不变，保持相对静止；相对一楼地面位置升高，是运动的。',
+      diagErr: '抓住相对位置：小明与台阶、书包同向同速 → 相对静止；与商场地面距离越来越远 → 相对运动。证明运动和静止具有相对性，故选 C。'
+    },
+    {
+      stem: '4.【经典易错】在南北方向的平直公路上，乙车内乘客看到路边树木向南运动，同时看到甲车也向南运动。若以地面为参照物，甲车的运动情况有几种可能？（　　）',
+      opts: ['A. 一定向南运动（只有1种）', 'B. 静止或向南运动（2种）', 'C. 静止、向南运动，或向北运动但比乙车慢（共3种可能！）', 'D. 一定向北运动且比乙车快'],
+      ans: 2,
+      diagOk: '高手破局！先由“树木向南”破译真身：乙车一定【向北】开！乙看甲向南退，只要甲没有追上乙（①甲停在原地 ②甲向南开 ③甲也向北开但速度比乙慢），都会被乙车甩在南边！共 3 种可能！',
+      diagErr: '分两步破案：①树不动，乙看树向南 → 乙车一定在【向北】开！②乙看甲也向南退，不仅甲静止、向南开满足，哪怕甲也向北开但比乙慢（如乙北15、甲北8），甲照样被乙甩向南边！共 3 种可能，选 C。'
+    },
+    {
+      stem: '5.【撤情境快测】今天刮东风（风从东往西吹，风速 4 m/s）。小明骑自行车在平直路上向西顺风骑行，车速达到 7 m/s（比风更快！），此时固定在车把上的小旗子会向哪边飘？（　　）',
+      opts: ['A. 向西飘（顺着东风飘）', 'B. 自然下垂不动', 'C. 向东飘（车比西吹的风更快，以车为参照物空气相对向东吹！）', 'D. 忽东忽西'],
+      ans: 2,
+      diagOk: '彻悟相对运动！风向西 4 m/s，车向西 7 m/s（车比风快 3 m/s）→ 以自行车为参照物，空气反而以 3 m/s 向东迎面扑来，把小旗吹向【东】！',
+      diagErr: '用三步法算相对风向：空气向西 4 m/s，车向西 7 m/s。若车速恰好 4 m/s 则同向同速小旗自然下垂；现车速 7 m/s 比风还快，车追着前面的空气撞上去，小旗一定向后（即向东）飘！选 C。'
+    }
+  ];
+
+  let qIdx = 0;
+  let qAnswered = {}; // qIdx -> chosenOpt
+
+  function renderWind() {
+    const svg = document.getElementById('svgWind');
+    const ribbonLift = windLevel === 1 ? 8 : (windLevel === 2 ? 2 : -3); // 速度越大飘带越平直后扬
+    const labels = ['低速档（飘带微扬）', '高速档（机翼飘带后扬角完全一致）', '超高速档（模拟 JF-22 激波风洞等效气流）'];
+    document.getElementById('txtWindV').textContent = labels[windLevel - 1];
+
+    let h = '';
+    if (windMode === 'both') {
+      // 上半：高空真实飞行（空气静止，飞机向左飞）
+      h += `<rect x="10" y="8" width="560" height="168" rx="6" fill="#F8F7F3" stroke="#D6D4CC"/>`;
+      h += `<text x="24" y="30" font-size="14" font-weight="700" fill="#1D5FA6">（1）高空真飞：空气对地静止，飞机向左高速穿行（以飞机为参照物，空气向右扑来）</text>`;
+      // 静止空气云点向右相对退？这里按地面视角画移动飞机 + 静止空气点，或画等效参照：飞机向左动
+      const planeX = 450 - wrapMod(windPhase * 90, 340);
+      for (let gx = 40; gx <= 540; gx += 70) {
+        h += `<circle cx="${gx}" cy="76" r="3" fill="#0E7490"/>`;
+        h += `<circle cx="${gx + 25}" cy="136" r="3" fill="#0E7490"/>`;
+      }
+      drawPlane(planeX, 102, ribbonLift, '#1D5FA6');
+      h += `<text x="${planeX.toFixed(1)}" y="160" text-anchor="middle" font-size="13" font-weight="700" fill="#1D5FA6">← 飞机对地向左飞行 v</text>`;
+
+      // 下半：风洞实验（飞机固定，吹风机向右吹高速气流）
+      h += `<rect x="10" y="192" width="560" height="170" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.6"/>`;
+      h += `<text x="24" y="214" font-size="14" font-weight="700" fill="#0E7490">（2）风洞实验：飞机模型固定不动，高速气流向右吹过机身（受力与真飞完全等效！）</text>`;
+      drawTunnelBody(282, 130, ribbonLift);
+    } else {
+      h += `<rect x="10" y="10" width="560" height="350" rx="6" fill="#FFFFFF" stroke="#0E7490" stroke-width="1.8"/>`;
+      h += `<text x="24" y="36" font-size="15" font-weight="700" fill="#0E7490">桌面微型风洞 ＆ 我国 JF-22 超高速风洞：以高速气流为参照物，固定飞机正在迎风飞行！</text>`;
+      drawTunnelBody(200, 190, ribbonLift);
+    }
+
+    function drawTunnelBody(cy, halfH, lift) {
+      // 透明风洞管壁
+      h += `<line x1="95" y1="${cy - 52}" x2="545" y2="${cy - 52}" stroke="#4A4F57" stroke-width="3"/>`;
+      h += `<line x1="95" y1="${cy + 52}" x2="545" y2="${cy + 52}" stroke="#4A4F57" stroke-width="3"/>`;
+      // 左侧鼓风叶轮口
+      h += `<rect x="26" y="${cy - 44}" width="66" height="88" rx="6" fill="#E6EEF7" stroke="#1D5FA6" stroke-width="1.8"/>`;
+      h += `<text x="59" y="${cy + 5}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1D5FA6">鼓风口</text>`;
+      // 固定支架
+      h += `<line x1="305" y1="${cy + 10}" x2="305" y2="${cy + 52}" stroke="#4A4F57" stroke-width="4"/>`;
+      // 运动气流线（双编码：冷青箭头线）
+      for (let r = -1; r <= 1; r++) {
+        const ly = cy + r * 28;
+        for (let k = 0; k < 4; k++) {
+          const sx = 108 + wrapMod(windPhase * 130 + k * 110, 420);
+          const ex = Math.min(538, sx + 42);
+          if (ex - sx > 12) {
+            h += `<line x1="${sx.toFixed(1)}" y1="${ly}" x2="${ex.toFixed(1)}" y2="${ly}" stroke="#0E7490" stroke-width="2.4"/>`;
+            h += `<polygon points="${ex.toFixed(1)},${ly} ${(ex - 7).toFixed(1)},${ly - 3.5} ${(ex - 7).toFixed(1)},${ly + 3.5}" fill="#0E7490"/>`;
+          }
+        }
+      }
+      drawPlane(300, cy, lift, '#1D5FA6');
+      h += `<text x="320" y="${cy + 72}" text-anchor="middle" font-size="13" font-weight="700" fill="#0E7490">机身对地静止，以吹来的气流为参照物 → 飞机向左高速飞行！</text>`;
+    }
+
+    function drawPlane(px, py, lift, col) {
+      // 机头朝左的流线侧视机身
+      h += `<polygon points="${(px - 46).toFixed(1)},${py} ${(px - 14).toFixed(1)},${py - 10} ${(px + 38).toFixed(1)},${py - 8} ${(px + 48).toFixed(1)},${py - 22} ${(px + 54).toFixed(1)},${py + 4} ${(px - 14).toFixed(1)},${py + 8}" fill="${col}"/>`;
+      // 机尾红色测风飘带（清晰检验气流相对运动！）
+      const wave = Math.sin(windPhase * 10) * 3;
+      h += `<path d="M ${(px + 52).toFixed(1)} ${py - 2} Q ${(px + 72).toFixed(1)} ${(py + lift + wave).toFixed(1)}, ${(px + 92).toFixed(1)} ${(py + lift * 1.5 - wave).toFixed(1)}" fill="none" stroke="#C2410C" stroke-width="3" stroke-linecap="round"/>`;
+    }
+
+    svg.innerHTML = h;
+  }
+
+  function renderQuiz() {
+    const q = QUIZ_DATA[qIdx];
+    document.getElementById('qHeader').textContent = `反直觉闯关快诊（第 ${qIdx + 1} / ${QUIZ_DATA.length} 题）`;
+    document.getElementById('qStem').textContent = q.stem;
+    document.querySelectorAll('#segQuizJump .gw-btn').forEach((b, i) => b.classList.toggle('on', i === qIdx));
+
+    const chosen = qAnswered[qIdx];
+    const box = document.getElementById('qOpts');
+    box.innerHTML = '';
+    q.opts.forEach((opt, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'q-opt';
+      let mark = '';
+      if (chosen !== undefined) {
+        if (oi === q.ans) { btn.classList.add('right'); mark = ' ✓'; }
+        else if (oi === chosen) { btn.classList.add('wrong'); mark = ' ✕'; }
+      }
+      btn.textContent = opt + mark;
+      btn.addEventListener('click', () => {
+        qAnswered[qIdx] = oi;
+        renderQuiz();
+      });
+      box.appendChild(btn);
+    });
+
+    const diag = document.getElementById('qDiag');
+    if (chosen === undefined) {
+      diag.className = 'q-diag';
+      diag.textContent = '先按「定对象 → 选参照物（假定不动）→ 看相对位置」独立判断，点击选项核验。';
+    } else if (chosen === q.ans) {
+      diag.className = 'q-diag ok';
+      diag.textContent = '✓ ' + q.diagOk;
+    } else {
+      diag.className = 'q-diag err';
+      diag.textContent = '✕ ' + q.diagErr;
+    }
+  }
+
+  /* ==================== 主循环与生命周期 ==================== */
+  function stopLoops() {
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+  }
+
+  function isCurrentTabPlaying() {
+    if (activeTab === 0) return t0Playing;
+    if (activeTab === 1) return t1Playing;
+    return t2Playing;
+  }
+
+  function updatePlayBtns() {
+    document.getElementById('btnPlay0').textContent = t0Playing ? '⏸ 暂停' : '▶ 开始演示';
+    document.getElementById('btnPlay1').textContent = t1Playing ? '⏸ 暂停' : '▶ 开始演示';
+    document.getElementById('btnPlay2').textContent = t2Playing ? '⏸ 暂停气流' : '▶ 启动气流';
+  }
+
+  function tick(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (activeTab === 0 && t0Playing) {
+      xCarA += vA * dt * 0.55;
+      xCarB += vB * dt * 0.55;
+      renderRefStage();
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (activeTab === 1 && t1Playing) {
+      dkStarsX -= vTarget * dt * 22;
+      const dv = (chaserDir * vChaser) - vTarget;
+      dkGap += dv * dt * 18;
+      if (dkGap > 42) dkGap = -220;
+      if (dkGap < -280) dkGap = -40;
+      renderDockStage();
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    if (activeTab === 2 && t2Playing) {
+      windPhase += dt * (0.6 + windLevel * 0.45);
+      renderWind();
+      rafId = requestAnimationFrame(tick);
+      return;
+    }
+    rafId = 0;
+  }
+
+  function ensureLoop() {
+    lastTs = 0;
+    updatePlayBtns();
+    if (isCurrentTabPlaying() && !rafId) {
+      rafId = requestAnimationFrame(tick);
+    }
+  }
+
+  function switchTab(idx) {
+    if (idx === activeTab) return;
+    // 离开的 Tab 暂停动画并保留状态，切回后按需继续
+    t0Playing = false; t1Playing = false; t2Playing = false;
+    stopLoops();
+    activeTab = idx;
+    document.querySelectorAll('.gw-tab').forEach(b => b.classList.toggle('on', Number(b.dataset.tab) === idx));
+    document.querySelectorAll('.gw-pane').forEach((p, i) => p.classList.toggle('on', i === idx));
+    document.querySelectorAll('.ctl-group').forEach((g, i) => g.classList.toggle('on', i === idx));
+    if (idx === 0) { renderRefStage(); }
+    else if (idx === 1) { renderDockStage(); }
+    else { renderWind(); renderQuiz(); }
+    updatePlayBtns();
+  }
+
+  /* ==================== 事件绑定 ==================== */
+  document.querySelectorAll('.gw-tab').forEach(b => {
+    b.addEventListener('click', () => switchTab(Number(b.dataset.tab)));
+  });
+
+  // Tab 1
+  document.getElementById('btnPlay0').addEventListener('click', () => {
+    t0Playing = !t0Playing;
+    if (!t0Playing) stopLoops();
+    ensureLoop();
+  });
+  document.getElementById('btnReset0').addEventListener('click', () => {
+    xGround = 0; xCarA = 0; xCarB = 0;
+    renderRefStage();
+  });
+  document.querySelectorAll('#segRefCam .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      camRef = b.dataset.cam;
+      document.querySelectorAll('#segRefCam .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      if (tgtObj === camRef) {
+        tgtObj = (camRef === 'carA') ? 'carB' : 'carA';
+        document.querySelectorAll('#segTarget .gw-btn').forEach(x => x.classList.toggle('on', x.dataset.tgt === tgtObj));
+      }
+      renderRefStage();
+    });
+  });
+  document.querySelectorAll('#segTarget .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      tgtObj = b.dataset.tgt;
+      document.querySelectorAll('#segTarget .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      updateStepCard();
+    });
+  });
+  const RP_MAP = {
+    p1: { va: 0, vb: 8, cam: 'carB', tgt: 'carA' },
+    p2: { va: 15, vb: 15, cam: 'carB', tgt: 'carA' },
+    p3: { va: 20, vb: 12, cam: 'carA', tgt: 'carB' },
+    p4: { va: 15, vb: -15, cam: 'carB', tgt: 'carA' }
+  };
+  document.querySelectorAll('#refPresets .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      const cfg = RP_MAP[b.dataset.rp];
+      vA = cfg.va; vB = cfg.vb; camRef = cfg.cam; tgtObj = cfg.tgt;
+      xGround = 0; xCarA = 0; xCarB = 0;
+      document.querySelectorAll('#refPresets .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      document.querySelectorAll('#segRefCam .gw-btn').forEach(x => x.classList.toggle('on', x.dataset.cam === camRef));
+      document.querySelectorAll('#segTarget .gw-btn').forEach(x => x.classList.toggle('on', x.dataset.tgt === tgtObj));
+      document.getElementById('slVA').value = vA;
+      document.getElementById('slVB').value = vB;
+      document.getElementById('txtVA').textContent = (vA >= 0 ? '+' : '') + vA + ' m/s';
+      document.getElementById('txtVB').textContent = (vB >= 0 ? '+' : '') + vB + ' m/s';
+      t0Playing = true;
+      renderRefStage();
+      ensureLoop();
+    });
+  });
+  ['slVA', 'slVB'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      vA = Number(document.getElementById('slVA').value);
+      vB = Number(document.getElementById('slVB').value);
+      document.getElementById('txtVA').textContent = (vA >= 0 ? '+' : '') + vA + ' m/s';
+      document.getElementById('txtVB').textContent = (vB >= 0 ? '+' : '') + vB + ' m/s';
+      document.querySelectorAll('#refPresets .gw-btn').forEach(x => x.classList.remove('on'));
+      renderRefStage();
+    });
+  });
+  document.getElementById('btnRev0').addEventListener('click', () => { rev0Open = !rev0Open; renderRev0(); });
+
+  // Tab 2
+  document.getElementById('btnPlay1').addEventListener('click', () => {
+    t1Playing = !t1Playing;
+    if (!t1Playing) stopLoops();
+    ensureLoop();
+  });
+  document.getElementById('btnReset1').addEventListener('click', () => {
+    dkGap = -90;
+    renderDockStage();
+  });
+  document.querySelectorAll('#segDockScene .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      dkScene = b.dataset.ds;
+      document.querySelectorAll('#segDockScene .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      vTarget = 8.0; vChaser = 8.0; chaserDir = 1; dkGap = 0;
+      document.getElementById('slDockV').value = 8.0;
+      document.getElementById('txtDockV').textContent = '8.0 m/s';
+      document.getElementById('btnOppDir').classList.remove('on');
+      renderDockStage();
+    });
+  });
+  document.getElementById('slDockV').addEventListener('input', (e) => {
+    vChaser = Number(e.target.value);
+    document.getElementById('txtDockV').textContent = vChaser.toFixed(1) + ' m/s';
+    renderDockStage();
+  });
+  document.getElementById('btnMatchV').addEventListener('click', () => {
+    vChaser = vTarget; chaserDir = 1; dkGap = 0;
+    document.getElementById('slDockV').value = vTarget;
+    document.getElementById('txtDockV').textContent = vTarget.toFixed(1) + ' m/s';
+    document.getElementById('btnOppDir').classList.remove('on');
+    renderDockStage();
+  });
+  document.getElementById('btnOppDir').addEventListener('click', (e) => {
+    chaserDir = -chaserDir;
+    e.currentTarget.classList.toggle('on', chaserDir < 0);
+    renderDockStage();
+  });
+  document.getElementById('btnRev1').addEventListener('click', () => { rev1Open = !rev1Open; renderRev1(); });
+
+  // Tab 3
+  document.getElementById('btnPlay2').addEventListener('click', () => {
+    t2Playing = !t2Playing;
+    if (!t2Playing) stopLoops();
+    ensureLoop();
+  });
+  document.querySelectorAll('#segWindMode .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      windMode = b.dataset.wm;
+      document.querySelectorAll('#segWindMode .gw-btn').forEach(x => x.classList.toggle('on', x === b));
+      renderWind();
+    });
+  });
+  document.getElementById('slWindV').addEventListener('input', (e) => {
+    windLevel = Number(e.target.value);
+    renderWind();
+  });
+  document.getElementById('btnPrevQ').addEventListener('click', () => {
+    qIdx = (qIdx - 1 + QUIZ_DATA.length) % QUIZ_DATA.length;
+    renderQuiz();
+  });
+  document.getElementById('btnNextQ').addEventListener('click', () => {
+    qIdx = (qIdx + 1) % QUIZ_DATA.length;
+    renderQuiz();
+  });
+  document.querySelectorAll('#segQuizJump .gw-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      qIdx = Number(b.dataset.qi);
+      renderQuiz();
+    });
+  });
+
+  // 顶栏与快捷键
+  document.getElementById('btnTopReset').addEventListener('click', () => {
+    if (activeTab === 0) document.getElementById('btnReset0').click();
+    else if (activeTab === 1) document.getElementById('btnMatchV').click();
+    else { qAnswered = {}; qIdx = 0; renderQuiz(); }
+  });
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+    else document.exitFullscreen?.().catch(() => {});
+  });
+
+  window.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (e.key === '1') switchTab(0);
+    else if (e.key === '2') switchTab(1);
+    else if (e.key === '3') switchTab(2);
+    else if (e.key === ' ') {
+      e.preventDefault();
+      if (activeTab === 0) document.getElementById('btnPlay0').click();
+      else if (activeTab === 1) document.getElementById('btnPlay1').click();
+      else document.getElementById('btnPlay2').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      if (activeTab === 0) { rev0Open = !rev0Open; renderRev0(); }
+      else if (activeTab === 1) { rev1Open = !rev1Open; renderRev1(); }
+    } else if ((e.key === 'f' || e.key === 'F') && !isEmbed) {
+      document.getElementById('btnFull').click();
+    }
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { t0Playing = false; t1Playing = false; t2Playing = false; stopLoops(); updatePlayBtns(); }
+  });
+  window.addEventListener('pagehide', stopLoops);
+
+  const qStr = location.search || '';
+  renderRev0();
+  renderRefStage();
+  renderRev1();
+  renderDockStage();
+  renderWind();
+  renderQuiz();
+  const mTab = qStr.match(/[?&]tab=([012])/);
+  if (mTab) switchTab(Number(mTab[1]));
+  updatePlayBtns();
+})();
+</script>
+</body>
+</html>
